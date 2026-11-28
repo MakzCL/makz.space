@@ -2,10 +2,10 @@ import { onEvent, useStore } from "../store.ts";
 import { useVoice } from "./session.ts";
 
 /**
- * SEND's interface sounds — original, synthesised in the browser (no audio files).
- * Styled after the feel of Discord's: short tuned "mallet" notes (a sine with soft overtones that ring out
- * quickly), small two- or three-note melodies going up for on/join and down for off/leave, and a gentle level
- * that sits under voices. The melodies are SEND's own.
+ * SEND's interface sounds: original, synthesised in the browser (no audio files).
+ * Made in the spirit of the sounds people know from voice chat apps, not copies of anyone's: warm FM "plucks"
+ * (an electric-piano / marimba tone), soft pitch-gliding "bloops" for people coming and going, low taps for the
+ * mic, a glassy ding for messages and a marimba phrase for calls, in a small stereo room. The melodies are SEND's.
  */
 export type Sound =
   | "join" | "leave" | "userJoin" | "userLeave" | "move"
@@ -15,69 +15,85 @@ export type Sound =
   | "message" | "mention"
   | "calling" | "ring" | "ended";
 
-/** A note: pitch (Hz, optional glide target), start (s), ring time (s), loudness 0–1, timbre. */
-type Note = { f: number; to?: number; at: number; len: number; vol?: number; tone?: "mallet" | "bell" | "soft" | "tick" };
+/**
+ * A note: pitch in Hz (optional glide to `to`), start and ring time in seconds, loudness 0 to 1, timbre, and
+ * stereo position (-1 left, 1 right).
+ */
+type Tone = "pluck" | "bloop" | "glass" | "marimba" | "tap" | "tick";
+type Note = { f: number; to?: number; at: number; len: number; vol?: number; tone?: Tone; pan?: number };
 
-// Note names → Hz, so the melodies read like music.
-const N = { G4: 392, A4: 440, B4: 493.9, C5: 523.3, D5: 587.3, E5: 659.3, F5: 698.5, G5: 784, A5: 880, B5: 987.8, C6: 1046.5, D6: 1174.7, E6: 1318.5, G6: 1568, A6: 1760 };
+// Note names to Hz, so the melodies read like music.
+const N = { E4: 329.6, G4: 392, A4: 440, B4: 493.9, C5: 523.3, D5: 587.3, E5: 659.3, F5: 698.5, Fs5: 740, G5: 784, A5: 880, B5: 987.8, C6: 1046.5, D6: 1174.7, E6: 1318.5, Fs6: 1480, G6: 1568, A6: 1760, B6: 1975.5 };
 
 const SOUNDS: Record<Sound, Note[]> = {
-  // You join / leave a voice channel: two bright notes up / down.
-  join: [{ f: N.D5, at: 0, len: .28 }, { f: N.A5, at: .075, len: .42 }],
-  leave: [{ f: N.A5, at: 0, len: .28 }, { f: N.D5, at: .075, len: .42 }],
-  // Someone else joins / leaves: the same idea, a fourth higher and a little softer.
-  userJoin: [{ f: N.G5, at: 0, len: .24, vol: .8 }, { f: N.D6, at: .07, len: .36, vol: .8 }],
-  userLeave: [{ f: N.D6, at: 0, len: .24, vol: .8 }, { f: N.G5, at: .07, len: .36, vol: .8 }],
-  move: [{ f: N.E5, at: 0, len: .2 }, { f: N.A5, at: .07, len: .2 }, { f: N.E5, at: .14, len: .3 }],
-  // Mic and headphones: low, rounded blips — down for off, up for on.
-  mute: [{ f: N.D5, at: 0, len: .14, vol: .85, tone: "soft" }, { f: N.A4, at: .055, len: .22, vol: .85, tone: "soft" }],
-  unmute: [{ f: N.A4, at: 0, len: .14, vol: .85, tone: "soft" }, { f: N.D5, at: .055, len: .22, vol: .85, tone: "soft" }],
-  deafen: [{ f: N.E5, at: 0, len: .13, vol: .85, tone: "soft" }, { f: N.B4, at: .055, len: .13, vol: .85, tone: "soft" }, { f: N.G4, at: .11, len: .26, vol: .85, tone: "soft" }],
-  undeafen: [{ f: N.G4, at: 0, len: .13, vol: .85, tone: "soft" }, { f: N.B4, at: .055, len: .13, vol: .85, tone: "soft" }, { f: N.E5, at: .11, len: .26, vol: .85, tone: "soft" }],
-  // Going live: a quick rising sparkle / falling for stop.
-  streamStart: [{ f: N.C5, at: 0, len: .16, vol: .7 }, { f: N.E5, at: .06, len: .16, vol: .7 }, { f: N.G5, at: .12, len: .16, vol: .7 }, { f: N.C6, at: .18, len: .4, vol: .75, tone: "bell" }],
-  streamStop: [{ f: N.C6, at: 0, len: .16, vol: .7 }, { f: N.G5, at: .06, len: .16, vol: .7 }, { f: N.E5, at: .12, len: .16, vol: .7 }, { f: N.C5, at: .18, len: .4, vol: .75 }],
-  viewerJoin: [{ f: N.A5, at: 0, len: .18, vol: .5, tone: "bell" }, { f: N.E6, at: .06, len: .26, vol: .45, tone: "bell" }],
+  // You join / leave: a bloop that slides up into a bright pluck, or the reverse.
+  join: [{ f: N.A4, to: N.D5, at: 0, len: .16, tone: "bloop", vol: .9 }, { f: N.A5, at: .07, len: .5, tone: "pluck", pan: .15 }],
+  leave: [{ f: N.A5, at: 0, len: .22, tone: "pluck", pan: -.15 }, { f: N.D5, to: N.A4, at: .08, len: .3, tone: "bloop", vol: .9 }],
+  // Someone else joins / leaves: lighter and a step higher, so it's clearly not you.
+  userJoin: [{ f: N.D5, to: N.G5, at: 0, len: .13, tone: "bloop", vol: .7 }, { f: N.D6, at: .06, len: .4, tone: "pluck", vol: .75, pan: .25 }],
+  userLeave: [{ f: N.D6, at: 0, len: .2, tone: "pluck", vol: .75, pan: -.25 }, { f: N.G5, to: N.D5, at: .07, len: .26, tone: "bloop", vol: .7 }],
+  move: [{ f: N.E5, at: 0, len: .18, tone: "pluck" }, { f: N.A5, at: .07, len: .18, tone: "pluck", pan: .2 }, { f: N.E6, at: .14, len: .35, tone: "pluck", vol: .7 }],
+  // Mic and headphones: low, rounded taps; down for off, up for on.
+  mute: [{ f: N.E5, to: N.B4, at: 0, len: .12, tone: "tap" }, { f: N.B4, at: .06, len: .16, tone: "tap", vol: .8 }],
+  unmute: [{ f: N.B4, to: N.E5, at: 0, len: .12, tone: "tap" }, { f: N.E5, at: .06, len: .16, tone: "tap", vol: .8 }],
+  deafen: [{ f: N.G5, at: 0, len: .1, tone: "tap", vol: .85 }, { f: N.D5, at: .055, len: .1, tone: "tap", vol: .85 }, { f: N.G4, to: N.E4, at: .11, len: .22, tone: "tap" }],
+  undeafen: [{ f: N.G4, at: 0, len: .1, tone: "tap", vol: .85 }, { f: N.D5, at: .055, len: .1, tone: "tap", vol: .85 }, { f: N.G5, at: .11, len: .22, tone: "tap" }],
+  // Going live: a rising run that lands on a shimmering note; stop falls back down.
+  streamStart: [{ f: N.D5, at: 0, len: .14, tone: "pluck", vol: .65, pan: -.3 }, { f: N.Fs5, at: .055, len: .14, tone: "pluck", vol: .65 }, { f: N.A5, at: .11, len: .14, tone: "pluck", vol: .65, pan: .3 }, { f: N.D6, at: .165, len: .6, tone: "glass", vol: .7 }],
+  streamStop: [{ f: N.D6, at: 0, len: .14, tone: "pluck", vol: .65, pan: .3 }, { f: N.A5, at: .055, len: .14, tone: "pluck", vol: .65 }, { f: N.Fs5, at: .11, len: .14, tone: "pluck", vol: .65, pan: -.3 }, { f: N.D5, at: .165, len: .45, tone: "pluck", vol: .7 }],
+  viewerJoin: [{ f: N.A5, at: 0, len: .2, tone: "glass", vol: .45 }, { f: N.E6, at: .06, len: .35, tone: "glass", vol: .4, pan: .3 }],
   // Push-to-talk: barely-there ticks.
-  pttOn: [{ f: 1600, at: 0, len: .035, vol: .3, tone: "tick" }],
-  pttOff: [{ f: 1200, at: 0, len: .035, vol: .26, tone: "tick" }],
-  disconnect: [{ f: N.A5, at: 0, len: .18 }, { f: N.E5, at: .09, len: .18 }, { f: N.A4, at: .18, len: .4 }],
-  // Messages: a short, high two-note "blip"; mentions ring a bit longer.
-  message: [{ f: N.C6, at: 0, len: .12, vol: .7, tone: "bell" }, { f: N.G6, at: .045, len: .22, vol: .55, tone: "bell" }],
-  mention: [{ f: N.E6, at: 0, len: .14, vol: .8, tone: "bell" }, { f: N.A6, at: .055, len: .3, vol: .7, tone: "bell" }],
-  // Calls: an outgoing "calling" pulse and a friendly incoming ring.
-  calling: [{ f: N.E5, at: 0, len: .3, vol: .6 }, { f: N.A5, at: .32, len: .45, vol: .6 }],
-  ring: [{ f: N.E5, at: 0, len: .2 }, { f: N.A5, at: .14, len: .2 }, { f: N.C6, at: .28, len: .2 }, { f: N.B5, at: .42, len: .2 }, { f: N.A5, at: .56, len: .45 },
-    { f: N.E5, at: 1.1, len: .2 }, { f: N.A5, at: 1.24, len: .2 }, { f: N.C6, at: 1.38, len: .5 }],
-  ended: [{ f: N.C6, at: 0, len: .2 }, { f: N.G5, at: .1, len: .2 }, { f: N.C5, at: .2, len: .45 }],
+  pttOn: [{ f: 1700, at: 0, len: .03, vol: .28, tone: "tick" }],
+  pttOff: [{ f: 1250, at: 0, len: .03, vol: .24, tone: "tick" }],
+  disconnect: [{ f: N.A5, at: 0, len: .18, tone: "pluck" }, { f: N.E5, at: .09, len: .18, tone: "pluck" }, { f: N.A4, to: N.E4, at: .18, len: .45, tone: "bloop" }],
+  // Messages: a quick glassy two-note ding; mentions ring brighter and longer.
+  message: [{ f: N.B5, at: 0, len: .16, tone: "glass", vol: .75 }, { f: N.Fs6, at: .05, len: .34, tone: "glass", vol: .6, pan: .2 }],
+  mention: [{ f: N.E6, at: 0, len: .18, tone: "glass", vol: .8 }, { f: N.B6, at: .06, len: .45, tone: "glass", vol: .65, pan: .2 }, { f: N.E6, at: .06, len: .3, tone: "pluck", vol: .35 }],
+  // Calls: the caller hears a soft two-note pulse; the person being called hears a marimba phrase.
+  calling: [{ f: N.D5, at: 0, len: .5, tone: "marimba", vol: .55 }, { f: N.A5, at: .3, len: .7, tone: "marimba", vol: .55, pan: .2 }],
+  ring: [
+    { f: N.A5, at: 0, len: .3, tone: "marimba", pan: -.2 }, { f: N.E6, at: .15, len: .3, tone: "marimba", pan: .2 }, { f: N.D6, at: .3, len: .3, tone: "marimba" },
+    { f: N.A5, at: .45, len: .5, tone: "marimba", pan: -.2 }, { f: N.Fs5, at: .45, len: .5, tone: "marimba", vol: .4 },
+    { f: N.B5, at: .9, len: .3, tone: "marimba", pan: .2 }, { f: N.E6, at: 1.05, len: .3, tone: "marimba" }, { f: N.A6, at: 1.2, len: .8, tone: "glass", vol: .55, pan: .25 }, { f: N.A5, at: 1.2, len: .8, tone: "marimba", vol: .6 },
+  ],
+  ended: [{ f: N.E6, at: 0, len: .2, tone: "pluck" }, { f: N.B5, at: .1, len: .2, tone: "pluck" }, { f: N.E5, to: N.B4, at: .2, len: .45, tone: "bloop" }],
 };
 
-/** Overtones per timbre: [multiple of the pitch, level, how fast it fades vs. the note]. */
-const TIMBRES: Record<NonNullable<Note["tone"]>, [number, number, number][]> = {
-  mallet: [[1, 1, 1], [2, .28, .55], [3.01, .09, .35], [4.2, .05, .2]],
-  bell: [[1, 1, 1], [2.76, .18, .5], [5.4, .07, .3]],
-  soft: [[1, 1, 1], [2, .12, .5]],
-  tick: [[1, 1, 1], [3, .4, .6]],
+/**
+ * Timbres, built from FM pairs: [carrier multiple, modulator ratio, brightness (FM depth, in multiples of the
+ * pitch), how fast the brightness fades vs. the note, level]. Several layers make one note.
+ */
+const TIMBRES: Record<Tone, { layers: [number, number, number, number, number][]; attack: number; sub?: number }> = {
+  pluck: { layers: [[1, 1, 1.6, .18, 1], [2, 1, .4, .1, .18]], attack: .003, sub: .18 },
+  bloop: { layers: [[1, 2, .5, .35, 1]], attack: .012, sub: .3 },
+  glass: { layers: [[1, 3.5, 1.2, .12, 1], [2.01, 1, .3, .2, .12]], attack: .002 },
+  marimba: { layers: [[1, 4, 2.2, .06, 1], [3.99, 1, .2, .08, .1]], attack: .002, sub: .12 },
+  tap: { layers: [[1, 1, .8, .25, 1]], attack: .004, sub: .25 },
+  tick: { layers: [[1, 3, 1, .5, 1]], attack: .001 },
 };
 
 let ctx: AudioContext | null = null;
 let bus: { input: GainNode } | null = null;
+/** A short, soft room: decaying stereo noise used as a reverb impulse. */
+function room(c: BaseAudioContext) {
+  const len = Math.round(c.sampleRate * .5), ir = c.createBuffer(2, len, c.sampleRate);
+  for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2); }
+  const conv = c.createConvolver(); conv.buffer = ir; return conv;
+}
+/** The shared output: notes go through a gentle compressor and a touch of room. Also used for offline previews. */
+export function soundBus(c: BaseAudioContext) {
+  const input = c.createGain(); input.gain.value = 1;
+  const comp = c.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 3; comp.attack.value = .002; comp.release.value = .15;
+  const tone = c.createBiquadFilter(); tone.type = "lowpass"; tone.frequency.value = 9000;
+  const verb = room(c), wet = c.createGain(); wet.gain.value = .16;
+  input.connect(comp).connect(tone).connect(c.destination);
+  tone.connect(verb).connect(wet).connect(c.destination);
+  return input;
+}
 function output() {
   ctx ??= new AudioContext();
   ctx.resume().catch(() => {});
-  if (!bus) {
-    // A gentle compressor keeps chords even, then a short, quiet room echo.
-    const input = ctx.createGain(); input.gain.value = 1;
-    const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -18; comp.ratio.value = 3; comp.attack.value = .002; comp.release.value = .12;
-    const tone = ctx.createBiquadFilter(); tone.type = "lowpass"; tone.frequency.value = 7000;
-    const delay = ctx.createDelay(); delay.delayTime.value = .07;
-    const fb = ctx.createGain(); fb.gain.value = .12;
-    const wet = ctx.createGain(); wet.gain.value = .12;
-    input.connect(comp).connect(tone);
-    tone.connect(ctx.destination);
-    tone.connect(delay); delay.connect(fb).connect(delay); delay.connect(wet).connect(ctx.destination);
-    bus = { input };
-  }
+  bus ??= { input: soundBus(ctx) };
   return { ctx, input: bus.input };
 }
 
@@ -90,30 +106,44 @@ function muted(kind: Sound) {
   return false;
 }
 
-/** Loudness at 100%: about Discord's level — clear, but under people's voices. */
+/** Loudness at 100%: clear, but under people's voices. */
 const LEVEL = .2;
+
+/** Schedule one sound on any audio context (live, or offline for a preview). */
+export function renderSound(c: BaseAudioContext, input: AudioNode, kind: Sound, at: number, gain: number) {
+  for (const n of SOUNDS[kind]) {
+    const t = TIMBRES[n.tone ?? "pluck"], start = at + n.at, peak = gain * (n.vol ?? 1), end = start + n.len;
+    const pan = c.createStereoPanner(); pan.pan.value = n.pan ?? 0; pan.connect(input);
+    const glide = (p: AudioParam, mul: number) => { p.setValueAtTime(n.f * mul, start); if (n.to) p.exponentialRampToValueAtTime(n.to * mul, start + Math.min(n.len * .7, .12)); };
+    for (const [cm, ratio, depth, fade, level] of t.layers) {
+      const car = c.createOscillator(), mod = c.createOscillator(), modGain = c.createGain(), amp = c.createGain();
+      car.type = "sine"; mod.type = "sine";
+      glide(car.frequency, cm); glide(mod.frequency, cm * ratio);
+      // Brightness: the FM depth starts high and falls fast, like a struck key going mellow.
+      modGain.gain.setValueAtTime(n.f * cm * depth, start);
+      modGain.gain.exponentialRampToValueAtTime(Math.max(1, n.f * cm * depth * .02), start + Math.max(.02, n.len * fade));
+      amp.gain.setValueAtTime(0, start);
+      amp.gain.linearRampToValueAtTime(peak * level, start + t.attack);
+      amp.gain.exponentialRampToValueAtTime(.0001, end);
+      mod.connect(modGain).connect(car.frequency); car.connect(amp).connect(pan);
+      car.start(start); mod.start(start); car.stop(end + .03); mod.stop(end + .03);
+    }
+    if (t.sub) {
+      // A little body under the note, an octave down.
+      const sub = c.createOscillator(), g = c.createGain(); sub.type = "sine"; glide(sub.frequency, .5);
+      g.gain.setValueAtTime(0, start); g.gain.linearRampToValueAtTime(peak * t.sub, start + t.attack + .004); g.gain.exponentialRampToValueAtTime(.0001, start + n.len * .6);
+      sub.connect(g).connect(pan); sub.start(start); sub.stop(start + n.len + .03);
+    }
+  }
+}
+export const soundNames = Object.keys(SOUNDS) as Sound[];
 
 export function playSound(kind: Sound, volume = 1) {
   if (muted(kind)) return;
   try {
     const { ctx, input } = output();
-    const now = ctx.currentTime + .005;
     const master = Math.min(1, Math.max(0, useVoice.getState().settings.soundVolume ?? 1)) * volume * LEVEL;
-    for (const n of SOUNDS[kind]) {
-      const start = now + n.at, peak = master * (n.vol ?? 1);
-      for (const [mul, level, fade] of TIMBRES[n.tone ?? "mallet"]) {
-        const end = start + Math.max(.03, n.len * fade);
-        const osc = ctx.createOscillator(), gain = ctx.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(n.f * mul, start);
-        if (n.to) osc.frequency.exponentialRampToValueAtTime(n.to * mul, start + n.len * .8);
-        gain.gain.setValueAtTime(0, start);
-        gain.gain.linearRampToValueAtTime(peak * level, start + .004);
-        gain.gain.exponentialRampToValueAtTime(.0001, end);
-        osc.connect(gain).connect(input);
-        osc.start(start); osc.stop(end + .02);
-      }
-    }
+    renderSound(ctx, input, kind, ctx.currentTime + .005, master);
   } catch { /* Audio is optional; never interfere with a call. */ }
 }
 /** Older name, kept for existing callers. */
