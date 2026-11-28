@@ -1,0 +1,33 @@
+/* The start-up window: the S draws itself straight onto the window, no tile or card around it. */
+:root { color-scheme: dark; font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; --accent: #6C8CFF; --bg: #10142a; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: #EEF1F8; user-select: none; cursor: default; }
+body { -webkit-app-region: drag; }
+.splash { position: relative; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 30px;
+  background: linear-gradient(180deg, #151a36 0%, var(--bg) 75%); }
+/* A soft light behind the S that breathes with it. */
+.glow { position: absolute; left: 50%; top: 42%; width: 220px; height: 220px; margin: -110px 0 0 -110px; border-radius: 50%;
+  background: radial-gradient(circle, #6c8cff40 0%, #6c8cff00 65%); opacity: 0; animation: glow-in .8s ease-out .2s forwards, breathe 2.6s ease-in-out 1.4s infinite; }
+.mark { position: relative; width: 92px; height: 92px; margin-top: -6px;
+  animation: pop .6s cubic-bezier(.34,1.56,.64,1) both, hop 2.6s cubic-bezier(.45,0,.25,1) 1.4s infinite; transform-origin: 50% 90%; }
+.mark svg { width: 100%; height: 100%; overflow: visible; }
+.s-line { fill: none; stroke: var(--accent); stroke-width: 18; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw .85s cubic-bezier(.6,0,.2,1) .1s forwards; }
+.s-fill { fill: var(--accent); opacity: 0; animation: fill .4s ease-out .7s forwards; }
+.s-run { fill: none; stroke: #d6e0ff; stroke-width: 18; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: .12 .88; stroke-dashoffset: 1; opacity: 0; animation: run 2.6s linear 1.4s infinite; }
+p { position: relative; margin: 0; font-size: 14px; font-weight: 600; letter-spacing: .01em; color: #E6EAF5; min-height: 1.3em; animation: fade .5s ease-out .5s both; }
+/* Leaving: the S lifts and the window fades, so it hands over to the app instead of blinking out. */
+.leaving .mark { animation: leave .28s ease-in forwards; } .leaving p, .leaving .glow { animation: out .22s ease-in forwards; }
+
+@keyframes pop { from { opacity: 0; transform: scale(.55); } to { opacity: 1; transform: none; } }
+@keyframes hop { 0%, 58%, 100% { transform: none; } 16% { transform: translateY(-10px) rotate(-4deg) scale(1.03, .97); } 30% { transform: translateY(0) rotate(3deg) scale(.97, 1.03); } 40% { transform: translateY(-3px) rotate(-1deg); } 48% { transform: none; } }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes fill { to { opacity: 1; } }
+@keyframes run { 0% { stroke-dashoffset: 1; opacity: 0; } 8% { opacity: 1; } 55% { opacity: 1; } 65%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes glow-in { to { opacity: 1; } }
+@keyframes breathe { 0%, 100% { transform: scale(1); opacity: 1; } 18% { transform: scale(1.12); opacity: .75; } }
+@keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@keyframes leave { to { opacity: 0; transform: translateY(-8px) scale(.9); } }
+@keyframes out { to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .mark, .s-line, .s-fill, .s-run, .glow, p { animation: none; }
+  .s-line, .s-run { display: none; } .s-fill, .glow { opacity: 1; }
+}
