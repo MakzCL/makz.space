@@ -171,8 +171,18 @@ fn create_main<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<WebviewWindow<R>
     .min_inner_size(940.0, 560.0)
     .decorations(false)
     .transparent(transparent)
-    .visible(!c.start_hidden)
+    // Hidden until the interface is ready; the start-up window (splash.html) plays meanwhile.
+    .visible(false)
     .background_color(tauri::window::Color(14, 18, 32, if transparent { 0 } else { 255 }))
+    .on_page_load(move |w, p| {
+      if !matches!(p.event(), tauri::webview::PageLoadEvent::Finished) { return; }
+      let app = w.app_handle().clone();
+      // The server chooser has nothing to wait for. The interface says when it's connected (window_control
+      // "ready"); if it never does (an older interface, no network), the window still opens.
+      if is_local_page(p.url()) { reveal_main(&app); return; }
+      splash_text(&app, Some("Connecting…"));
+      std::thread::spawn(move || { std::thread::sleep(std::time::Duration::from_secs(10)); reveal_main(&app); });
+    })
     .initialization_script(INIT_JS.replace("__SEND_INFO__", &info.to_string()))
     // https://sendapp.localhost on Windows: a secure page, so calls, notifications and clipboard work as on the web.
     .use_https_scheme(true)
@@ -231,7 +241,44 @@ fn create_main<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<WebviewWindow<R>
 }
 
 fn show_main<R: Runtime>(app: &AppHandle<R>) {
+  REVEALED.store(true, Ordering::SeqCst);
   if let Some(w) = app.get_webview_window("main") { let _ = w.unminimize(); let _ = w.show(); let _ = w.set_focus(); }
+  if let Some(s) = app.get_webview_window("splash") { let _ = s.close(); }
+}
+
+/* ------------------------------------------------------------ start-up -- */
+// A small window with the S drawing itself and a status line, like a game launcher, while the interface boots
+// hidden behind it. It hands over once the interface is connected, never sooner than SPLASH_MIN_MS so the
+// animation isn't cut off mid-draw.
+static STARTED: std::sync::OnceLock<std::time::Instant> = std::sync::OnceLock::new();
+static REVEALED: AtomicBool = AtomicBool::new(false);
+const SPLASH_MIN_MS: u64 = 1400;
+
+fn show_splash<R: Runtime>(app: &AppHandle<R>) {
+  STARTED.get_or_init(std::time::Instant::now);
+  let _ = WebviewWindowBuilder::new(app, "splash", WebviewUrl::App("splash.html".into()))
+    .title("SEND").inner_size(300.0, 340.0).resizable(false).maximizable(false).minimizable(false)
+    .decorations(false).shadow(true).center().focused(true)
+    .background_color(tauri::window::Color(16, 20, 42, 255))
+    .build();
+}
+fn splash_text<R: Runtime>(app: &AppHandle<R>, text: Option<&str>) {
+  if let Some(w) = app.get_webview_window("splash") { let _ = w.eval(format!("window.sendSplash&&window.sendSplash({})", json!(text))); }
+}
+/// Hand over from the start-up window to the app (once; later calls do nothing).
+fn reveal_main<R: Runtime>(app: &AppHandle<R>) {
+  // Started hidden (launch on startup, to the tray): no start-up window, and the app stays in the tray.
+  if STARTED.get().is_none() || REVEALED.swap(true, Ordering::SeqCst) { return; }
+  let app = app.clone();
+  std::thread::spawn(move || {
+    if let Some(t) = STARTED.get() {
+      let min = std::time::Duration::from_millis(SPLASH_MIN_MS);
+      let e = t.elapsed(); if e < min { std::thread::sleep(min - e); }
+    }
+    splash_text(&app, None);
+    std::thread::sleep(std::time::Duration::from_millis(240));
+    show_main(&app);
+  });
 }
 
 /* -------------------------------------------------------------- updates -- */
@@ -369,6 +416,8 @@ fn window_control<R: Runtime>(window: tauri::Window<R>, action: String) -> Value
     "minimize" => { let _ = window.minimize(); }
     "maximize" => { if window.is_maximized().unwrap_or(false) { let _ = window.unmaximize(); } else { let _ = window.maximize(); } }
     "close" => { let _ = window.close(); }
+    // The interface finished connecting: swap the start-up window for the app.
+    "ready" => { if window.label() == "main" { reveal_main(window.app_handle()); } }
     _ => {}
   }
   json!({ "maximized": window.is_maximized().unwrap_or(false) })
@@ -642,6 +691,7 @@ pub fn run() {
       app.deep_link().on_open_url(move |e| handle_links(&dl, e.urls().into_iter().map(|u| u.to_string())));
 
       create_main(&handle)?;
+      if !shell(&handle).cfg().start_hidden { show_splash(&handle); }
 
       let menu = tray_menu(&handle)?;
       TrayIconBuilder::with_id("send")

@@ -74,6 +74,13 @@ function App() {
     if ((conn === "ready" || conn === "connecting") && (route.name === "login" || route.name === "register" || route.name === "home")) navigate("/channels/@me", true);
   }, [conn, route.name]);
 
+  // Desktop app: its start-up window stays up until the interface has something to show, then hands over.
+  useEffect(() => {
+    if (conn === "booting" || conn === "connecting") return;
+    const t = setTimeout(() => (window as any).sendDesktop?.windowControl?.("ready"), 120); // after the first paint
+    return () => clearTimeout(t);
+  }, [conn]);
+
   let page;
   if (route.name === "fx") page = <Suspense fallback={null}><FxLab /></Suspense>;
   else if (route.name === "invite") page = <InvitePage />;
