@@ -73,6 +73,8 @@ const TIMBRES: Record<Tone, { layers: [number, number, number, number, number][]
 };
 /** Everything sits an octave below the written notes: warm and full instead of bright and piercing. */
 const PITCH = .5;
+/** How long notes ring and how far apart they are, relative to the written values. */
+const RING = 1.35, SPREAD = 1.15;
 
 let ctx: AudioContext | null = null;
 let bus: { input: GainNode } | null = null;
@@ -118,14 +120,14 @@ const LEVEL = .2;
 /** Schedule one sound on any audio context (live, or offline for a preview). */
 export function renderSound(c: BaseAudioContext, input: AudioNode, kind: Sound, at: number, gain: number) {
   for (const n of SOUNDS[kind]) {
-    const t = TIMBRES[n.tone ?? "bubble"], start = at + n.at, peak = gain * (n.vol ?? 1), end = start + n.len;
+    const t = TIMBRES[n.tone ?? "bubble"], len = n.len * RING, start = at + n.at * SPREAD, peak = gain * (n.vol ?? 1), end = start + len;
     const pan = c.createStereoPanner(); pan.pan.value = n.pan ?? 0; pan.connect(input);
     // The scoop: start off-pitch and slide onto the note quickly; that slide is what makes it a "bloop".
     const glide = (p: AudioParam, mul: number) => {
       const f = n.f * PITCH * mul;
       p.setValueAtTime(f * (n.scoop ?? 1), start);
-      if (n.scoop) p.exponentialRampToValueAtTime(f, start + Math.min(.04, n.len * .4));
-      if (n.to) p.exponentialRampToValueAtTime(n.to * PITCH * mul, start + Math.min(n.len * .7, .12));
+      if (n.scoop) p.exponentialRampToValueAtTime(f, start + Math.min(.04, len * .4));
+      if (n.to) p.exponentialRampToValueAtTime(n.to * PITCH * mul, start + Math.min(len * .7, .12));
     };
     for (const [cm, ratio, depth, fade, level] of t.layers) {
       const car = c.createOscillator(), mod = c.createOscillator(), modGain = c.createGain(), amp = c.createGain();
@@ -133,7 +135,7 @@ export function renderSound(c: BaseAudioContext, input: AudioNode, kind: Sound, 
       glide(car.frequency, cm); glide(mod.frequency, cm * ratio);
       // Brightness: the FM depth starts high and falls fast, like a struck key going mellow.
       modGain.gain.setValueAtTime(n.f * PITCH * cm * depth, start);
-      modGain.gain.exponentialRampToValueAtTime(Math.max(1, n.f * PITCH * cm * depth * .02), start + Math.max(.02, n.len * fade));
+      modGain.gain.exponentialRampToValueAtTime(Math.max(1, n.f * PITCH * cm * depth * .02), start + Math.max(.02, len * fade));
       amp.gain.setValueAtTime(0, start);
       amp.gain.linearRampToValueAtTime(peak * level, start + t.attack);
       amp.gain.exponentialRampToValueAtTime(.0001, end);
@@ -143,8 +145,8 @@ export function renderSound(c: BaseAudioContext, input: AudioNode, kind: Sound, 
     if (t.sub) {
       // Body: a soft sine an octave below, so the sound has weight instead of just a bright edge.
       const body = c.createOscillator(), g = c.createGain(); body.type = "sine"; glide(body.frequency, .5);
-      g.gain.setValueAtTime(0, start); g.gain.linearRampToValueAtTime(peak * t.sub, start + t.attack + .006); g.gain.exponentialRampToValueAtTime(.0001, start + n.len * .85);
-      body.connect(g).connect(pan); body.start(start); body.stop(start + n.len + .03);
+      g.gain.setValueAtTime(0, start); g.gain.linearRampToValueAtTime(peak * t.sub, start + t.attack + .006); g.gain.exponentialRampToValueAtTime(.0001, start + len * .85);
+      body.connect(g).connect(pan); body.start(start); body.stop(start + len + .03);
     }
   }
 }
