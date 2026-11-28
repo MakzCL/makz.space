@@ -31,7 +31,8 @@ export function StatusDot({ status, size = 12 }: { status: string; size?: number
 }
 
 const initials = (u: User | null | undefined) => displayName(u).slice(0, 2).toUpperCase();
-const hue = (id: string) => [BRAND.colors.blue, BRAND.colors.coral, BRAND.colors.yellowDeep, "#2FBF71", "#9B6BFF", "#E5484D"][Number(BigInt(id || "0") % 6n)];
+/** The colour a person gets when they have no picture (their initials avatar, call tiles). */
+export const hue = (id: string) => [BRAND.colors.blue, BRAND.colors.coral, BRAND.colors.yellowDeep, "#2FBF71", "#9B6BFF", "#E5484D"][Number(BigInt(id || "0") % 6n)];
 
 export function Avatar({ user, size = 40, status, src, serverTheme, plain }: { user: User | null | undefined; size?: number; status?: string | null; src?: string | null; decoration?: string | null; serverTheme?: unknown; plain?: boolean }) {
   const presence = useStore((s) => (user ? (user.id === s.me?.id ? (s.me.status === "invisible" ? "invisible" : s.me.status) : s.presences[user.id] ?? "offline") : "offline"));

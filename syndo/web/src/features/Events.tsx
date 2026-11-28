@@ -28,9 +28,10 @@ export function EventsButton({ guild }: { guild: Guild }) {
   const list = useStore((s) => s.events[guild.id]);
   useEffect(() => { if (!list) loadEvents(guild.id); }, [guild.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const live = (list ?? []).filter((e) => e.status === 2);
-  if (!list?.length) return null;
+  // Always there at the top of the channel list, like the server's front door: what's on, and how many.
+  const n = list?.length ?? 0;
   return <button className={`side-link events-link ${live.length ? "live" : ""}`} onClick={() => openEvents(guild)}>
-    <CalendarDays size={18} /><span>{live.length ? `${live[0]!.name}: live now` : `${list.length} Event${list.length === 1 ? "" : "s"}`}</span>
+    <CalendarDays size={18} /><span>{live.length ? `${live[0]!.name}: live now` : n ? `${n} Event${n === 1 ? "" : "s"}` : "Events"}</span>
   </button>;
 }
 

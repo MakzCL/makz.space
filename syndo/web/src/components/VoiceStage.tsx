@@ -19,7 +19,7 @@ import { closeCallPopout, openCallPopout, usePopout } from "../features/CallPopo
 import { setTileOrder, sortTiles, useTileDrag, useTileOrder } from "../features/callLayout.ts";
 import { nativeCapture } from "../voice/nativeCapture.ts";
 import { joinVoice, leaveVoice, setDeafened, setMuted, setUserVolume, setWatching, startScreenShare, stopScreenShare, switchScreenSource, toggleCamera, updateVoiceSettings, useVoice } from "../voice/session.ts";
-import { Avatar } from "./ui.tsx";
+import { Avatar, hue } from "./ui.tsx";
 import { isPhone } from "../mobile.ts";
 import { ChannelGlyph } from "./ChannelGlyph.tsx";
 import { StageView } from "../features/Stage.tsx";
@@ -194,7 +194,12 @@ export function VideoTile({ t, big, onFocus, guildId, popout }: { popout?: boole
     if (vol > 0) { try { sessionStorage.setItem(`send.vol.before.${volKey}`, String(vol)); } catch { /* */ } setUserVolume(volKey, 0); }
     else { let back = 1; try { back = +(sessionStorage.getItem(`send.vol.before.${volKey}`) ?? 1) || 1; } catch { /* */ } setUserVolume(volKey, back); }
   };
-  const tint = useImageTint((t.local ? me : users[t.uid])?.avatar ?? null);
+  const who = t.local ? me : users[t.uid];
+  // A tile without video takes the person's colour: from their picture, else their profile colour, else the
+  // colour of their initials, toned down so names and icons stay readable.
+  const fromPic = useImageTint(who?.avatar ?? null);
+  const base = who?.accent_color || (who?.avatar ? null : hue(t.uid || who?.id || "0"));
+  const tint = fromPic ?? (base ? `linear-gradient(180deg, color-mix(in srgb, ${base} 78%, #000), color-mix(in srgb, ${base} 58%, #000))` : null);
   useEffect(() => {
     const el = ref.current; if (!el) return;
     el.srcObject = t.track ? new MediaStream([t.track]) : null;

@@ -271,7 +271,7 @@ function DesktopDmSidebar({ current, onDialog }: { current: string; onDialog: (d
   const callers = useStore(useShallow((s) => { const n: Record<string, number> = {}; for (const v of Object.values(s.voice)) if (s.dms[v.channel_id]) n[v.channel_id] = (n[v.channel_id] ?? 0) + 1; return n; }));
   return (
     <>
-      <header className="side-h"><span>Direct messages</span></header>
+      <header className="side-h dm-find-h"><button className="dm-find" onClick={() => window.dispatchEvent(new Event("send:quickswitcher"))}>Find or start a conversation</button></header>
       <div className="side-scroll">
         <button className={`side-link ${!current ? "active" : ""}`} onClick={() => navigate("/channels/@me")}>
           <Users size={20} /> <span>Friends</span>{pending > 0 && <span className="badge inline">{pending}</span>}
@@ -359,6 +359,8 @@ function GuildSidebar({ guild, current, onDialog }: { guild: Guild; current: str
       </div>
       <div className="side-scroll">
         <EventsButton guild={guild} />
+        <button className="side-link boosts-link" onClick={() => openBoostServer(guild)}><Sparkles size={18} /><span>Server Boosts{guild.premium_tier ? ` · Level ${guild.premium_tier}` : ""}</span></button>
+        <div className="side-top-sep" aria-hidden />
         {loose.filter(visible).map((c) => <ChannelLink key={c.id} c={c} guild={guild} active={current === c.id} current={current} drag={drag} />)}
         {cats.map(({ cat, children }) => (
           <div key={cat.id} className="cat" onDragOver={drag ? (e) => e.preventDefault() : undefined} onDrop={drag ? (e) => { if ((e.target as HTMLElement).closest(".side-ch")) return; drag.onDrop(cat)(e); } : undefined}>
