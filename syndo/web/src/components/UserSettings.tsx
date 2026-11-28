@@ -32,7 +32,8 @@ import { openWhatsNew } from "../features/WhatsNew.tsx";
 const TABS = [...(desktop ? [["desktop", "System"]] as const : []), ["account", "My account"], ["profile", "Profile"], ["effects", "Profile effects"], ["privacy", "Privacy & safety"], ["connections", "Connections"], ["boosts", "Server Boosts"], ...(inAndroidApp || inIosApp ? [] : [["sponsor", "Sponsor"]] as const), ["apps", "Apps"], ["appearance", "Appearance"], ["accessibility", "Accessibility"], ["voice", "Voice & video"], ["keybinds", "Keybinds"], ["notifications", "Notifications"], ["language", "Language"], ["streamer", "Streamer mode"], ["advanced", "Advanced"], ["about", `About ${BRAND.name}`]] as const;
 
 export function UserSettings({ tab: initial, onClose }: { tab?: string; onClose: () => void }) {
-  const [tab, setTab] = useState(initial ?? "account");
+  // The desktop app opens on System (updates, tray, performance); the web opens on My account.
+  const [tab, setTab] = useState(initial ?? (desktop ? "desktop" : "account"));
   // Phones show the section list first, then the chosen section full-screen with a back button.
   const [pane, setPane] = useState<"list" | "detail">(initial ? "detail" : "list");
   return (
