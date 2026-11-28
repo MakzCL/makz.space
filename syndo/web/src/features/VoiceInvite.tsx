@@ -1,16 +1,17 @@
 /**
  * Inviting people into a call from inside SEND.
  *
- * The sheet lists your conversations and friends with an Invite button each: pressing it sends that person (or group)
- * a message with the call's invite link, which shows as a "Join Voice" card. Pressing the card puts them straight into
- * the call, joining the server first if they aren't in it yet. The link can also go out by share, copy, QR code,
- * text message or email.
+ * Next to "Invite to Voice" a small list shows the people you're most likely to invite, each with a one-click
+ * invite, and "See more…" opens the full window: everyone in the server and your friends, with a search, an
+ * Invite button each, and the call's invite link to copy. Inviting sends that person a message with the link,
+ * which shows as a "Join Voice" card; pressing it joins the server if needed and drops them into the call.
  */
-import { Check, Link2, Mail, MessageSquareText, QrCode, Search, Share2, Users, Volume2 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
-import QRCode from "qrcode";
-import { ChannelType, type Channel, type Invite, type User } from "@send/shared";
+import { Check, Lock, Search, Share2, UserPlus, Users, Volume2 } from "lucide-react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+import { ChannelType, P, type Channel, type Invite, type User } from "@send/shared";
 import { api, errMsg } from "../api.ts";
+import { loadMembers } from "../actions.ts";
 import { publicOrigin } from "../origin.ts";
 import { navigate } from "../router.ts";
 import { displayName, dmTitle, toast, useStore } from "../store.ts";
@@ -25,8 +26,9 @@ export const isVoiceChannel = (type: number | undefined) => type != null && VOIC
 const INVITE_AGE = 7 * 86400;
 /** One link per call while the app is open, so a second Invite press doesn't make a new one. */
 const links = new Map<string, Promise<Invite>>();
-/** Who you've already invited to which call (this visit). */
+/** Who you've already invited to which call (this visit), shared by the quick list and the window. */
 const sentTo = new Map<string, Set<string>>();
+const sentListeners = new Set<() => void>();
 
 function inviteFor(channelId: string) {
   let p = links.get(channelId);
@@ -38,94 +40,187 @@ function inviteFor(channelId: string) {
   return p;
 }
 
-type Target = { key: string; kind: "dm"; channel: Channel; name: string; user: User | null; group: boolean } | { key: string; kind: "friend"; user: User; name: string };
+type Target = { key: string; section: "members" | "friends" | "groups"; name: string; sub: string; user: User | null; channel?: Channel; online: boolean };
+
+/** Hidden from @everyone, itself or through its category: only some members can see it. */
+function isPrivate(guildId: string, channel: Channel | undefined, all: Channel[]) {
+  const VIEW = P.VIEW_CHANNEL;
+  const hides = (c: Channel | undefined) => !!c?.permission_overwrites?.some((o) => o.target_id === guildId && (BigInt(o.deny || "0") & VIEW) !== 0n);
+  return hides(channel) || hides(all.find((c) => c.id === channel?.parent_id));
+}
+
+/** Who can be invited to this call: server members first (online on top), then friends outside it, then groups. */
+function useTargets(guildId: string, channelId: string) {
+  const guild = useStore((s) => s.guilds[guildId]);
+  const members = useStore((s) => s.members[guildId]);
+  const dms = useStore((s) => s.dms);
+  const relationships = useStore((s) => s.relationships);
+  const presences = useStore((s) => s.presences);
+  const activities = useStore((s) => s.activities);
+  const meId = useStore((s) => s.me?.id);
+  const inCallIds = useStore((s) => Object.values(s.voice).filter((v) => v.channel_id === channelId).map((v) => v.user_id).sort().join(","));
+  useEffect(() => { if (guild && !useStore.getState().members[guildId]) loadMembers(guildId); }, [guildId, !!guild]); // eslint-disable-line react-hooks/exhaustive-deps
+  return useMemo<Target[]>(() => {
+    const inCall = new Set(inCallIds.split(",").filter(Boolean));
+    const skip = (u: User | null | undefined) => !u || u.id === meId || u.bot || inCall.has(u.id) || relationships[u.id]?.type === 2;
+    const online = (id: string) => (presences[id] ?? "offline") !== "offline";
+    const sub = (u: User) => { const a = activities[u.id]; return a ? `Playing ${a.name}` : u.username; };
+    const out: Target[] = []; const seen = new Set<string>();
+    for (const m of Object.values(members ?? {})) {
+      if (skip(m.user)) continue;
+      seen.add(m.user.id);
+      out.push({ key: `u${m.user.id}`, section: "members", name: m.nick || displayName(m.user), sub: sub(m.user), user: m.user, online: online(m.user.id) });
+    }
+    for (const r of Object.values(relationships)) {
+      if (r.type !== 1 || seen.has(r.id) || skip(r.user)) continue;
+      seen.add(r.id);
+      out.push({ key: `u${r.id}`, section: "friends", name: displayName(r.user), sub: sub(r.user), user: r.user, online: online(r.id) });
+    }
+    for (const c of Object.values(dms)) if (c.type === ChannelType.GROUP_DM) out.push({ key: `c${c.id}`, section: "groups", name: dmTitle(c), sub: `${(c.recipients?.length ?? 0) + 1} members`, user: null, channel: c, online: false });
+    const order = { members: 0, friends: 1, groups: 2 };
+    return out.sort((a, b) => order[a.section] - order[b.section] || Number(b.online) - Number(a.online) || a.name.localeCompare(b.name));
+  }, [members, dms, relationships, presences, activities, meId, inCallIds]);
+}
+
+function useSent(channelId: string) {
+  const [, bump] = useState(0);
+  useEffect(() => { const f = () => bump((n) => n + 1); sentListeners.add(f); return () => { sentListeners.delete(f); }; }, []);
+  return sentTo.get(channelId) ?? new Set<string>();
+}
+
+/** Send one person (or group) the call's invite link in a message. */
+async function sendInvite(channelId: string, t: Target) {
+  const inv = await inviteFor(channelId);
+  let cid = t.channel?.id;
+  if (!cid) {
+    const c = await api.post<Channel>("/api/users/@me/channels", { recipient_id: t.user!.id });
+    useStore.setState((s) => ({ dms: { ...s.dms, [c.id]: c } }));
+    cid = c.id;
+  }
+  await api.post(`/api/channels/${cid}/messages`, { content: `${publicOrigin}/invite/${inv.code}` });
+  const next = new Set(sentTo.get(channelId)).add(t.key); sentTo.set(channelId, next);
+  sentListeners.forEach((f) => f());
+}
+
+function useSender(channelId: string) {
+  const [busy, setBusy] = useState<string | null>(null);
+  const send = async (t: Target) => {
+    setBusy(t.key);
+    try { await sendInvite(channelId, t); } catch (e) { toast(errMsg(e), "error"); } finally { setBusy(null); }
+  };
+  return { busy, send };
+}
+
+/* ------------------------------------------------------------------ quick list next to the row -- */
+
+/**
+ * The "Invite to Voice" row in the channel list: hovering it (or focusing it) shows the five most likely people with
+ * a one-click invite and "See more…"; clicking the row opens the full window.
+ */
+export function VoiceInviteRow({ guildId, channelId, children }: { guildId: string; channelId: string; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const rowRef = useRef<HTMLButtonElement>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const show = () => { if (isPhone()) return; if (timer.current) clearTimeout(timer.current); timer.current = setTimeout(() => setOpen(true), 180); };
+  const hide = () => { if (timer.current) clearTimeout(timer.current); timer.current = setTimeout(() => setOpen(false), 220); };
+  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
+  const full = () => { setOpen(false); openDialog({ kind: "invite", guildId, channelId }); };
+  return <>
+    <button ref={rowRef} className={`voice-participant voice-invite ${open ? "open" : ""}`} onClick={full} onMouseEnter={show} onMouseLeave={hide} aria-haspopup="dialog">{children}</button>
+    {open && <QuickInvite anchor={rowRef} guildId={guildId} channelId={channelId} onEnter={show} onLeave={hide} onMore={full} onClose={() => setOpen(false)} />}
+  </>;
+}
+
+function QuickInvite({ anchor, guildId, channelId, onEnter, onLeave, onMore, onClose }: { anchor: React.RefObject<HTMLElement | null>; guildId: string; channelId: string; onEnter: () => void; onLeave: () => void; onMore: () => void; onClose: () => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const targets = useTargets(guildId, channelId).filter((t) => t.section !== "groups").slice(0, 5);
+  const sent = useSent(channelId);
+  const { busy, send } = useSender(channelId);
+  useEffect(() => { inviteFor(channelId).catch(() => {}); }, [channelId]);
+  useLayoutEffect(() => {
+    const el = ref.current, a = anchor.current; if (!el || !a) return;
+    const r = a.getBoundingClientRect(), side = a.closest(".sidebar")?.getBoundingClientRect();
+    const left = Math.min((side?.right ?? r.right) + 10, window.innerWidth - el.offsetWidth - 8);
+    const top = Math.max(8, Math.min(r.top - 12, window.innerHeight - el.offsetHeight - 8));
+    Object.assign(el.style, { left: `${left}px`, top: `${top}px` });
+  });
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    const down = (e: PointerEvent) => { if (!ref.current?.contains(e.target as Node) && !anchor.current?.contains(e.target as Node)) onClose(); };
+    window.addEventListener("keydown", key); window.addEventListener("pointerdown", down);
+    return () => { window.removeEventListener("keydown", key); window.removeEventListener("pointerdown", down); };
+  }, [onClose]); // eslint-disable-line react-hooks/exhaustive-deps
+  return createPortal(
+    <div ref={ref} className="vinv-quick" role="dialog" aria-label="Invite to Voice" onMouseEnter={onEnter} onMouseLeave={onLeave}>
+      {targets.map((t) => {
+        const done = sent.has(t.key);
+        return <div key={t.key} className="vinv-q-row">
+          <Avatar user={t.user} size={28} status="" />
+          <span className="ellipsis"><strong>{t.name}</strong>{t.sub.startsWith("Playing") && <small className="block vinv-playing ellipsis">{t.sub}</small>}</span>
+          <button className={`icon-btn sm ${done ? "ok" : ""}`} aria-label={done ? `Invited ${t.name}` : `Invite ${t.name}`} title={done ? "Invited" : "Invite"} disabled={done || busy === t.key} onClick={() => send(t)}>
+            {done ? <Check size={17} /> : <UserPlus size={17} />}
+          </button>
+        </div>;
+      })}
+      {!targets.length && <p className="muted small vinv-q-empty">Everyone you know is already here.</p>}
+      <button className="vinv-q-more" onClick={onMore}><Users size={17} aria-hidden /> See more…</button>
+    </div>, document.body);
+}
+
+/* ------------------------------------------------------------------------------- the full window -- */
+
+const SECTION = { members: "Server Members", friends: "Friends", groups: "Group Messages" } as const;
 
 export function VoiceInviteSheet({ guildId, channelId, onClose }: { guildId: string; channelId: string; onClose: () => void }) {
   const guild = useStore((s) => s.guilds[guildId]);
   const channel = guild?.channels.find((c) => c.id === channelId);
-  const dms = useStore((s) => s.dms);
-  const relationships = useStore((s) => s.relationships);
-  const meId = useStore((s) => s.me?.id);
-  const inCallIds = useStore((s) => Object.values(s.voice).filter((v) => v.channel_id === channelId).map((v) => v.user_id).sort().join(","));
-  const inCall = useMemo(() => new Set(inCallIds.split(",").filter(Boolean)), [inCallIds]);
+  const targets = useTargets(guildId, channelId);
+  const sent = useSent(channelId);
+  const { busy, send } = useSender(channelId);
   const [inv, setInv] = useState<Invite | null>(null); const [err, setErr] = useState<string | null>(null);
-  const [q, setQ] = useState(""); const [qr, setQr] = useState<string | null>(null);
-  const [sent, setSent] = useState<Set<string>>(() => new Set(sentTo.get(channelId)));
-  const [busy, setBusy] = useState<string | null>(null);
+  const [q, setQ] = useState(""); const [copied, setCopied] = useState(false);
+  const [hidden, setHidden] = useState<Record<string, boolean>>({});
   useEffect(() => { inviteFor(channelId).then(setInv).catch((e) => setErr(errMsg(e))); }, [channelId]);
   const link = inv ? `${publicOrigin}/invite/${inv.code}` : "";
-  const where = channel?.name ?? guild?.name ?? "the call";
-
-  // Conversations first (most recent on top), then friends you have no conversation with yet.
-  const targets = useMemo<Target[]>(() => {
-    const out: Target[] = []; const covered = new Set<string>();
-    const convs = Object.values(dms).filter((c) => c.type === ChannelType.DM || c.type === ChannelType.GROUP_DM)
-      .sort((a, b) => (BigInt(b.last_message_id ?? b.id) > BigInt(a.last_message_id ?? a.id) ? 1 : -1));
-    for (const c of convs) {
-      const group = c.type === ChannelType.GROUP_DM;
-      const other = group ? null : (c.recipients ?? []).find((u) => u.id !== meId) ?? null;
-      if (!group && (!other || inCall.has(other.id) || relationships[other.id]?.type === 2)) continue;
-      if (other) covered.add(other.id);
-      out.push({ key: other ? `u${other.id}` : `c${c.id}`, kind: "dm", channel: c, name: group ? dmTitle(c) : displayName(other), user: other, group });
-    }
-    for (const r of Object.values(relationships)) {
-      if (r.type !== 1 || covered.has(r.id) || inCall.has(r.id)) continue;
-      out.push({ key: `u${r.id}`, kind: "friend", user: r.user, name: displayName(r.user) });
-    }
-    return out;
-  }, [dms, relationships, meId, inCall]);
-  const shown = q.trim() ? targets.filter((t) => t.name.toLowerCase().includes(q.trim().toLowerCase()) || (t.user?.username ?? "").toLowerCase().includes(q.trim().toLowerCase())) : targets;
-
-  const send = async (t: Target) => {
-    if (!inv) return;
-    setBusy(t.key);
-    try {
-      let cid: string;
-      if (t.kind === "dm") cid = t.channel.id;
-      else {
-        const c = await api.post<Channel>("/api/users/@me/channels", { recipient_id: t.user.id });
-        useStore.setState((s) => ({ dms: { ...s.dms, [c.id]: c } }));
-        cid = c.id;
-      }
-      await api.post(`/api/channels/${cid}/messages`, { content: link });
-      const next = new Set(sent).add(t.key); setSent(next); sentTo.set(channelId, next);
-    } catch (e) { toast(errMsg(e), "error"); } finally { setBusy(null); }
-  };
-  const copy = () => navigator.clipboard?.writeText(link).then(() => toast("Invite link copied.", "success")).catch(() => toast(link, "info"));
+  const where = channel?.name ?? "the call";
+  const priv = !!guild && isPrivate(guildId, channel, guild.channels);
+  const needle = q.trim().toLowerCase();
+  const shown = needle ? targets.filter((t) => t.name.toLowerCase().includes(needle) || (t.user?.username ?? "").toLowerCase().includes(needle)) : targets;
+  const sections = (["members", "friends", "groups"] as const).map((k) => ({ k, list: shown.filter((t) => t.section === k) })).filter((x) => x.list.length);
+  const copy = () => navigator.clipboard?.writeText(link).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1600); }).catch(() => toast(link, "info"));
   const share = () => navigator.share?.({ title: `Join me in ${where}`, text: `Join me in ${where} on SEND`, url: link }).catch(() => { /* closed */ });
-  const showQr = async () => { if (qr) { setQr(null); return; } setQr(await QRCode.toDataURL(link, { margin: 1, width: 220, color: { dark: "#0E1220", light: "#FFFFFF" } })); };
-  const text = encodeURIComponent(`Join me in ${where} on SEND: ${link}`);
   const editLink = () => { onClose(); openDialog({ kind: "invite", guildId, channelId, link: true }); };
 
   return (
-    <Modal title="Invite a friend" onClose={onClose} className="vinv">
-      {err ? <p className="danger-text">{err}</p> : <>
-        <div className="vinv-share" role="group" aria-label="Share the invite">
-          {typeof navigator.share === "function" && <button className="vinv-act" disabled={!inv} onClick={share}><span><Share2 size={22} /></span>Share Invite</button>}
-          <button className="vinv-act" disabled={!inv} onClick={copy}><span><Link2 size={22} /></span>Copy Link</button>
-          <button className={`vinv-act ${qr ? "on" : ""}`} disabled={!inv} onClick={showQr} aria-pressed={!!qr}><span><QrCode size={22} /></span>QR Code</button>
-          {isPhone() && <a className="vinv-act" aria-disabled={!inv} href={inv ? `sms:?&body=${text}` : undefined}><span><MessageSquareText size={22} /></span>Messages</a>}
-          <a className="vinv-act" aria-disabled={!inv} href={inv ? `mailto:?subject=${encodeURIComponent(`Join me in ${where}`)}&body=${text}` : undefined}><span><Mail size={22} /></span>Email</a>
-        </div>
-        {qr && <div className="vinv-qr"><img src={qr} alt="QR code for the invite link" width={220} height={220} /><small className="muted">Scan with a phone camera to join.</small></div>}
-        <label className="vinv-search"><Search size={18} aria-hidden /><input autoFocus={!isPhone()} placeholder={`Invite friends to ${where}`} value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search friends and conversations" /></label>
-        <p className="vinv-note">Your invite link expires in 7 days. <button className="link" onClick={editLink}>Edit invite link.</button></p>
-        <ul className="vinv-list">
-          {shown.map((t) => {
+    <Modal title={`Invite friends to ${guild?.name ?? "the server"}`} onClose={onClose} className="vinv">
+      <p className="vinv-land">Recipients will land in <span className="vinv-where">{priv ? <Lock size={14} aria-hidden /> : <Volume2 size={15} aria-hidden />}{where}</span></p>
+      <label className="vinv-search"><Search size={18} aria-hidden /><input autoFocus={!isPhone()} placeholder="Search for friends" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search for friends" /></label>
+      {priv && <p className="vinv-private"><Lock size={13} aria-hidden /> This channel is private: only some members and roles can see it.</p>}
+      <div className="vinv-list" role="list">
+        {sections.map(({ k, list }) => <div key={k} className="vinv-sec">
+          <button className="vinv-sec-h" aria-expanded={!hidden[k]} onClick={() => setHidden((h) => ({ ...h, [k]: !h[k] }))}>{SECTION[k]} <span aria-hidden>{hidden[k] ? "›" : "⌄"}</span></button>
+          {!hidden[k] && list.map((t) => {
             const done = sent.has(t.key);
-            return (
-              <li key={t.key}>
-                {t.kind === "dm" && t.group ? <span className="vinv-group" aria-hidden><Users size={20} /></span> : <Avatar user={t.user} size={40} />}
-                <span className="vinv-name ellipsis">{t.name}</span>
-                <button className={`btn sm ${done ? "vinv-sent" : ""}`} disabled={!inv || done || busy === t.key} onClick={() => send(t)}>
-                  {done ? <><Check size={16} /> Sent</> : busy === t.key ? "Sending…" : "Invite"}
-                </button>
-              </li>
-            );
+            return <div key={t.key} role="listitem" className="vinv-row">
+              {t.user ? <Avatar user={t.user} size={36} status="" /> : <span className="vinv-group" aria-hidden><Users size={18} /></span>}
+              <span className="vinv-who ellipsis"><strong className="ellipsis">{t.name}</strong><small className={`block ellipsis ${t.sub.startsWith("Playing") ? "vinv-playing" : "muted"}`}>{t.sub}</small></span>
+              <button className={`btn sm vinv-btn ${done ? "vinv-sent" : ""}`} disabled={!inv || done || busy === t.key} onClick={() => send(t)}>
+                {done ? <><Check size={15} /> Sent</> : busy === t.key ? "Sending…" : "Invite"}
+              </button>
+            </div>;
           })}
-          {!shown.length && <li className="muted vinv-empty">{q ? "Nobody matches that name." : "No conversations or friends to invite yet. Share the link instead."}</li>}
-        </ul>
-      </>}
+        </div>)}
+        {!sections.length && <p className="muted vinv-empty">{q ? "Nobody matches that name." : "Nobody to invite yet. Send the link below instead."}</p>}
+      </div>
+      <div className="vinv-foot">
+        <strong>Or send a server invite link to a friend</strong>
+        {err ? <p className="danger-text">{err}</p> : <div className="vinv-link">
+          <input readOnly value={link || "Making a link…"} aria-label="Invite link" onFocus={(e) => e.currentTarget.select()} />
+          {isPhone() && typeof navigator.share === "function" && <button className="btn sm" disabled={!inv} onClick={share} aria-label="Share link"><Share2 size={15} /></button>}
+          <button className={`btn primary sm ${copied ? "copied" : ""}`} disabled={!inv} onClick={copy}>{copied ? "Copied" : "Copy"}</button>
+        </div>}
+        <small className="muted">Your invite link expires in 7 days. <button className="link" onClick={editLink}>Edit invite link.</button></small>
+      </div>
     </Modal>
   );
 }

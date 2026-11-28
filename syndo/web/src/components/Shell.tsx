@@ -1,5 +1,5 @@
 import { askConfirm, askText } from "./overlay.tsx";
-import { VoiceInviteSheet, isVoiceChannel } from "../features/VoiceInvite.tsx";
+import { VoiceInviteRow, VoiceInviteSheet, isVoiceChannel } from "../features/VoiceInvite.tsx";
 import { useShallow } from "zustand/react/shallow";
 import {
   ChevronDown, Hash, Headphones, HeadphoneOff, Megaphone, Mic, MicOff, Plus, Settings, Users, Volume2, Lock, MessageSquare,
@@ -452,9 +452,9 @@ function ChannelLink({ c, guild, active, current, drag }: { c: Channel; guild: G
             </span>
           </li>}
           {myVoice === c.id && can(c, P.CREATE_INVITE) && <li>
-            <button className="voice-participant voice-invite" onClick={() => openDialog({ kind: "invite", guildId: guild.id, channelId: c.id })}>
+            <VoiceInviteRow guildId={guild.id} channelId={c.id}>
               <span className="voice-invite-icon" aria-hidden><UserPlus size={13} /></span><span className="ellipsis">Invite to Voice</span><ChevronRight size={15} className="voice-invite-chev" aria-hidden />
-            </button>
+            </VoiceInviteRow>
           </li>}
         </ul>
       )}
