@@ -2,6 +2,7 @@ import { AudioLines, Crosshair, Keyboard, MonitorUp, Network, Usb, Copy, Zap } f
 import { useEffect, useState, type ReactNode } from "react";
 import { useStore } from "../app/store";
 import { Toggle } from "../components/controls";
+import { copyText } from "../lib/clipboard";
 import { OpenRgbActions, OpenRgbBadge, OpenRgbService, useOpenRgb } from "../components/OpenRgbPanel";
 import type { Settings } from "../lib/types";
 
@@ -101,7 +102,7 @@ export function Integrations() {
             >
               <Zap size={13} /> Install into CS2
             </button>
-            <button className="btn sm" onClick={() => navigator.clipboard.writeText(cfg).then(() => toast("Copied"))}><Copy size={13} /> Copy</button>
+            <button className="btn sm" onClick={async () => toast((await copyText(cfg)) ? "Copied" : "Copying was blocked: select the text above and copy it")}><Copy size={13} /> Copy</button>
             {api.demoHit && <button className="btn sm" onClick={() => api.demoHit!()}>Simulate a hit</button>}
             <span style={{ flex: 1 }} />
             <Toggle on={s.gsi_enabled} onChange={(v) => set({ gsi_enabled: v })} />

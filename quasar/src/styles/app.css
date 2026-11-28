@@ -517,3 +517,8 @@ body { background: var(--bg); }
 .progress > div { height: 100%; background: var(--ion); box-shadow: 0 0 10px var(--ion); transition: width .2s; }
 .progress > div.indet { width: 40% !important; animation: indet 1.1s ease-in-out infinite; }
 @keyframes indet { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+
+/* page switch */
+@keyframes page-enter { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.page-enter { animation: page-enter 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@media (prefers-reduced-motion: reduce) { .page-enter { animation: none; } }

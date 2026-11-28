@@ -4,6 +4,7 @@
 
 mod commands;
 mod keys;
+mod logger;
 mod services;
 
 use std::path::PathBuf;
@@ -116,6 +117,7 @@ pub fn run() {
         .plugin(tauri_plugin_autostart::init(tauri_plugin_autostart::MacosLauncher::LaunchAgent, Some(vec!["--minimized"])))
         .setup(|app| {
             let dir = app.path().app_config_dir()?;
+            logger::init(app.path().app_log_dir().unwrap_or_else(|_| dir.clone()));
             let path = dir.join("state.json");
             let state = State::load(&path);
             let base = state.active_profile.clone();

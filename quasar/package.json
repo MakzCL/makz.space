@@ -1,9 +1,9 @@
 {
   "name": "quasar",
   "private": true,
-  "version": "0.1.10",
+  "version": "0.1.11",
   "type": "module",
-  "description": "QUASAR \u2014 one app for every RGB device and gaming peripheral.",
+  "description": "QUASAR — one app for every RGB device and gaming peripheral.",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
@@ -32,6 +32,7 @@
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
+    "selenium-webdriver": "^4.54.0",
     "typescript": "^7.0.2",
     "vite": "^8.3.8"
   }

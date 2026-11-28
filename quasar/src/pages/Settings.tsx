@@ -2,12 +2,14 @@ import { useState } from "react";
 import { useStore } from "../app/store";
 import { Row, Seg, Toggle } from "../components/controls";
 import { Mark } from "../components/Mark";
+import { copyText } from "../lib/clipboard";
 import type { Settings } from "../lib/types";
 
 export function SettingsPage() {
   const { snap, setSnap, api, toast } = useStore();
   const [s, setS] = useState<Settings>(snap.settings);
   const [checked, setChecked] = useState<string | null>(null);
+  const [manual, setManual] = useState<string | null>(null);
   const set = async (patch: Partial<Settings>) => {
     const next = { ...s, ...patch };
     setS(next);
@@ -72,13 +74,20 @@ export function SettingsPage() {
           <button
             className="btn sm"
             onClick={async () => {
-              await navigator.clipboard.writeText(await api.diagnostics());
-              toast("Diagnostics copied");
+              const text = await api.diagnostics();
+              if (await copyText(text)) toast("Diagnostics copied");
+              else setManual(text);
             }}
           >
             Copy diagnostics
           </button>
         </Row>
+        {manual && (
+          <div className="field" style={{ padding: "12px 0" }}>
+            <label>Copying was blocked. Select all and copy it yourself (Ctrl+A, Ctrl+C):</label>
+            <textarea className="input mono" rows={8} readOnly value={manual} style={{ fontSize: 11, userSelect: "text" }} onFocus={(e) => e.currentTarget.select()} />
+          </div>
+        )}
         <Row label="Check automatically" hint="At launch and every six hours. Nothing installs without your click.">
           <Toggle on={s.auto_update_check} onChange={(v) => set({ auto_update_check: v })} />
         </Row>

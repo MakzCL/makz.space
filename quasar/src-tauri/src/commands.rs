@@ -348,6 +348,7 @@ pub fn diagnostics(handle: AppHandle, app: State<App>) -> String {
         "devices": devices,
         "usb_hid": quasar_core::backends::hid::inventory(),
         "openrgb_log": crate::services::openrgb::log_tail(&handle, 80),
+        "quasar_log": crate::logger::tail(60),
         "smbus": crate::services::openrgb::smbus_status(&handle),
         "elevated": crate::services::openrgb::elevated(),
     });

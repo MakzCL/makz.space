@@ -1,4 +1,3 @@
-import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState } from "react";
 import { getApi, type Api } from "../lib/api";
 import type { EffectInfo, Snapshot } from "../lib/types";
@@ -37,11 +36,11 @@ function Pages() {
   }
   return (
     <main className="main">
-      <AnimatePresence mode="wait">
-        <motion.div key={key} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.28, ease: [0.2, 0.8, 0.2, 1] }}>
-          <ErrorBoundary resetKey={key}>{page}</ErrorBoundary>
-        </motion.div>
-      </AnimatePresence>
+      {/* a CSS enter animation: an exit animation that never finishes (a
+          throttled or hidden window) must not keep the next page from mounting */}
+      <div key={key} className="page-enter">
+        <ErrorBoundary resetKey={key}>{page}</ErrorBoundary>
+      </div>
     </main>
   );
 }

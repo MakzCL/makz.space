@@ -63,7 +63,9 @@ fn asset(m: &Manifest) -> Option<&Asset> {
 }
 
 pub fn fetch() -> Result<Manifest, String> {
-    let body = ureq::get(MANIFEST).call().map_err(|e| e.to_string())?.body_mut().read_to_string().map_err(|e| e.to_string())?;
+    // QUASAR_UPDATE_URL points tests (or a staging channel) elsewhere
+    let url = std::env::var("QUASAR_UPDATE_URL").unwrap_or_else(|_| MANIFEST.to_string());
+    let body = ureq::get(&url).call().map_err(|e| e.to_string())?.body_mut().read_to_string().map_err(|e| e.to_string())?;
     serde_json::from_str(&body).map_err(|e| e.to_string())
 }
 

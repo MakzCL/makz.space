@@ -86,7 +86,7 @@ fn trigger(m: Macro, key: &str) {
             }
             let flag = Arc::new(AtomicBool::new(false));
             RUNNING.lock().insert(m.id.clone(), flag.clone());
-            run_macro(m, Some(flag));
+            run_macro(m, Some(flag), true);
         }
         Repeat::WhileHeld => {
             if HELD.lock().contains_key(key) {
@@ -94,9 +94,10 @@ fn trigger(m: Macro, key: &str) {
             }
             let flag = Arc::new(AtomicBool::new(false));
             HELD.lock().insert(key.to_string(), flag.clone());
-            run_macro(m, Some(flag));
+            // the user keeps the shortcut held on purpose here
+            run_macro(m, Some(flag), false);
         }
-        _ => run_macro(m, None),
+        _ => run_macro(m, None, true),
     }
 }
 
@@ -135,6 +136,7 @@ fn on_event(app: &App, remap: &mut Remapper, ev: &Event) -> bool {
         if let Some(m) = hit {
             SWALLOWED.lock().insert(key.clone());
             if !repeat {
+                log::info!("shortcut {} runs macro {:?}", key, m.name);
                 trigger(m, &key);
             }
             return false;
@@ -254,14 +256,29 @@ fn mouse(name: &str) -> enigo::Button {
 
 /// Play a macro once (or N times), as the Macros page's Play button does.
 pub fn play(m: Macro) {
-    run_macro(m, None);
+    run_macro(m, None, false);
 }
 
 /// Run a macro on its own thread. With `stop`, loop until it is set (toggle
 /// and while-held); otherwise once or N times.
-fn run_macro(m: Macro, stop: Option<Arc<AtomicBool>>) {
+/// With `wait_mods`, first wait (briefly) for the shortcut's Ctrl/Shift/Alt
+/// to be let go: typing while they are still held turns text into shortcuts.
+fn run_macro(m: Macro, stop: Option<Arc<AtomicBool>>, wait_mods: bool) {
     std::thread::spawn(move || {
-        let Ok(mut en) = Enigo::new(&Settings::default()) else { return };
+        if wait_mods {
+            let until = std::time::Instant::now() + std::time::Duration::from_millis(1500);
+            while std::time::Instant::now() < until && DOWN.lock().iter().any(|k| Hotkey::canonical(k).is_some()) {
+                std::thread::sleep(std::time::Duration::from_millis(15));
+            }
+            std::thread::sleep(std::time::Duration::from_millis(30));
+        }
+        let mut en = match Enigo::new(&Settings::default()) {
+            Ok(e) => e,
+            Err(e) => {
+                log::warn!("cannot simulate input for macro {:?}: {e}", m.name);
+                return;
+            }
+        };
         INJECTING.fetch_add(1, Ordering::Relaxed);
         let stopped = || stop.as_ref().is_some_and(|f| f.load(Ordering::Relaxed));
         let times = match (&m.repeat, &stop) {
@@ -303,7 +320,9 @@ fn run_macro(m: Macro, stop: Option<Arc<AtomicBool>>) {
                         }
                     }
                     Step::Text { text } => {
-                        let _ = en.text(text);
+                        if let Err(e) = en.text(text) {
+                            log::warn!("macro {:?}: typing failed: {e}", m.name);
+                        }
                     }
                 }
             }
@@ -337,6 +356,7 @@ pub fn run(app: App) {
     while !needed(&app) {
         std::thread::sleep(std::time::Duration::from_millis(750));
     }
+    log::info!("installing the global input hook");
     hook(app);
 }
 

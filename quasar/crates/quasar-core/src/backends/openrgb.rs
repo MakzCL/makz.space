@@ -316,11 +316,13 @@ pub struct OpenRgb {
     in_flight: Vec<Option<Instant>>,
     changed: bool,
     modes: Vec<Vec<Mode>>,
+    /// Last time we looked for a server while disconnected.
+    last_probe: Instant,
 }
 
 impl OpenRgb {
     pub fn new(host: &str, port: u16) -> Self {
-        Self { addr: format!("{host}:{port}"), stream: None, proto: 0, index: Vec::new(), rx: Vec::new(), in_flight: Vec::new(), changed: false, modes: Vec::new() }
+        Self { addr: format!("{host}:{port}"), stream: None, proto: 0, index: Vec::new(), rx: Vec::new(), in_flight: Vec::new(), changed: false, modes: Vec::new(), last_probe: Instant::now() }
     }
 
     fn connect(&mut self) -> Result<()> {
@@ -538,7 +540,17 @@ impl Backend for OpenRgb {
     }
 
     fn take_changed(&mut self) -> bool {
-        let _ = self.pump();
+        if self.stream.is_some() {
+            let _ = self.pump();
+        } else if self.last_probe.elapsed() >= Duration::from_secs(3) {
+            // disconnected (OpenRGB restarted, or started after us): look
+            // for it now and then, and rescan once it answers
+            self.last_probe = Instant::now();
+            let up = self.addr.to_socket_addrs().ok().and_then(|mut a| a.next()).is_some_and(|a| TcpStream::connect_timeout(&a, Duration::from_millis(200)).is_ok());
+            if up {
+                self.changed = true;
+            }
+        }
         std::mem::take(&mut self.changed)
     }
 
