@@ -30,6 +30,30 @@ function Banner({ r, big }: { r: Release; big: boolean }) {
 
 export const CHANGELOG: Release[] = [
   {
+    id: "2026-11-big-calls",
+    title: "Big calls, a new look and new sounds",
+    date: "2026-11-28",
+    intro: "Calls with lots of people stay smooth, SEND starts with a little animation, and every sound got a warmer, richer tone.",
+    banner: { icon: "sparkles", from: "#5865F2", to: "#B05CFF", tagline: "Update" },
+    sections: [
+      { title: "Calls", items: [
+        "When a call reaches 5 people it moves onto SEND's call servers by itself, so everyone uploads their camera and stream once instead of once per person. Small calls stay direct.",
+        "Streams no longer fall further and further behind when cameras are on too.",
+        "People without video show in their own colour instead of a grey box.",
+      ] },
+      { title: "Look and feel", items: [
+        "The desktop app opens with the S drawing itself while SEND connects.",
+        "Your theme now runs under the title bar, which shows where you are, with Inbox and Help buttons.",
+        "Friends has a search box, shows what friends are playing, and an Active Now column with games and voice channels.",
+        "\"Find or start a conversation\" sits at the top of your messages, and servers list Events and Server Boosts at the top.",
+        "Settings in the desktop app open on System.",
+      ] },
+      { title: "Sounds", items: [
+        "New join, leave, mute, message and ringing sounds: warmer, softer and easier on the ears.",
+      ] },
+    ],
+  },
+  {
     id: "2026-11-lighter-streams",
     title: "Lighter streams, clean stream sound",
     date: "2026-11-15",
