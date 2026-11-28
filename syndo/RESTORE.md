@@ -1,5 +1,22 @@
 # SEND restore points
 
+## 2026-11-28: desktop 0.8.7, big calls, new look and sounds (desktop + backend + web)
+
+| Layer | Restore point (before this release) |
+|---|---|
+| Desktop feed | `syndo-desktop/latest-0.8.6.yml` (feed that pointed at `SEND-Setup-0.8.6.exe`; that installer stays in the bucket) |
+| Backend (Worker `send-beta-api`) | version `dab33235-62c9-4faf-8940-851aa552438b` (`SOURCE_COMMIT` `b6283466`, download link 0.8.6) |
+| Web (Pages `syndo-app`) | deployment `d3bbf65f-d86d-42f1-8324-2039d2974398` (`b628346`) |
+| Source | branch `backup/pre-big-calls-20261128` |
+
+Released from commit `fe2a8b3` (CI run 46168628721): `SEND-Setup-0.8.7.exe`, 17,475,877 bytes, published by workflow run 46169703806 on branch `release/send-desktop-0.8.7` (public copy checked against the build's sha512). Feed switched to 0.8.7.
+Backend: version `d4b1ab15` set `SOURCE_COMMIT` `fe2a8b311ffa250edc3d657726a89efa20d0158e` (large calls move to the call server), then `730c1dc1-6646-4e49-9d65-95aa13659d36` switched the download link to 0.8.7. Web: Pages `b0522b9f` from `fe2a8b3`.
+
+### Roll back
+1. Feed: copy `latest-0.8.6.yml` over `latest.yml` in the `syndo-desktop` bucket.
+2. Backend and download link: Workers, `send-beta-api`, deploy `dab33235` at 100%.
+3. Web: Pages, `syndo-app`, rollback to `d3bbf65f`.
+
 ## 2026-11-16: desktop 0.8.6 (stream sound without SEND's own, streams only to watchers, H.264)
 
 | Layer | Restore point (before this release) |
