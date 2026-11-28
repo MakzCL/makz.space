@@ -1,5 +1,19 @@
 # SEND restore points
 
+## 2026-11-28: Invite to Voice and softer sounds (backend + web)
+
+| Layer | Restore point (before this release) |
+|---|---|
+| Backend (Worker `send-beta-api`) | version `730c1dc1-6646-4e49-9d65-95aa13659d36` (`SOURCE_COMMIT` `fe2a8b3`, download link 0.8.7) |
+| Web (Pages `syndo-app`) | deployment `b0522b9f-1f7e-46ac-be1a-4fcfdd18fc09` (`fe2a8b3`) |
+| Source | branch `backup/pre-voice-invite-20261128` |
+
+Deployed `08ac257`: backend version `8521fc14-91ab-42c7-b586-0027a730cf05` (`SOURCE_COMMIT` `08ac25746871d1248d96348471bad2ac6fff3927`: invite previews say which channel they open), web Pages `aed01aa5` (Invite to Voice quick list and window, Join Voice cards in chat, warmer and longer sounds). No database change. Desktop app unchanged (0.8.7 loads the new web).
+
+### Roll back
+1. Backend: Workers, `send-beta-api`, deploy `730c1dc1` at 100%.
+2. Web: Pages, `syndo-app`, rollback to `b0522b9f`.
+
 ## 2026-11-28: desktop 0.8.7, big calls, new look and sounds (desktop + backend + web)
 
 | Layer | Restore point (before this release) |
