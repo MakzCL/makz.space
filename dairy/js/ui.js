@@ -99,8 +99,8 @@ function fieldHtml(f, v, tz) {
         <button type="button" class="chip" data-quick="2">${t('2 days ago')}</button>
         <button type="button" class="chip" data-quick="3">${t('3 days ago')}</button></div>` : '';
       return wrap(html`<label for="${id}">${f.label}${req}</label>${chips}
-        <p class="date-echo" data-echo aria-live="polite"></p>
-        <input id="${id}" name="${f.name}" type="datetime-local" value="${val}" data-type="datetime" ${f.required ? raw('required') : ''}>${help}`);
+        <div class="date-pick"><p class="date-echo" data-echo aria-live="polite"></p>
+        <input id="${id}" name="${f.name}" type="datetime-local" value="${val}" data-type="datetime" ${f.required ? raw('required') : ''}></div>${help}`);
     }
     case 'date':
       return wrap(html`<label for="${id}">${f.label}${req}</label>
@@ -195,12 +195,18 @@ export function openForm(opts) {
         if (!iso) { out.innerHTML = ''; return; }
         const key = dayKey(iso, tz); const p = leafParts(key); const d = diffDays(todayKey(tz), key);
         out.innerHTML = String(html`<span class="leaf ${d === 0 ? 'today' : ''}" aria-hidden="true"><span class="leaf-mon">${p.mon}</span><span class="leaf-day">${p.day}</span></span>
-          <span class="date-echo-text"><strong>${fmtLong(key)}</strong><span>${fmtDateTime(iso, tz).split(', ').pop()}</span></span>`);
+          <span class="date-echo-text"><strong>${fmtLong(key)}</strong><span>${fmtDateTime(iso, tz).split(', ').pop()}</span></span><span class="date-change">${t('Change')}</span>`);
+        out.closest('.date-pick').classList.add('has-date');
         const chips = input.closest('.field').querySelectorAll('[data-quick]');
         for (const c of chips) c.classList.toggle('on', d === -Number(c.dataset.quick) && d <= 0);
       };
       const echoAll = () => form.querySelectorAll('input[data-type=datetime]').forEach(echo);
       form.addEventListener('input', (e) => { if (e.target.dataset?.type === 'datetime') echo(e.target); });
+      // Tapping anywhere on the leaf row opens the phone's own date picker.
+      form.addEventListener('click', (e) => {
+        const inp = e.target.closest('.date-pick.has-date')?.querySelector('input');
+        if (inp && e.target === inp) { try { inp.showPicker(); } catch { /* older browsers open it themselves */ } }
+      });
       form.addEventListener('change', (e) => { if (e.target.dataset?.type === 'datetime') echo(e.target); });
       echoAll();
 

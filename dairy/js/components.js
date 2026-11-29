@@ -96,15 +96,15 @@ export function breedingCard(a) {
   const pc = st.state === 'awaiting' ? prospectiveCalving(D(), st) : null;
   const src = st.calving?.source === 'vet' ? ` (${t('vet estimate')})` : st.calving?.source === 'exposure' ? ` (${t('from bull exposure window')})` : '';
   return html`<div class="card breeding" data-testid="breeding-card">
-    <div class="breeding-top"><span class="breeding-ico">${icon(st.latest.kind === 'ai' ? 'syringe' : st.latest.kind === 'natural' ? 'heart' : 'bull')}</span>
+    <div class="breeding-top">${leaf(st.latest.start)}
       <div><p class="headline" data-testid="breeding-headline">${h.main}</p><p class="sub">${h.sub}</p></div></div>
     <p>${stateBadge(st)}</p>
     ${cycleBar(st)}
     ${checkLine(st)}
     ${st.state === 'pregnant' ? html`<p class="date-line">${st.calving ? leaf(st.calving.from, diffDays(todayKey(tz()), st.calving.from)) : ''}<span>${t('Expected calving')}: <strong>${st.calving ? calvingText(st.calving) : t('unknown')}</strong>${src}</span></p>
       ${st.dryOff ? html`<p class="date-line">${st.dryOff.done ? '' : leaf(st.dryOff.due, diffDays(todayKey(tz()), st.dryOff.due))}<span>${st.dryOff.done ? t('Dried off') : t('Dry off by {date} ({when})', { date: fmtDay(st.dryOff.due), when: inText(diffDays(todayKey(tz()), st.dryOff.due)) })}</span></p>` : ''}` : ''}
-    ${pc ? html`<p class="muted">${pc.from === pc.to ? t('If pregnant, calving about {date}', { date: fmtDay(pc.from) })
-      : t('If pregnant, calving between {a} and {b}', { a: fmtDay(pc.from), b: pc.ongoing ? t('later (bull still in)') : fmtDay(pc.to) })}</p>` : ''}
+    ${pc ? html`<p class="date-line muted">${leaf(pc.from)}<span>${pc.from === pc.to ? t('If pregnant, calving about {date}', { date: fmtDay(pc.from) })
+      : t('If pregnant, calving between {a} and {b}', { a: fmtDay(pc.from), b: pc.ongoing ? t('later (bull still in)') : fmtDay(pc.to) })}</span></p>` : ''}
   </div>`;
 }
 

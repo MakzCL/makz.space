@@ -1,0 +1,687 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-29T17:31:47+00:00",
+  "title": "Design System: Mleczna Droga",
+  "extensions": {
+    "colorMeta": {
+      "cream-stock": {
+        "role": "neutral",
+        "displayName": "Cream Stock",
+        "canonical": "#f5f0e4",
+        "oklch": "oklch(95.6% 0.017 88)",
+        "cssVar": "--bg",
+        "darkMode": "#0b1510",
+        "tonalRamp": [
+          "#0e0b04",
+          "#28251c",
+          "#464238",
+          "#656157",
+          "#868277",
+          "#a9a599",
+          "#cec9bd",
+          "#f3eee2"
+        ]
+      },
+      "leaf-paper": {
+        "role": "neutral",
+        "displayName": "Leaf Paper",
+        "canonical": "#fffdf7",
+        "oklch": "oklch(99.4% 0.008 91)",
+        "cssVar": "--surface",
+        "darkMode": "#122019",
+        "tonalRamp": [
+          "#0c0b07",
+          "#262521",
+          "#43423d",
+          "#63615c",
+          "#84827d",
+          "#a7a59f",
+          "#cbc9c3",
+          "#f0eee8"
+        ]
+      },
+      "field-paper": {
+        "role": "neutral",
+        "displayName": "Field Paper",
+        "canonical": "#faf6ec",
+        "oklch": "oklch(97.4% 0.014 89)",
+        "cssVar": "--surface-2",
+        "darkMode": "#16261e",
+        "tonalRamp": [
+          "#0e0b05",
+          "#28251d",
+          "#45423a",
+          "#646158",
+          "#868279",
+          "#a8a59b",
+          "#cdc9bf",
+          "#f2eee4"
+        ]
+      },
+      "pressed-paper": {
+        "role": "neutral",
+        "displayName": "Pressed Paper",
+        "canonical": "#ece5d3",
+        "oklch": "oklch(92.3% 0.025 89)",
+        "cssVar": "--surface-3",
+        "darkMode": "#1d3027",
+        "tonalRamp": [
+          "#0c0b07",
+          "#28251d",
+          "#464236",
+          "#676150",
+          "#898270",
+          "#aaa597",
+          "#cdc9bf",
+          "#f1eee8"
+        ]
+      },
+      "spine-ink": {
+        "role": "primary",
+        "displayName": "Spine Ink",
+        "canonical": "#0a1e10",
+        "oklch": "oklch(21.3% 0.038 152)",
+        "cssVar": "--spine, --ink",
+        "darkMode": "#050d08 (spine) / #f2ecdf (ink)",
+        "tonalRamp": [
+          "#070d09",
+          "#1d2820",
+          "#36473a",
+          "#506856",
+          "#718a76",
+          "#97ab9b",
+          "#bfcdc2",
+          "#e9f1ea"
+        ]
+      },
+      "ink-secondary": {
+        "role": "neutral",
+        "displayName": "Ink Secondary",
+        "canonical": "#47564b",
+        "oklch": "oklch(43.7% 0.026 153)",
+        "cssVar": "--ink-2",
+        "darkMode": "#bcc6b8",
+        "tonalRamp": [
+          "#090c09",
+          "#202722",
+          "#3a453d",
+          "#55665a",
+          "#76877b",
+          "#9ba99f",
+          "#c2ccc5",
+          "#eaf0ec"
+        ]
+      },
+      "ink-tertiary": {
+        "role": "neutral",
+        "displayName": "Ink Tertiary",
+        "canonical": "#636d61",
+        "oklch": "oklch(52.2% 0.022 140)",
+        "cssVar": "--ink-3",
+        "darkMode": "#96a293",
+        "tonalRamp": [
+          "#0a0c09",
+          "#222721",
+          "#3d453b",
+          "#5a6558",
+          "#7b8679",
+          "#9fa89d",
+          "#c5cbc4",
+          "#ecf0eb"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#e0d7c2",
+        "oklch": "oklch(88.1% 0.030 88)",
+        "cssVar": "--line",
+        "darkMode": "#253a2e",
+        "tonalRamp": [
+          "#0d0b07",
+          "#29251c",
+          "#484133",
+          "#69604d",
+          "#8a826d",
+          "#aca494",
+          "#cec9bd",
+          "#f1eee7"
+        ]
+      },
+      "hairline-strong": {
+        "role": "neutral",
+        "displayName": "Hairline Strong",
+        "canonical": "#c8bc9f",
+        "oklch": "oklch(79.8% 0.042 88)",
+        "cssVar": "--line-2",
+        "darkMode": "#34503f",
+        "tonalRamp": [
+          "#0e0b05",
+          "#2a2417",
+          "#4a412d",
+          "#6c6044",
+          "#8d8164",
+          "#aea48d",
+          "#d0c9b8",
+          "#f2eee4"
+        ]
+      },
+      "spine-raised": {
+        "role": "primary",
+        "displayName": "Spine Raised",
+        "canonical": "#173a25",
+        "oklch": "oklch(31.6% 0.056 155)",
+        "cssVar": "--spine-2",
+        "darkMode": "#1a3a27",
+        "tonalRamp": [
+          "#050d08",
+          "#182a1e",
+          "#2d4937",
+          "#456c52",
+          "#658d73",
+          "#8fae99",
+          "#bad0c0",
+          "#e5f2e9"
+        ]
+      },
+      "spine-lit": {
+        "role": "primary",
+        "displayName": "Spine Lit",
+        "canonical": "#24503a",
+        "oklch": "oklch(39.3% 0.062 160)",
+        "cssVar": "--spine-3",
+        "darkMode": "#2a5a3e",
+        "tonalRamp": [
+          "#040e08",
+          "#142a1f",
+          "#284a38",
+          "#3d6d54",
+          "#5e8f74",
+          "#8aaf9a",
+          "#b6d1c1",
+          "#e4f3ea"
+        ]
+      },
+      "on-spine-muted": {
+        "role": "neutral",
+        "displayName": "On-Spine Muted",
+        "canonical": "#b8c6b6",
+        "oklch": "oklch(81.1% 0.027 142)",
+        "cssVar": "--on-spine-2",
+        "darkMode": "#a9b8a7",
+        "tonalRamp": [
+          "#090c09",
+          "#212720",
+          "#3c453a",
+          "#586656",
+          "#798777",
+          "#9ea99c",
+          "#c4ccc3",
+          "#ebf0eb"
+        ]
+      },
+      "pasture-green": {
+        "role": "primary",
+        "displayName": "Pasture Green",
+        "canonical": "#1b5433",
+        "oklch": "oklch(39.9% 0.082 155)",
+        "cssVar": "--brand",
+        "darkMode": "#8fd3a5",
+        "tonalRamp": [
+          "#030e06",
+          "#102c1b",
+          "#214c32",
+          "#33704a",
+          "#55926b",
+          "#84b292",
+          "#b2d3bc",
+          "#e1f4e7"
+        ]
+      },
+      "pasture-tint": {
+        "role": "primary",
+        "displayName": "Pasture Tint",
+        "canonical": "#e2e8d3",
+        "oklch": "oklch(92.1% 0.029 120)",
+        "cssVar": "--brand-soft",
+        "darkMode": "#1a3426",
+        "tonalRamp": [
+          "#0b0c08",
+          "#24261d",
+          "#404436",
+          "#5f6451",
+          "#808571",
+          "#a3a797",
+          "#c7cbbf",
+          "#edefe9"
+        ]
+      },
+      "today-amber": {
+        "role": "secondary",
+        "displayName": "Today Amber",
+        "canonical": "#fbb456",
+        "oklch": "oklch(82.0% 0.137 71)",
+        "cssVar": "--amber",
+        "darkMode": "#fbb456",
+        "tonalRamp": [
+          "#160700",
+          "#3c1c00",
+          "#663400",
+          "#934e00",
+          "#b87000",
+          "#d1984f",
+          "#eac190",
+          "#ffeacf"
+        ]
+      },
+      "amber-tint": {
+        "role": "secondary",
+        "displayName": "Amber Tint",
+        "canonical": "#fbe6c3",
+        "oklch": "oklch(93.3% 0.051 81)",
+        "cssVar": "--amber-soft",
+        "darkMode": "#3a2a10",
+        "tonalRamp": [
+          "#0f0a04",
+          "#2d2414",
+          "#4e4027",
+          "#725e3c",
+          "#947f5c",
+          "#b3a388",
+          "#d3c8b4",
+          "#f4eee2"
+        ]
+      },
+      "amber-ink": {
+        "role": "secondary",
+        "displayName": "Amber Ink",
+        "canonical": "#5e3a00",
+        "oklch": "oklch(38.2% 0.082 71)",
+        "cssVar": "--amber-ink",
+        "darkMode": "#fcd08f",
+        "tonalRamp": [
+          "#120901",
+          "#332107",
+          "#593b13",
+          "#815820",
+          "#a47943",
+          "#c19e76",
+          "#ddc5a8",
+          "#faecdb"
+        ]
+      },
+      "calendar-red": {
+        "role": "tertiary",
+        "displayName": "Calendar Red",
+        "canonical": "#c0261c",
+        "oklch": "oklch(52.5% 0.191 29)",
+        "cssVar": "--red, --red-fill",
+        "darkMode": "#ff7d70 (text) / #c0261c (fill)",
+        "tonalRamp": [
+          "#1f0000",
+          "#4e0000",
+          "#820000",
+          "#ba0000",
+          "#e33c2f",
+          "#f87a69",
+          "#ffaea0",
+          "#ffe0d7"
+        ]
+      },
+      "red-tint": {
+        "role": "tertiary",
+        "displayName": "Red Tint",
+        "canonical": "#f8ddd7",
+        "oklch": "oklch(91.8% 0.031 33)",
+        "cssVar": "--red-soft",
+        "darkMode": "#3e1714",
+        "tonalRamp": [
+          "#0f0a08",
+          "#2d2220",
+          "#4f3d39",
+          "#735b55",
+          "#957b76",
+          "#b5a09b",
+          "#d5c5c2",
+          "#f5ecea"
+        ]
+      },
+      "red-ink": {
+        "role": "tertiary",
+        "displayName": "Red Ink",
+        "canonical": "#9e1d15",
+        "oklch": "oklch(45.4% 0.165 29)",
+        "cssVar": "--red-ink",
+        "darkMode": "#ff9d92",
+        "tonalRamp": [
+          "#1d0201",
+          "#490905",
+          "#7b150f",
+          "#b0231a",
+          "#d84c3e",
+          "#ee8172",
+          "#ffb2a5",
+          "#ffe2da"
+        ]
+      },
+      "danger-text": {
+        "role": "tertiary",
+        "displayName": "Danger Text",
+        "canonical": "#b3221a",
+        "oklch": "oklch(49.8% 0.182 29)",
+        "cssVar": "--danger",
+        "darkMode": "#ff8a7e",
+        "tonalRamp": [
+          "#1e0000",
+          "#4c0202",
+          "#7f0705",
+          "#b60f0c",
+          "#df4336",
+          "#f47d6d",
+          "#ffafa2",
+          "#ffe0d8"
+        ]
+      },
+      "warn-ink": {
+        "role": "tertiary",
+        "displayName": "Warn Ink",
+        "canonical": "#7a4a00",
+        "oklch": "oklch(45.4% 0.100 68)",
+        "cssVar": "--warn",
+        "darkMode": "#fcc56e",
+        "tonalRamp": [
+          "#140800",
+          "#371f00",
+          "#5e3801",
+          "#885402",
+          "#ac7533",
+          "#c89c6c",
+          "#e3c3a2",
+          "#feebd8"
+        ]
+      },
+      "good-tint": {
+        "role": "neutral",
+        "displayName": "Good Tint",
+        "canonical": "#dfe9d2",
+        "oklch": "oklch(92.0% 0.032 126)",
+        "cssVar": "--good-soft",
+        "darkMode": "#17301f",
+        "tonalRamp": [
+          "#0a0c07",
+          "#23271d",
+          "#3e4535",
+          "#5c6550",
+          "#7d8670",
+          "#a1a896",
+          "#c6ccbf",
+          "#ecf0e8"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "figure": {
+        "displayName": "Figure",
+        "purpose": "The big leaf's day, the cow code on animal pages and form banners. One per screen."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Page and sheet titles, codes in rows, counts, totals, small-leaf days. Tabular numerals."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Section, card and item labels; same size as body, rank by weight 800."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Running text; prose capped at 68ch."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Metadata, chips, tabs, badges, nav labels, help text."
+      },
+      "label-caps": {
+        "displayName": "Label Caps",
+        "purpose": "Leaf month strip, table headers, in-form section break, required marker. Uppercase 0.06-0.08em."
+      }
+    },
+    "shadows": [
+      {
+        "name": "focus-halo",
+        "value": "0 0 0 3px var(--amber)",
+        "purpose": "Zero-blur amber ring on focused inputs and the search pill."
+      },
+      {
+        "name": "fab-seat",
+        "value": "0 0 0 5px var(--spine), inset 0 0 0 1.5px rgba(245, 240, 228, .35)",
+        "purpose": "Seats the raised add button into the bottom bar."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease",
+        "value": "cubic-bezier(.16, 1, .3, 1)",
+        "purpose": "The single easing for every transition and entrance."
+      },
+      {
+        "name": "page-in",
+        "value": ".32s, translateY(8px) + fade",
+        "purpose": "Page entrance."
+      },
+      {
+        "name": "sheet-up",
+        "value": ".36s, translateY(48px)",
+        "purpose": "Bottom sheet entrance."
+      },
+      {
+        "name": "leaf-in",
+        "value": ".7s, perspective(500px) rotateX(-70deg) from the top edge",
+        "purpose": "Today's big leaf flips down onto the band."
+      },
+      {
+        "name": "stamp",
+        "value": ".3s, scale(1.6) rotate(-12deg) to rest",
+        "purpose": "Amber check stamped over a completed item's leaf."
+      },
+      {
+        "name": "done-out",
+        "value": ".5s after .25s, translateX(24px) + fade",
+        "purpose": "Completed item leaves the list."
+      },
+      {
+        "name": "press",
+        "value": ".1s, translateY(1px) scale(.985)",
+        "purpose": "Button press."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "all animation and transition removed",
+        "purpose": "prefers-reduced-motion: reduce."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "narrow",
+        "value": "max-width: 380px"
+      },
+      {
+        "name": "wide",
+        "value": "min-width: 560px"
+      },
+      {
+        "name": "sheet-float",
+        "value": "min-width: 760px"
+      }
+    ],
+    "textures": [
+      {
+        "name": "perforation",
+        "value": "radial-gradient(circle 4.5px at 7px 0, #000 98%, transparent 100%) 0 0 / 14px 100% repeat-x (mask)",
+        "purpose": "Torn bottom edge of the Today band."
+      },
+      {
+        "name": "notch-leaf",
+        "value": "clip-path: polygon(0 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%)",
+        "purpose": "Overdue leaf's torn corner."
+      },
+      {
+        "name": "notch-pill",
+        "value": "clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 0 100%)",
+        "purpose": "Overdue or danger pill."
+      },
+      {
+        "name": "day-ticks",
+        "value": "repeating-linear-gradient(90deg, var(--brand) 0 5px, transparent 5px 7px)",
+        "purpose": "Breeding cycle bar as a strip of days."
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The main action on a sheet or screen; spine-raised fill.",
+      "html": "<button class=\"ds-btn ds-btn-primary\">Save insemination</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:700 1.0625rem/1.2 'Inter',system-ui,sans-serif;min-height:52px;padding:10px 18px;border-radius:12px;border:1.5px solid var(--line-2,#c8bc9f);background:var(--surface,#fffdf7);color:var(--ink,#0a1e10);cursor:pointer;transition:transform .1s cubic-bezier(.16,1,.3,1),background .15s,border-color .15s}.ds-btn:active{transform:translateY(1px) scale(.985)}.ds-btn:focus-visible{outline:3px solid var(--amber,#fbb456);outline-offset:2px}.ds-btn-primary{background:var(--spine-2,#173a25);border-color:var(--spine-2,#173a25);color:var(--on-spine,#f5f0e4)}.ds-btn-primary:active{background:var(--spine,#0a1e10)}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Paper button with a strong hairline border.",
+      "html": "<button class=\"ds-btn2\">Add details</button>",
+      "css": ".ds-btn2{display:inline-flex;align-items:center;justify-content:center;font:700 1.0625rem/1.2 'Inter',system-ui,sans-serif;min-height:52px;padding:10px 18px;border-radius:12px;border:1.5px solid var(--line-2,#c8bc9f);background:var(--surface,#fffdf7);color:var(--ink,#0a1e10);cursor:pointer;transition:transform .1s cubic-bezier(.16,1,.3,1)}.ds-btn2:active{transform:translateY(1px) scale(.985);background:var(--surface-3,#ece5d3)}.ds-btn2:focus-visible{outline:3px solid var(--amber,#fbb456);outline-offset:2px}"
+    },
+    {
+      "name": "Danger Button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Destructive action; red tint, no border.",
+      "html": "<button class=\"ds-btn-danger\">Delete record</button>",
+      "css": ".ds-btn-danger{display:inline-flex;align-items:center;justify-content:center;font:700 1.0625rem/1.2 'Inter',system-ui,sans-serif;min-height:52px;padding:10px 18px;border-radius:12px;border:1.5px solid transparent;background:var(--danger-soft,#f8ddd7);color:var(--danger,#b3221a);cursor:pointer}.ds-btn-danger:active{transform:translateY(1px) scale(.985)}.ds-btn-danger:focus-visible{outline:3px solid var(--amber,#fbb456);outline-offset:2px}"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Field paper, strong hairline, amber focus halo.",
+      "html": "<label class=\"ds-field\"><span>Bull or straw</span><input class=\"ds-input\" placeholder=\"Code or name\"></label>",
+      "css": ".ds-field{display:grid;gap:6px;font:700 1.0625rem/1.3 'Inter',system-ui,sans-serif;color:var(--ink,#0a1e10)}.ds-input{font:400 1.0625rem/1.45 'Inter',system-ui,sans-serif;color:var(--ink,#0a1e10);background:var(--surface-2,#faf6ec);border:1.5px solid var(--line-2,#c8bc9f);border-radius:12px;padding:11px 14px;min-height:52px;width:100%;box-sizing:border-box;transition:border-color .15s,box-shadow .15s,background .15s}.ds-input:focus{outline:none;border-color:var(--spine,#0a1e10);background:var(--surface,#fffdf7);box-shadow:0 0 0 3px var(--amber,#fbb456)}"
+    },
+    {
+      "name": "Filter Chips",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Pill chips; selected fills with the spine, never amber.",
+      "html": "<div class=\"ds-chips\"><button class=\"ds-chip ds-chip-on\">Now</button><button class=\"ds-chip\">Yesterday</button><button class=\"ds-chip\">2 days ago</button></div>",
+      "css": ".ds-chips{display:flex;gap:6px}.ds-chip{font:700 .84rem/1.2 'Inter',system-ui,sans-serif;min-height:44px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--line-2,#c8bc9f);background:var(--surface,#fffdf7);color:var(--ink,#0a1e10);cursor:pointer;transition:background .15s,color .15s}.ds-chip:focus-visible{outline:3px solid var(--amber,#fbb456);outline-offset:2px}.ds-chip-on{background:var(--spine,#0a1e10);border-color:var(--spine,#0a1e10);color:var(--on-spine,#f5f0e4)}"
+    },
+    {
+      "name": "Calendar Leaves",
+      "kind": "custom",
+      "refersTo": "leaf",
+      "description": "Due dates as tear-off leaves: ordinary, today (amber), late (red, notched corner).",
+      "html": "<div class=\"ds-leaves\"><span class=\"ds-leaf\"><span class=\"ds-leaf-mon\">Dec</span><span class=\"ds-leaf-day\">04</span></span><span class=\"ds-leaf ds-today\"><span class=\"ds-leaf-mon\">Nov</span><span class=\"ds-leaf-day\">29</span></span><span class=\"ds-leaf ds-late\"><span class=\"ds-leaf-mon\">Nov</span><span class=\"ds-leaf-day\">19</span></span></div>",
+      "css": ".ds-leaves{display:flex;gap:12px}.ds-leaf{display:flex;flex-direction:column;width:52px;min-height:56px;text-align:center;background:var(--surface,#fffdf7);border:1.5px solid var(--line-2,#c8bc9f);border-radius:6px 6px 3px 3px;overflow:hidden;color:var(--ink,#0a1e10)}.ds-leaf-mon{background:var(--spine,#0a1e10);color:var(--on-spine,#f5f0e4);font:700 .84rem/1 'Inter',sans-serif;text-transform:uppercase;letter-spacing:.08em;padding:4px 2px 3px}.ds-leaf-day{font:800 1.75rem/1 'Barlow Condensed', 'Arial Narrow', 'Inter', system-ui, sans-serif;padding:3px 0 4px;font-variant-numeric:tabular-nums}.ds-today{border-color:var(--amber,#fbb456)}.ds-today .ds-leaf-mon{background:var(--amber,#fbb456);color:#0a1e10}.ds-late{border-color:var(--red,#c0261c);clip-path:polygon(0 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%)}.ds-late .ds-leaf-mon{background:var(--red-fill,#c0261c);color:#fff}.ds-late .ds-leaf-day{color:var(--red-ink,#9e1d15)}"
+    },
+    {
+      "name": "Due Item List",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "A sheet of due items led by leaves, dashed dividers inside a solid hairline edge.",
+      "html": "<div class=\"ds-sheet\"><a class=\"ds-item\" href=\"#\"><span class=\"ds-leaf ds-late\"><span class=\"ds-leaf-mon\">Nov</span><span class=\"ds-leaf-day\">19</span></span><span class=\"ds-item-body\"><span class=\"ds-item-k ds-warn\">Pregnancy check overdue</span><span class=\"ds-item-code\">0007</span><span class=\"ds-item-sub\">due 19 Nov 2026 (10 days overdue)</span></span></a><a class=\"ds-item\" href=\"#\"><span class=\"ds-leaf\"><span class=\"ds-leaf-mon\">Dec</span><span class=\"ds-leaf-day\">04</span></span><span class=\"ds-item-body\"><span class=\"ds-item-k\">Calving due</span><span class=\"ds-item-code\">0131</span><span class=\"ds-item-sub\">in 5 days</span></span></a></div>",
+      "css": ".ds-sheet{background:var(--surface,#fffdf7);border:1.5px solid var(--line,#e0d7c2);border-radius:16px;padding:2px 14px}.ds-item{display:flex;align-items:center;gap:14px;padding:12px 0;color:var(--ink,#0a1e10);text-decoration:none}.ds-item+.ds-item{border-top:1.5px dashed var(--line,#e0d7c2)}.ds-item:focus-visible{outline:3px solid var(--amber,#fbb456);outline-offset:2px}.ds-item-body{display:flex;flex-direction:column;gap:1px;min-width:0}.ds-item-k{font:800 1.0625rem/1.25 'Inter',sans-serif}.ds-warn{color:var(--red-ink,#9e1d15)}.ds-item-code{font:800 1.75rem/1.1 'Barlow Condensed', 'Arial Narrow', 'Inter', system-ui, sans-serif;letter-spacing:.02em}.ds-item-sub{font:400 .84rem/1.3 'Inter',sans-serif;color:var(--ink-2,#47564b)}.ds-leaf{flex:none;display:flex;flex-direction:column;width:52px;min-height:56px;text-align:center;background:var(--surface,#fffdf7);border:1.5px solid var(--line-2,#c8bc9f);border-radius:6px 6px 3px 3px;overflow:hidden}.ds-leaf-mon{background:var(--spine,#0a1e10);color:var(--on-spine,#f5f0e4);font:700 .84rem/1 'Inter',sans-serif;text-transform:uppercase;letter-spacing:.08em;padding:4px 2px 3px}.ds-leaf-day{font:800 1.75rem/1 'Barlow Condensed', 'Arial Narrow', 'Inter', system-ui, sans-serif;padding:3px 0 4px}.ds-late{border-color:var(--red,#c0261c);clip-path:polygon(0 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%)}.ds-late .ds-leaf-mon{background:var(--red-fill,#c0261c);color:#fff}.ds-late .ds-leaf-day{color:var(--red-ink,#9e1d15)}"
+    },
+    {
+      "name": "State Pills",
+      "kind": "chip",
+      "refersTo": "badge-confirmed",
+      "description": "State by form: outline pending, filled confirmed, dashed closed, red notched overdue.",
+      "html": "<div class=\"ds-pills\"><span class=\"ds-pill ds-pend\">Check due</span><span class=\"ds-pill ds-conf\">Pregnant</span><span class=\"ds-pill ds-closed\">Dry</span><span class=\"ds-pill ds-over\">Withhold</span></div>",
+      "css": ".ds-pills{display:flex;flex-wrap:wrap;gap:6px}.ds-pill{display:inline-flex;align-items:center;font:750 .84rem/1.25 'Inter',sans-serif;padding:3px 10px;border-radius:999px;border:1.5px solid transparent}.ds-pend{border-color:var(--ink,#0a1e10);color:var(--ink,#0a1e10)}.ds-conf{background:var(--spine-2,#173a25);color:var(--on-spine,#f5f0e4)}.ds-closed{border:1.5px dashed var(--line-2,#c8bc9f);color:var(--ink-2,#47564b)}.ds-over{background:var(--red-fill,#c0261c);border-color:var(--red-fill,#c0261c);color:#fff;border-radius:999px 4px 999px 999px;clip-path:polygon(0 0,calc(100% - 9px) 0,100% 9px,100% 100%,0 100%)}"
+    },
+    {
+      "name": "Bottom Bar",
+      "kind": "nav",
+      "refersTo": "bottom-nav",
+      "description": "The spine as navigation: amber icon on a lit pill for the active item, raised add disc in the centre.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-on\" href=\"#\"><span class=\"ds-ni\">&#9632;</span>Today</a><a href=\"#\"><span class=\"ds-ni\">&#9632;</span>Herd</a><button class=\"ds-fab\" aria-label=\"Add\"><svg width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\"><path d=\"M12 5v14M5 12h14\"/></svg></button><a href=\"#\"><span class=\"ds-ni\">&#9632;</span>Reminders</a><a href=\"#\"><span class=\"ds-ni\">&#9632;</span>More</a></nav>",
+      "css": ".ds-nav{display:grid;grid-template-columns:1fr 1fr 76px 1fr 1fr;align-items:end;background:var(--spine,#0a1e10);color:var(--on-spine-2,#b8c6b6);padding:4px 0 4px;margin-top:30px}.ds-nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:62px;color:var(--on-spine-2,#b8c6b6);text-decoration:none;font:650 .84rem/1.2 'Inter',sans-serif}.ds-nav a:focus-visible{outline:3px solid var(--amber,#fbb456)}.ds-ni{display:grid;place-items:center;width:52px;height:30px;border-radius:999px;font-size:12px}.ds-nav a.ds-on{color:var(--on-spine,#f5f0e4);font-weight:800}.ds-nav a.ds-on .ds-ni{background:var(--spine-3,#24503a);color:var(--amber,#fbb456)}.ds-fab{justify-self:center;align-self:center;width:58px;height:58px;margin-top:-24px;border-radius:50%;display:grid;place-items:center;border:0;cursor:pointer;background:var(--spine-3,#24503a);color:var(--on-spine,#f5f0e4);box-shadow:0 0 0 5px var(--spine,#0a1e10),inset 0 0 0 1.5px rgba(245,240,228,.35);transition:transform .15s cubic-bezier(.16,1,.3,1)}.ds-fab:active{transform:scale(.94)}.ds-fab:focus-visible{outline:3px solid var(--on-spine,#f5f0e4);outline-offset:6px}"
+    },
+    {
+      "name": "Preview Tag",
+      "kind": "custom",
+      "refersTo": "",
+      "description": "Utility: pre-release preview label shown only on preview builds.",
+      "html": "<div class=\"ds-preview\">Pre-release preview</div>",
+      "css": ".ds-preview{display:inline-block;padding:3px 10px;border-radius:999px;border:1.5px dashed var(--amber,#fbb456);background:var(--spine,#0a1e10);color:var(--amber,#fbb456);font:800 .84rem/1.2 'Inter',sans-serif;text-transform:uppercase;letter-spacing:.08em;white-space:nowrap}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Tear-Off Wall Calendar",
+    "overview": "The app is a kalendarz zdzierak hanging in the barn: a pad of cream calendar stock bound into a very dark green spine. The spine carries the header band, the bottom bar, the sheet binding and every primary action; the stock carries the records. Each due date is printed as a calendar leaf, today's leaf is amber, and a missed date is a red leaf with its corner torn off. The Today screen's band ends in a perforated edge, as though the sheet above it has just been torn away.\n\nThe world is flat paper. Depth comes from hairline rules (1.5px), dashed rules between lines on one sheet, and the stacked edges of the pad under today's leaf, never from blurred shadow. The density is that of a ledger read with gloves on: three text sizes, one big figure size, 52px targets, and numbers set in a tall condensed grotesque so a cow code or a litre count reads from arm's length in glare or a dim shed.\n\nThe only illustration is the owner's logo, a bold flat cow head whose face holds an amber checklist. It appears as the brand mark, and without its checklist as the placeholder for an animal with no photo.",
+    "keyCharacteristics": [
+      "Cream stock (light) or deep green-black stock (dark), with a near-black green spine in both.",
+      "Amber marks \"now and here\" only: today, the active tab, keyboard focus, a completed stamp, the logo's check.",
+      "Calendar red marks \"late\" only, and always with a notched corner so it reads without colour.",
+      "Barlow Condensed 800 for figures, codes and headlines; Inter for everything else.",
+      "Solid hairline at the edge of a sheet, dashed hairline between lines on it.",
+      "State is shown by form as well as colour: outline, filled, dashed, notched."
+    ],
+    "rules": [
+      {
+        "name": "The Amber Is Now Rule",
+        "body": "Full-strength amber means \"today\", \"you are here\" or \"done just now\". It is never a decorative accent, a heading colour or a button fill.",
+        "section": "colors"
+      },
+      {
+        "name": "The Red Is Late Rule",
+        "body": "Calendar red means overdue, withheld or failed. The one exception is the printed-calendar convention: Sunday's day number on today's big leaf is red. Anything filled red also carries a notched corner or an uppercase figure label, so it survives glare and colour blindness.",
+        "section": "colors"
+      },
+      {
+        "name": "The Spine Carries Action Rule",
+        "body": "The dark green is reserved for the binding and for things that act or are selected. Paper is for records.",
+        "section": "colors"
+      },
+      {
+        "name": "The Three Sizes Rule",
+        "body": "Text comes in three sizes (0.84rem, 1.0625rem, 1.75rem) plus the 3.4rem figure. Rank is carried by weight (400 to 800), by case, and by switching to the condensed face, never by a fourth size.",
+        "section": "typography"
+      },
+      {
+        "name": "The Counted Things Are Condensed Rule",
+        "body": "Codes, dates on leaves, quantities and totals are set in Barlow Condensed with tabular numerals; words are set in Inter.",
+        "section": "typography"
+      },
+      {
+        "name": "The Paper Lies Flat Rule",
+        "body": "No blurred shadow on any surface. Separation is a hairline, a dashed rule, a tear or a tone step.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Solid Edge, Dashed Line Rule",
+        "body": "The outer edge of a sheet (card, list pad, menu) is a solid hairline; lines within one sheet (rows, totals, timeline, form sections) are separated by a 1.5px dashed hairline.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do set every due date as a calendar leaf beside text that spells the date out.",
+      "Do keep full amber (#fbb456) for today, the active item, focus and the done stamp, with #0a1e10 ink on it.",
+      "Do pair every red fill with a notched corner or an uppercase condensed label.",
+      "Do set codes, counts, totals and leaf days in Barlow Condensed 800 with tabular numerals.",
+      "Do separate a sheet's edge with a solid 1.5px hairline and the lines inside it with a dashed one.",
+      "Do keep targets at 52px (never under 48px) and contrast at 4.5:1 in both themes.",
+      "Do use the logo's cow head as the only illustration."
+    ],
+    "donts": [
+      "Don't add a fourth text size; change weight, case or face instead.",
+      "Don't use amber as a button fill, heading colour or decoration, or red for anything that is not late, withheld or failed (Sunday on the big leaf excepted).",
+      "Don't use blurred drop shadows to lift cards, sheets or toasts.",
+      "Don't mark selection with amber; selected chips, tabs and segments fill with the spine.",
+      "Don't draw new illustrations or mascots beside the logo mark.",
+      "Don't load fonts from the internet; both families ship in `fonts/`."
+    ]
+  }
+}

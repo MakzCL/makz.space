@@ -78,10 +78,12 @@ export function animalView(id) {
   const sire = a.sireId && db.get('animals', a.sireId);
   const bst = female ? breedingStatus(D(), a) : null;
   const drow = (ic, k, v) => (v ? html`<div class="drow">${icon(ic, { size: 20 })}<span class="drow-k">${t(k)}</span><span class="drow-v">${v}</span></div>` : '');
+  // A date row led by its calendar leaf instead of an icon.
+  const ddrow = (key, k, v) => (v ? html`<div class="drow">${leaf(key)}<span class="drow-k">${t(k)}</span><span class="drow-v">${v}</span></div>` : '');
   const detailsList = html`<section class="card details" id="ap-details">
-    ${bst?.latest ? drow('syringe', 'Last service', fmtDay(dayKey(bst.latest.at || bst.latest.start, tz()))) : ''}
+    ${bst?.latest ? ddrow(dayKey(bst.latest.at || bst.latest.start, tz()), 'Last service', fmtDay(dayKey(bst.latest.at || bst.latest.start, tz()))) : ''}
     ${bst ? drow('heart', 'Pregnancy status', stateBadge(bst) || t('No breeding recorded')) : ''}
-    ${bst?.state === 'pregnant' ? drow('calendar', 'Expected calving', bst.calving ? calvingText(bst.calving) : t('unknown')) : ''}
+    ${bst?.state === 'pregnant' ? (bst.calving ? ddrow(bst.calving.from, 'Expected calving', calvingText(bst.calving)) : drow('calendar', 'Expected calving', t('unknown'))) : ''}
     ${drow('calendar', 'Age', ageText(a) || (a.birthDate ? fmtDay(a.birthDate) : t('unknown')))}
     ${drow('tag', 'Category', [t(TYPES[a.type] || ''), a.group].filter(Boolean).join(' · '))}
   </section>`;
@@ -135,7 +137,7 @@ export function animalView(id) {
     </div></details>` : html`<div class="grid-actions"><button type="button" class="btn act" data-act="move">${icon('move')}<span>${t('Moved back on')}</span></button><button type="button" class="btn act" data-act="edit">${icon('edit')}<span>${t('Edit details')}</span></button></div>`}
 
     ${female && attempts.length ? html`<section class="card"><h2 class="h2">${t('Breeding attempts ({n})', { n: attempts.length })}</h2>
-      <ol class="attempts" data-testid="attempts">${attempts.slice().reverse().map((x) => html`<li>
+      <ol class="attempts" data-testid="attempts">${attempts.slice().reverse().map((x) => html`<li class="date-row">${leaf(x.exact ? dayKey(x.at, tz()) : x.start)}
         <button type="button" class="link-row" data-act="${x.kind === 'exposure' ? 'editExposure' : 'editEvent'}" data-id="${x.id}">
         <strong>${t(x.kind === 'ai' ? 'AI' : x.kind === 'natural' ? 'Natural service' : 'Bull exposure')}</strong>
         ${x.exact ? fmtDateTime(x.at, tz()) : `${fmtDay(x.start)} – ${x.end ? fmtDay(x.end) : t('ongoing')}`}${x.sire ? ` · ${x.sire}` : ''}</button></li>`)}</ol></section>` : ''}
