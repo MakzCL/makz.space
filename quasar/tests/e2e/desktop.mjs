@@ -39,7 +39,7 @@ const invoke = (cmd, args = {}) =>
     return r?.ok;
   });
 const snap = () => invoke("snapshot");
-const go = (tab) => ui.click(tab, { within: ".topbar" });
+const go = (tab) => ui.click(tab, { within: ".rail" });
 const hex = (c) => c.toLowerCase();
 const near = (a, b, tol = 6) => {
   const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
@@ -229,7 +229,7 @@ try {
 
   await check("diagnostics copy works", async () => {
     await go("Rig");
-    await ui.wd.findElement(By.css('.topbar button[aria-label="Settings"]')).click();
+    await go("Settings");
     await sleep(500);
     await ui.click("Copy diagnostics", {});
     await sleep(800);

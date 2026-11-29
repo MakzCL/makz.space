@@ -3,7 +3,7 @@ import { getApi, type Api } from "../lib/api";
 import type { EffectInfo, Snapshot } from "../lib/types";
 import { StoreProvider, useStore } from "./store";
 import { Intro } from "../components/Intro";
-import { TitleBar } from "../components/TitleBar";
+import { Header, OrbitMenu, Rail, inkFor, useLiveColours, useSpotlight } from "../components/Shell";
 import { UpdateBanner } from "../components/UpdateBanner";
 import { ErrorBoundary } from "../components/ErrorBoundary";
 import { Ambient } from "../components/Preview";
@@ -42,6 +42,32 @@ function Pages() {
         <ErrorBoundary resetKey={key}>{page}</ErrorBoundary>
       </div>
     </main>
+  );
+}
+
+function Shell() {
+  const { profile } = useStore();
+  const [menu, setMenu] = useState(false);
+  useLiveColours();
+  useSpotlight();
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setMenu((m) => !m);
+      }
+    };
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, []);
+  return (
+    <div className="app" style={{ ["--accent" as string]: profile.accent, ["--on-accent" as string]: inkFor(profile.accent) }}>
+      <Rail onMenu={() => setMenu(true)} />
+      <Header onMenu={() => setMenu(true)} />
+      <UpdateBanner />
+      <Pages />
+      <OrbitMenu open={menu} onClose={() => setMenu(false)} />
+    </div>
   );
 }
 
@@ -98,11 +124,7 @@ export function App() {
         <StoreProvider api={boot.api} initial={boot.snap} library={boot.lib}>
           <Ambient />
           <div className="grain" />
-          <div className="app">
-            <TitleBar />
-            <UpdateBanner />
-            <Pages />
-          </div>
+          <Shell />
           <DemoKeys />
         </StoreProvider>
       )}

@@ -1,7 +1,7 @@
 {
   "name": "quasar",
   "private": true,
-  "version": "0.1.11",
+  "version": "0.1.12",
   "type": "module",
   "description": "QUASAR — one app for every RGB device and gaming peripheral.",
   "scripts": {
