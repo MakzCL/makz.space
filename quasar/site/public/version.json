@@ -1,15 +1,15 @@
 {
-  "version": "0.1.12",
+  "version": "0.1.13",
   "date": "2026-11-29",
   "notes": [
     "[exited",
     "with",
     "code",
     "0]",
-    "New look: orbit rail navigation, Ctrl+K orbit menu, the UI tints to your profile colour and follows your live lighting."
+    "New Silkscreen design: matte board-style UI, every device's live LEDs shown as pads, side rail with your devices, Ctrl+K search for devices, effects and profiles, faster and lighter."
   ],
   "windows": {
-    "url": "https://github.com/MakzCL/makz.space/releases/download/quasar-v0.1.12/QUASAR_0.1.12_x64-setup.exe",
-    "sha256": "5ac7a0edc41660c9abe4a4c1aca5c452649ad47757c7b6bb7f9bae9ad3bb4621"
+    "url": "https://github.com/MakzCL/makz.space/releases/download/quasar-v0.1.13/QUASAR_0.1.13_x64-setup.exe",
+    "sha256": "a6ac8f24f425c34ddd6bad75973d7a085e31b870370db9726c451f343ed72b7b"
   }
 }
