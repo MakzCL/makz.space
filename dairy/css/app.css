@@ -447,7 +447,7 @@ ul.plain { list-style: none; padding: 0; margin: 0; }
 .link-row:focus-visible { outline: 3px solid var(--amber); border-radius: 6px; }
 .timeline li { position: relative; display: flex; gap: 12px; }
 .timeline li::before { content: ''; position: absolute; left: 26px; top: 70px; bottom: -6px; border-left: 1.5px dashed var(--line-2); }
-.timeline li > .leaf { margin-top: 10px; }
+.timeline li > .leaf { margin-top: 10px; align-self: flex-start; }
 .tl-ico { display: inline-block; vertical-align: -3px; margin-right: 6px; color: var(--brand); }
 .timeline li:last-child::before { display: none; }
 .tl-dot { display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--r-sm); background: var(--surface-3); color: var(--ink-2); flex: none; margin-top: 10px; position: relative; z-index: 1; }
