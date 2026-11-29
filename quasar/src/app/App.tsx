@@ -3,10 +3,9 @@ import { getApi, type Api } from "../lib/api";
 import type { EffectInfo, Snapshot } from "../lib/types";
 import { StoreProvider, useStore } from "./store";
 import { Intro } from "../components/Intro";
-import { Header, OrbitMenu, Rail, inkFor, useLiveColours, useSpotlight } from "../components/Shell";
+import { Header, Palette, Rail } from "../components/Shell";
 import { UpdateBanner } from "../components/UpdateBanner";
 import { ErrorBoundary } from "../components/ErrorBoundary";
-import { Ambient } from "../components/Preview";
 import { Rig } from "../pages/Rig";
 import { DevicePage } from "../pages/Device";
 import { Studio } from "../pages/Studio";
@@ -46,27 +45,24 @@ function Pages() {
 }
 
 function Shell() {
-  const { profile } = useStore();
-  const [menu, setMenu] = useState(false);
-  useLiveColours();
-  useSpotlight();
+  const [palette, setPalette] = useState(false);
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        setMenu((m) => !m);
+        setPalette((m) => !m);
       }
     };
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
   }, []);
   return (
-    <div className="app" style={{ ["--accent" as string]: profile.accent, ["--on-accent" as string]: inkFor(profile.accent) }}>
-      <Rail onMenu={() => setMenu(true)} />
-      <Header onMenu={() => setMenu(true)} />
+    <div className="app">
+      <Rail onPalette={() => setPalette(true)} />
+      <Header onPalette={() => setPalette(true)} />
       <UpdateBanner />
       <Pages />
-      <OrbitMenu open={menu} onClose={() => setMenu(false)} />
+      <Palette open={palette} onClose={() => setPalette(false)} />
     </div>
   );
 }
@@ -93,6 +89,7 @@ export function App() {
   const [boot, setBoot] = useState<{ api: Api; snap: Snapshot; lib: EffectInfo[] } | null>(null);
   const [intro, setIntro] = useState(() => {
     try {
+      if (new URLSearchParams(location.search).has("skip-intro")) return false;
       return !sessionStorage.getItem("quasar-intro") && !matchMedia("(prefers-reduced-motion: reduce)").matches;
     } catch {
       return true;
@@ -122,8 +119,6 @@ export function App() {
     <>
       {boot && (
         <StoreProvider api={boot.api} initial={boot.snap} library={boot.lib}>
-          <Ambient />
-          <div className="grain" />
           <Shell />
           <DemoKeys />
         </StoreProvider>

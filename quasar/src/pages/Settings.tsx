@@ -19,7 +19,6 @@ export function SettingsPage() {
     <div className="page" style={{ maxWidth: 860 }}>
       <div className="page-head">
         <div>
-          <div className="eyebrow">QUASAR</div>
           <h1>Settings</h1>
         </div>
       </div>

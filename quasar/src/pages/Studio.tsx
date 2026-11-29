@@ -53,9 +53,8 @@ export function Studio() {
     <div className="page" style={{ maxWidth: "none", paddingBottom: 20 }}>
       <div className="page-head">
         <div>
-          <div className="eyebrow">{profile.name}</div>
           <h1>Lighting Studio</h1>
-          <p>Layer effects on one canvas. Drag your devices to where they sit on the desk; the light follows.</p>
+          <p>Editing “{profile.name}”. Layer effects on one canvas. Drag your devices to where they sit on the desk; the light follows.</p>
         </div>
       </div>
       <div className="studio">

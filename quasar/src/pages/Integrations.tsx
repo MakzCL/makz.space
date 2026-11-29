@@ -9,9 +9,9 @@ import type { Settings } from "../lib/types";
 function Block({ icon, title, status, children }: { icon: ReactNode; title: string; status: ReactNode; children: ReactNode }) {
   return (
     <div className="card pad">
-      <div className="row" style={{ marginBottom: 12 }}>
-        <div style={{ width: 38, height: 38, borderRadius: 11, display: "grid", placeItems: "center", background: "rgba(124,92,255,.14)", color: "var(--violet)" }}>{icon}</div>
-        <h3 style={{ flex: 1, margin: 0 }}>{title}</h3>
+      <div className="row block-head">
+        <span className="block-ic">{icon}</span>
+        <h3>{title}</h3>
         {status}
       </div>
       {children}
@@ -43,7 +43,6 @@ export function Integrations() {
     <div className="page">
       <div className="page-head">
         <div>
-          <div className="eyebrow">Bring everything in</div>
           <h1>Integrations</h1>
           <p>Device sources, and the things your lighting can react to.</p>
         </div>
@@ -88,7 +87,7 @@ export function Integrations() {
           <p className="muted" style={{ marginTop: 0, fontSize: 13 }}>
             Health, damage flashes, flashbangs, fire and the bomb timer, through Valve's Game State Integration. Use the <b>Game Pulse</b> effect, or link <span className="mono">cs2.exe</span> to a profile.
           </p>
-          <pre className="mono" style={{ fontSize: 11, background: "rgba(0,0,0,.35)", padding: 12, borderRadius: 10, maxHeight: 130, overflow: "auto", margin: "0 0 12px", userSelect: "text" }}>{cfg}</pre>
+          <pre className="mono codeblock" style={{ maxHeight: 130, margin: "0 0 12px" }}>{cfg}</pre>
           <div className="row" style={{ flexWrap: "wrap" }}>
             <button
               className="btn sm primary"

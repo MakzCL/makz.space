@@ -49,12 +49,11 @@ export function Dial({ value, onChange, onCommit, label }: { value: number; onCh
       >
         {ticks.map((t, i) => {
           const [x0, y0] = pt(t, 100), [x1, y1] = pt(t, i % 3 === 0 ? 93 : 96);
-          return <line key={i} x1={x0} y1={y0} x2={x1} y2={y1} style={{ stroke: t <= end ? "var(--accent)" : "rgba(255,255,255,.14)", transition: "stroke .2s" }} strokeWidth="1.2" strokeLinecap="round" />;
+          return <line key={i} x1={x0} y1={y0} x2={x1} y2={y1} style={{ stroke: t <= end ? "var(--silk)" : "rgba(236,232,220,.18)" }} strokeWidth="1" />;
         })}
-        <path d={arc(START, START + SWEEP)} stroke="rgba(255,255,255,.07)" strokeWidth="8" strokeLinecap="round" fill="none" />
-        {value > 0 && <path d={arc(START, end)} strokeWidth="8" strokeLinecap="round" fill="none" style={{ stroke: "var(--accent)", filter: "drop-shadow(0 0 8px var(--accent))" }} />}
-        <circle cx={kx} cy={ky} r="11" style={{ fill: "var(--accent)", opacity: 0.18 }} />
-        <circle className="knob-dot" cx={kx} cy={ky} r="7" fill="#fff" stroke="#060509" strokeWidth="3" />
+        <path d={arc(START, START + SWEEP)} stroke="#1e2120" strokeWidth="6" fill="none" />
+        {value > 0 && <path d={arc(START, end)} strokeWidth="6" fill="none" style={{ stroke: "var(--gold)" }} />}
+        <rect className="knob-dot" x={kx - 6} y={ky - 6} width="12" height="12" rx="2" fill="#ece8dc" stroke="#0c0d0c" strokeWidth="2" />
       </svg>
       <div className="val">
         <b>{Math.round(value * 100)}</b>

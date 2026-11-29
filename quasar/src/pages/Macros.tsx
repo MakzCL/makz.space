@@ -21,7 +21,6 @@ export function Macros() {
     <div className="page">
       <div className="page-head">
         <div>
-          <div className="eyebrow">Automation</div>
           <h1>Macros</h1>
           <p>Record or build sequences, then bind them to any key or mouse button.</p>
         </div>

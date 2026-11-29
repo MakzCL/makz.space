@@ -13,9 +13,8 @@ export function Profiles() {
     <div className="page">
       <div className="page-head">
         <div>
-          <div className="eyebrow">{snap.settings.auto_switch ? "Auto-switch on" : "Auto-switch off"}</div>
           <h1>Profiles</h1>
-          <p>A profile is a lighting scene plus every device's settings. Link apps and QUASAR switches when they start.</p>
+          <p>A profile is a lighting scene plus every device's settings. Link apps and QUASAR switches when they start. Auto-switch is {snap.settings.auto_switch ? "on" : "off"}.</p>
         </div>
         <div className="spacer" />
         <button

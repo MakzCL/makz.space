@@ -41,8 +41,3 @@ export function Preview({ className = "preview", onPress }: { className?: string
     />
   );
 }
-
-/** A heavily blurred copy of the canvas behind the whole app. */
-export function Ambient() {
-  return <Preview className="ambient" />;
-}

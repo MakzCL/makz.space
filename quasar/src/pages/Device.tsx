@@ -6,6 +6,7 @@ import { DeviceArt } from "../components/DeviceArt";
 import { Row, Seg, Slider, Swatch, Tabs } from "../components/controls";
 import { BindingEditor, describe } from "../components/BindingEditor";
 import { kindIcon, kindName } from "../components/icons";
+import { Pads, designator, ledRange } from "../components/Pads";
 import type { Binding, DeviceSettings, DeviceView } from "../lib/types";
 
 type Tab = "performance" | "buttons" | "lighting" | "info";
@@ -48,8 +49,8 @@ export function DevicePage({ device }: { device: DeviceView }) {
       </div>
       <div className="page-head">
         <div>
-          <div className="eyebrow">{device.info.vendor} · {kindName[device.info.kind]}</div>
           <h1>{device.info.name}</h1>
+          <p>{device.info.vendor} · {kindName[device.info.kind]}</p>
         </div>
         <div className="spacer" />
         {device.status.battery != null && (
@@ -81,9 +82,14 @@ export function DevicePage({ device }: { device: DeviceView }) {
         {device.info.virtual_device ? <span className="badge demo">Demo device</span> : <span className="badge live">Connected via {device.info.backend}</span>}
       </div>
 
-      <div className="card devhero" style={{ display: "block", marginBottom: 20 }}>
+      <div className="card devhero" style={{ display: "block", marginBottom: 20, overflow: "hidden" }}>
         <div className="art">
           <DeviceArt device={device.info} padding={36} />
+        </div>
+        <div className="fp-pads">
+          <span className="ref">{designator(device.info, snap.devices)}</span>
+          <Pads id={device.info.id} count={device.info.layout.leds.length} max={60} size={9} />
+          <span className="ref">{ledRange(device.info.layout.leds.length)}</span>
         </div>
       </div>
 
@@ -119,8 +125,8 @@ function Performance({ device, s, commit, setS }: P) {
         <div className="card pad">
           <div className="row" style={{ alignItems: "flex-end", marginBottom: 18 }}>
             <div style={{ flex: 1 }}>
-              <div className="eyebrow">Sensitivity · stage {s.active_stage + 1}</div>
-              <motion.div key={stage.dpi} className="dpi-big" initial={{ opacity: 0.5, y: 4 }} animate={{ opacity: 1, y: 0 }} style={{ color: stage.color, textShadow: `0 0 40px ${stage.color}66` }}>
+              <div className="label">Sensitivity · stage {s.active_stage + 1}</div>
+              <motion.div key={stage.dpi} className="dpi-big" initial={{ opacity: 0.5, y: 4 }} animate={{ opacity: 1, y: 0 }} style={{ color: stage.color, }}>
                 {stage.dpi.toLocaleString()}
                 <span style={{ fontSize: 16, color: "var(--muted)", marginLeft: 8 }}>DPI</span>
               </motion.div>

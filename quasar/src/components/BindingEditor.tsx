@@ -51,8 +51,8 @@ export function BindingEditor({ target, value, onChange }: { target: string; val
   return (
     <div className="col" style={{ gap: 14 }}>
       <div>
-        <div className="eyebrow">Binding for</div>
-        <div style={{ font: "600 20px var(--display)" }}>{target}</div>
+        <div className="label">Binding for</div>
+        <div style={{ font: "600 20px var(--display)", textTransform: "uppercase" }}>{target}</div>
       </div>
       <div className="field">
         <label>Action</label>

@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { Toaster, toast as sonner } from "sonner";
 import type { Api } from "../lib/api";
 import type { EffectInfo, Frame, Profile, Snapshot } from "../lib/types";
 
@@ -48,7 +49,6 @@ export const latestFrame = () => lastFrame;
 export function StoreProvider({ api, initial, library, children }: { api: Api; initial: Snapshot; library: EffectInfo[]; children: ReactNode }) {
   const [snap, setSnap] = useState(initial);
   const [route, setRoute] = useState<Route>({ page: "rig" });
-  const [toasts, setToasts] = useState<{ id: number; msg: string }[]>([]);
 
   useEffect(
     () =>
@@ -60,9 +60,7 @@ export function StoreProvider({ api, initial, library, children }: { api: Api; i
   );
 
   const toast = useCallback((msg: string) => {
-    const id = Math.random();
-    setToasts((t) => [...t, { id, msg }]);
-    setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), 2800);
+    sonner(msg);
   }, []);
 
   const refresh = useCallback(async () => setSnap(await api.snapshot()), [api]);
@@ -90,13 +88,7 @@ export function StoreProvider({ api, initial, library, children }: { api: Api; i
   return (
     <Ctx.Provider value={{ api, snap, setSnap, refresh, library, route, go, toast, profile, updateProfile }}>
       {children}
-      <div className="toast-wrap">
-        {toasts.map((t) => (
-          <div key={t.id} className="toast">
-            {t.msg}
-          </div>
-        ))}
-      </div>
+      <Toaster position="bottom-center" duration={2800} visibleToasts={3} gap={8} toastOptions={{ unstyled: true, classNames: { toast: "toast" } }} />
     </Ctx.Provider>
   );
 }
