@@ -1,7 +1,7 @@
 import { html, raw } from './ui.js';
 import { D, S, tz, ui, periodRange } from './store.js';
 import { breedingStatus, withdrawals, animalLabel, prospectiveCalving, isFemale, TYPES, STATUS, isActive } from './logic.js';
-import { fmtDay, fmtDateTime, agoText, inText, diffDays, todayKey } from './time.js';
+import { fmtDay, fmtDateTime, agoText, inText, diffDays, todayKey, leafParts } from './time.js';
 import { t, locale, plural } from './i18n.js';
 import { icon } from './icons.js';
 import { thumb } from './photos.js';
@@ -157,6 +157,15 @@ export function periodChips(act = 'period') {
     <div class="chips" role="group" aria-label="${t('Period')}">${opts.map(([v, l]) => html`<button type="button" class="chip ${ui.period === v ? 'on' : ''}" data-act="${act}" data-v="${v}" aria-pressed="${ui.period === v}">${t(l)}</button>`)}</div>
     ${ui.period === 'custom' ? html`<div class="custom-range"><label>${t('From')} <input type="date" data-range="from" value="${ui.from || r.from}"></label><label>${t('To')} <input type="date" data-range="to" value="${ui.to || r.to}"></label></div>` : ''}
     <p class="muted small">${fmtDay(r.from)} – ${fmtDay(r.to)}</p></div>`;
+}
+
+/** A tear-off calendar leaf for a due date. Overdue leaves are red with a torn (notched) corner;
+ *  today's leaf is amber. Decorative: the row's text always carries the full date. */
+export function leaf(key, days = null) {
+  if (!key) return '';
+  const p = leafParts(key);
+  const tone = days == null ? '' : days < 0 ? 'late' : days === 0 ? 'today' : '';
+  return html`<span class="leaf ${tone} ${p.sunday ? 'sun' : ''}" aria-hidden="true"><span class="leaf-mon">${p.mon}</span><span class="leaf-day">${p.day}</span></span>`;
 }
 
 export function empty(text, ico = 'checkCircle') { return html`<div class="empty">${icon(ico)}<p>${t(text)}</p></div>`; }

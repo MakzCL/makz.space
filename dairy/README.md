@@ -1,5 +1,6 @@
 # Mleczna Droga
 
+Current version: **2.2** (Android versionCode 9).
 
 (Formerly "Dairy Herd". Internal names such as the Android package `space.makz.dairyherd`, the backup format and the storage bucket keep the old name so updates and backups keep working.)
 A mobile-first, installable web app for one dairy farm on one phone: breeding
@@ -10,6 +11,21 @@ phone the moment you tap Save, so it works in the barn with no signal.
 No build step and no dependencies: plain HTML, CSS and JavaScript modules,
 IndexedDB for records, a service worker for offline use. English and Polish
 (switch in More, Settings or on the login screen).
+
+## Look
+
+Styled after a tear-off wall calendar, built around the logo (`icons/logo.svg`):
+cream paper, a very dark green band for the header, bottom bar and main buttons,
+amber for "today" and the active tab, red for anything overdue. Every due
+date is shown as a small calendar page; an overdue one is red with its corner
+torn off, so it still reads in glare or without colour. Numbers and cow codes use
+Barlow Condensed and text uses Inter; both are bundled in `fonts/` (open font
+licences) so nothing loads from the internet. Product notes for design work are in
+`PRODUCT.md`.
+
+Web icons are rendered from `icons/icon.svg`; Android launcher icons and splash
+screens from `icons/icon.svg` and `icons/logo.svg` with
+`node android-app/scripts/icons.cjs` (needs Playwright).
 
 ## Sync between phones (live)
 
@@ -33,6 +49,19 @@ reminders, settings and the PIN users.
 - Free Supabase projects pause after a week with no use; a farm that records
   daily keeps it awake. If it pauses, phones keep working offline and catch up
   once it is restored in the Supabase dashboard.
+
+### Chat, calls and photos
+
+- **Chat:** a farm-wide thread for everyone plus private messages between two
+  people. Messages are ordinary synced records, so they wait in the outbox
+  with no signal like everything else.
+- **Voice calls:** phone-to-phone audio (WebRTC). Ringing travels on the
+  farm's live channel; every phone where the person is logged in rings and
+  the first to answer takes the call. Both phones need the app open. There is
+  no relay (TURN) server, so on some mobile networks the call cannot connect;
+  the app then offers the person's phone number instead.
+- **Animal photos:** a 360 px square thumbnail (about 25 KB) made on the
+  phone, stored with the animal and synced.
 
 Test with two phones against the real server: `node tests/sync-e2e.mjs`
 (creates a farm called "E2E sync test" — delete it afterwards).
@@ -58,8 +87,21 @@ syncing farm, another admin's phone can reset it.
 works fully offline. Backups and CSV files open the Android share sheet
 (save to Drive, Files, e-mail…).
 
-Install: copy `DairyHerd-1.0.apk` to the phone, open it and allow
+First install: download `DairyHerd-latest.apk` from the `dairy-app` storage
+bucket (`releases/`) on the Supabase project, open it on the phone and allow
 "Install unknown apps" for the app you opened it with.
+
+**Updates:** the app checks `releases/latest.json` when it opens (at most
+every 12 hours) and on demand from the **App updates** card in **More**. When a newer version is
+there it downloads the APK, checks its SHA-256 and opens Android's installer.
+The web version updates itself through the service worker.
+
+Publish a new version: raise `versionCode` and `versionName` in
+`android-app/android/app/build.gradle`, build the signed APK, then run
+`SUPABASE_KEY=<service_role key> node scripts/publish-update.mjs "What changed" "Co się zmieniło"`
+in `android-app/` (the service-role key never goes in git). It uploads
+`releases/DairyHerd-<version>.apk`, `releases/DairyHerd-latest.apk` and
+`releases/latest.json`.
 
 Build it yourself (needs Node 22, JDK 21 and the Android SDK):
 
@@ -135,6 +177,7 @@ spreadsheets are under **More → Reports**.
 ## Tests
 
 ```bash
-node --test tests/logic.test.mjs        # herd logic, time zones, totals
+node --test tests/logic.test.mjs        # herd logic, time zones, totals, offline file list
+node tests/i18n-check.mjs               # every English string has a Polish one
 node serve.mjs & node tests/e2e.mjs     # release scenarios in Chromium (needs Playwright)
 ```

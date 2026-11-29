@@ -88,7 +88,8 @@ function f(kind) {
   if (!fmts.has(key)) {
     const loc = LANG === 'pl' ? 'pl-PL' : 'en-GB';
     const o = { timeZone: 'UTC', ...(kind === 'date' ? { day: 'numeric', month: 'short', year: 'numeric' }
-      : kind === 'short' ? { day: 'numeric', month: 'short' } : { weekday: 'short', day: 'numeric', month: 'short' }) };
+      : kind === 'short' ? { day: 'numeric', month: 'short' } : kind === 'mon' ? { month: 'short' } : kind === 'wd' ? { weekday: 'long' }
+        : { weekday: 'short', day: 'numeric', month: 'short' }) };
     fmts.set(key, new Intl.DateTimeFormat(loc, o));
   }
   return fmts.get(key);
@@ -106,6 +107,11 @@ export function fmtLong(key) {
 export const fmtDay = (key) => (key ? f('date').format(new Date(keyToUTC(key))) : '');
 export const fmtDayShort = (key) => (key ? f('short').format(new Date(keyToUTC(key))) : '');
 export const fmtDow = (key) => (key ? f('dow').format(new Date(keyToUTC(key))) : '');
+/** Pieces of a calendar leaf: day number, short month ('lis' / 'Nov'), weekday ('sobota'). */
+export function leafParts(key) {
+  const d = new Date(keyToUTC(key));
+  return { day: d.getUTCDate(), mon: f('mon').format(d).replace('.', ''), wd: f('wd').format(d), sunday: d.getUTCDay() === 0 };
+}
 
 export function fmtDateTime(iso, tz) {
   if (!iso) return '';

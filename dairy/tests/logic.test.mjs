@@ -148,3 +148,18 @@ test('CSV quotes codes and neutralises formulas', () => {
   const csv = toCSV([{ c: '0042', n: '=SUM(A1)' }], [{ label: 'Code', get: 'c' }, { label: 'N', get: 'n' }]);
   assert.equal(csv, 'Code,N\r\n"0042",\'=SUM(A1)\r\n');
 });
+
+test('service worker caches every app file for offline use', async () => {
+  const { readFile, readdir } = await import('node:fs/promises');
+  const root = new URL('../', import.meta.url);
+  const sw = await readFile(new URL('sw.js', root), 'utf8');
+  const listed = new Set([...sw.matchAll(/'\.\/([^']+)'/g)].map((m) => m[1]));
+  const files = [];
+  for (const dir of ['js', 'js/views', 'js/vendor', 'css', 'fonts', 'icons']) {
+    for (const f of await readdir(new URL(dir + '/', root), { withFileTypes: true })) {
+      if (f.isFile() && /\.(js|css|woff2|svg|png)$/.test(f.name)) files.push(`${dir}/${f.name}`);
+    }
+  }
+  const missing = files.filter((f) => !listed.has(f));
+  assert.deepEqual(missing, [], `add these to SHELL in sw.js: ${missing.join(', ')}`);
+});

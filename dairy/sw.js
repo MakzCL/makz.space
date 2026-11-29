@@ -1,12 +1,16 @@
 // Offline app shell: everything the app needs is cached on first load.
 // Records never pass through here — they live in IndexedDB on the device.
-const VERSION = 'dairy-herd-v7';
+const VERSION = 'dairy-herd-v8';
 const SHELL = [
-  './', './index.html', './manifest.webmanifest', './css/app.css',
+  './', './index.html', './join.html', './manifest.webmanifest', './css/app.css',
   './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png',
-  './js/app.js', './js/db.js', './js/time.js', './js/logic.js', './js/ui.js', './js/store.js', './js/actions.js',
-  './js/components.js', './js/sample.js', './js/i18n.js', './js/pl.js', './js/auth.js', './js/sync.js', './js/icons.js', './js/photos.js', './js/updates.js', './js/views/updateview.js', './js/views/chatview.js', './js/chat.js', './js/calls.js', './js/vendor/qrcode.js', './join.html', './fonts/inter-latin.woff2', './fonts/inter-latin-ext.woff2', './js/config.js',
-  './js/views/today.js', './js/views/animal.js', './js/views/herd.js', './js/views/breeding.js', './js/views/milk.js', './js/views/more.js', './js/views/users.js', './js/views/syncview.js',
+  './fonts/inter-latin.woff2', './fonts/inter-latin-ext.woff2', './fonts/barlow-condensed-600-latin.woff2', './fonts/barlow-condensed-600-latin-ext.woff2',
+  './fonts/barlow-condensed-800-latin.woff2', './fonts/barlow-condensed-800-latin-ext.woff2', './icons/logo.svg',
+  './js/app.js', './js/actions.js', './js/art.js', './js/auth.js', './js/calls.js', './js/chat.js', './js/components.js',
+  './js/config.js', './js/db.js', './js/i18n.js', './js/icons.js', './js/logic.js', './js/photos.js', './js/pl.js',
+  './js/sample.js', './js/store.js', './js/sync.js', './js/time.js', './js/ui.js', './js/updates.js', './js/vendor/qrcode.js',
+  './js/views/animal.js', './js/views/breeding.js', './js/views/chatview.js', './js/views/herd.js', './js/views/milk.js',
+  './js/views/more.js', './js/views/syncview.js', './js/views/today.js', './js/views/updateview.js', './js/views/users.js',
 ];
 
 self.addEventListener('install', (e) => {

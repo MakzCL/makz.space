@@ -1,75 +1,25 @@
-// Original illustrations drawn as inline SVG (no image files, no network): the farm landscape at
-// the top of the Today screen and the cow pictures shown for animals without a photo.
+// The app's only illustration voice is the logo: a bold flat cow head whose face holds a checklist.
+// Its paths live once in a hidden SVG sprite; everything else references them with <use>, so a long
+// herd list does not repeat 5 KB of path data per row. Colours come from CSS (see .mark in app.css).
 import { raw } from './ui.js';
 
-/** Rolling green hills, a red barn, a silo, a fence and a few grazing cows under a morning sky. */
-export function farmScene() {
-  return raw(`<svg class="farm-svg" viewBox="0 0 400 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
-  <defs>
-    <linearGradient id="fs-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fcbe6"/><stop offset=".6" stop-color="#d8ecf2"/><stop offset="1" stop-color="#f1f4e4"/></linearGradient>
-    <linearGradient id="fs-h1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fbf6a"/><stop offset="1" stop-color="#6fa451"/></linearGradient>
-    <linearGradient id="fs-h2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5d9a45"/><stop offset="1" stop-color="#3f7a33"/></linearGradient>
-    <linearGradient id="fs-h3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f7d34"/><stop offset="1" stop-color="#245a26"/></linearGradient>
-    <linearGradient id="fs-shade" x1="0" y1="0" x2="0" y2="1"><stop offset=".45" stop-color="#0b2a17" stop-opacity="0"/><stop offset="1" stop-color="#0b2a17" stop-opacity=".62"/></linearGradient>
-  </defs>
-  <rect width="400" height="220" fill="url(#fs-sky)"/>
-  <circle cx="318" cy="46" r="20" fill="#fff6cf" opacity=".9"/>
-  <g fill="#fff" opacity=".85"><ellipse cx="78" cy="40" rx="26" ry="8"/><ellipse cx="98" cy="35" rx="16" ry="8"/><ellipse cx="236" cy="28" rx="20" ry="6"/></g>
-  <path d="M0 120 C60 96 120 104 170 112 S280 92 400 108 V220 H0Z" fill="url(#fs-h1)"/>
-  <g transform="translate(250 82)">
-    <rect x="44" y="0" width="16" height="46" rx="3" fill="#e7e6df"/><path d="M44 2 Q52 -10 60 2Z" fill="#c9c8c0"/>
-    <rect x="44" y="12" width="16" height="2" fill="#cfcec6"/><rect x="44" y="26" width="16" height="2" fill="#cfcec6"/>
-    <path d="M0 22 L21 6 L42 22 V46 H0Z" fill="#b8402f"/><path d="M-3 23 L21 4 L45 23" fill="none" stroke="#f3efe6" stroke-width="3" stroke-linejoin="round"/>
-    <rect x="13" y="28" width="16" height="18" fill="#8f2f22"/><path d="M13 28 L29 46 M29 28 L13 46" stroke="#f3efe6" stroke-width="1.6"/>
-    <rect x="17" y="13" width="8" height="7" fill="#f3efe6"/>
-  </g>
-  <g fill="#3f6f2f"><circle cx="58" cy="104" r="11"/><circle cx="70" cy="100" r="13"/><circle cx="82" cy="106" r="9"/><rect x="68" y="106" width="3" height="10" fill="#5a4630"/></g>
-  <path d="M0 150 C80 124 150 134 220 142 S330 126 400 136 V220 H0Z" fill="url(#fs-h2)"/>
-  <g stroke="#e9e2cf" stroke-width="2" stroke-linecap="round" opacity=".9">
-    <path d="M0 160 L130 150"/><path d="M0 168 L130 158"/>
-    <path d="M10 156 V174 M40 154 V172 M70 152 V170 M100 150 V168 M128 148 V166"/>
-  </g>
-  ${cowSil(170, 150, 1)}${cowSil(214, 146, -1, .9)}${cowSil(300, 140, 1, .75)}
-  <path d="M0 184 C90 160 190 176 260 182 S350 170 400 176 V220 H0Z" fill="url(#fs-h3)"/>
-  <rect width="400" height="220" fill="url(#fs-shade)"/>
-</svg>`);
+const VB = '405 405 1240 1240';
+const SPRITE = `<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+<symbol id="md-head" viewBox="${VB}"><path d="M 653.572 493.348 C 664.833 492.198 673.711 493.197 683.203 499.959 C 696.594 509.497 698.727 527.117 702.842 541.916 C 722.076 611.102 786.469 666.077 860.837 650.671 C 875.343 647.665 888.699 641.853 902.954 637.993 C 917.593 633.935 932.495 630.775 947.493 628.063 C 991.129 619.936 1035.8 619.036 1079.73 625.401 C 1099.72 628.067 1119.51 632.004 1139 637.19 C 1183.41 648.983 1213.47 663.331 1261.13 643.557 C 1301.59 626.582 1329.45 591.938 1343.75 551.186 C 1350.66 535.024 1351.26 507.851 1368.57 498.459 C 1411.68 475.066 1432.89 528.215 1443.1 557.534 C 1465.76 622.613 1460.91 683.71 1432.42 744.82 C 1490.78 746.278 1561.76 764.47 1606.01 804.929 C 1622.85 820.32 1632.25 844.002 1622.54 866.187 C 1587.96 945.195 1510.67 1005.99 1424.72 1017.47 C 1405.26 1020.08 1388.28 1020.07 1369.1 1020 C 1353.65 1098.88 1312.35 1194.97 1278.39 1267.16 C 1271.23 1281.89 1263.94 1296.55 1256.52 1311.15 C 1277.1 1398.43 1256.96 1486.58 1174.25 1533.02 C 1153.65 1544.53 1131.24 1552.42 1107.97 1556.35 C 1082.45 1560.79 1051.06 1559.4 1024.56 1559.62 C 1005.05 1559.79 976.892 1560.57 958.332 1558.94 C 943.969 1557.59 929.764 1554.88 915.909 1550.86 C 868.617 1537.6 828.787 1505.61 805.631 1462.3 C 780.7 1416.33 778.822 1362.58 793.671 1313.1 C 784.317 1296.61 774.787 1276.07 766.462 1258.77 C 737.281 1198.87 713.115 1136.65 694.215 1072.76 C 688.997 1054.91 685.334 1038.21 680.704 1020.36 C 609.385 1019.53 553.163 1007.35 496.638 958.383 C 474.241 939.79 421.697 877.453 422.91 846.777 C 425.801 773.678 566.237 745.908 616.998 744.928 C 613.386 737.431 610.258 729.709 607.636 721.811 C 584.427 653.685 589.011 576.201 627.285 514.415 C 634.117 503.386 641.243 497.477 653.572 493.348 z"/></symbol>
+<symbol id="md-face" viewBox="${VB}"><path d="M 1376.46 641.111 C 1378.03 638.94 1379.68 636.537 1381.35 634.471 C 1381.15 641.245 1381.15 649.704 1380.06 656.231 C 1380.14 665.805 1377.62 676.996 1374.96 686.377 C 1365.65 719.134 1347.09 748.354 1319.7 768.878 C 1307.65 777.905 1291.81 782.936 1283.42 795.951 C 1272.58 812.754 1278.66 836.413 1295.73 846.404 C 1320.03 860.324 1342.94 839.314 1364.16 829.763 C 1422.04 803.709 1496.41 818.05 1549.47 849.136 C 1504.04 914.718 1463.31 946.885 1381.35 947.117 C 1375.07 924.274 1354.75 908.247 1330.86 917.706 C 1307.51 926.955 1309.74 943.211 1306.56 962.766 C 1289.68 1066.27 1246.42 1163.38 1203.03 1258.04 C 1197.03 1271.12 1187.35 1282.26 1183.46 1295.79 C 1179.68 1308.9 1185.11 1323.51 1186.87 1336.53 C 1190.24 1363.03 1194.15 1391.93 1183.77 1417.38 C 1169.16 1453.2 1130.71 1478.31 1092.5 1480.5 C 1068.19 1481.9 1041.97 1481.65 1017.5 1481.17 C 995.469 1480.74 968.757 1482.32 947.219 1479.41 C 937.884 1478.07 928.789 1475.41 920.209 1471.49 C 855.406 1442.41 849.911 1379.01 867.422 1318.74 C 872.116 1302.58 860.869 1284.27 853.944 1270.16 C 847.79 1257.62 841.155 1244.77 835.068 1231.91 C 815.788 1191.27 798.419 1149.74 783.019 1107.47 C 770.796 1072.62 760.401 1037.14 751.876 1001.2 C 748.626 986.977 746.158 972.618 743.721 958.237 C 740.743 940.665 737.806 926.887 718.989 920.132 C 709.142 916.653 698.301 917.355 688.985 922.075 C 677.345 927.95 673.201 936.043 669.356 947.543 C 656.292 947.572 643.246 946.571 630.339 944.551 C 568.212 934.308 534.66 897.793 499.473 848.873 C 557.949 817.516 626.01 806.896 689.651 832.299 C 704.955 838.408 716.691 851.729 734.537 850.894 C 744.077 850.506 753.04 846.222 759.335 839.043 C 765.824 831.675 769.123 822.032 768.508 812.233 C 766.684 782.994 738.394 780.754 719.559 763.597 C 691.718 738.236 668.148 693.263 666.985 655.283 C 665.893 650.315 664.612 641.607 665.562 636.602 L 666.859 636.354 L 668.671 638.847 C 706.73 687.806 744.366 716.97 807.48 725.349 C 861.833 732.565 886.287 716.702 934.038 704.207 C 960.094 697.372 986.886 693.738 1013.82 693.387 C 1041.64 692.935 1069.41 695.83 1096.53 702.008 C 1143.04 712.476 1185.49 730.222 1234.52 725.986 C 1298.51 720.457 1338.04 689.789 1376.46 641.111 z"/></symbol>
+<symbol id="md-list" viewBox="${VB}"><path d="M 1152.47 790.592 C 1156.77 790.958 1198.66 829.003 1205.01 834.623 C 1150.09 903.853 1092.07 971.139 1036.62 1039.99 C 1021.88 1058.29 1006.69 1077.14 991.199 1094.75 C 970.586 1072.14 941.936 1044.7 919.972 1022.34 C 901.781 1003.85 882.297 984.694 864.925 965.595 L 914.508 917.714 C 938.259 940.381 968.474 968.433 990.523 992.116 C 1046.3 927.417 1097.19 855.988 1152.47 790.592 z"/><path d="M 1005.98 1235.06 L 1154.24 1234.97 C 1154.88 1260.61 1154.58 1287.58 1154.54 1313.27 L 1005.9 1313.12 L 1005.98 1235.06 z"/><path d="M 1007.46 1120.47 C 1056.47 1120.16 1105.47 1120.13 1154.47 1120.39 C 1154.63 1144.66 1154.6 1168.93 1154.37 1193.19 L 1006.15 1193.03 C 1005.98 1183.41 1004.5 1123.93 1007.46 1120.47 z"/><path d="M 893.685 1235.08 L 953.864 1235.11 C 953.692 1261.11 953.655 1287.12 953.752 1313.12 C 935.034 1313.82 912.745 1313.29 893.764 1313.24 L 893.685 1235.08 z"/><path d="M 893.994 1120.37 L 953.82 1120.53 C 953.651 1144.64 954.103 1168.91 953.804 1192.98 C 933.875 1193.23 913.766 1193.16 893.828 1193.14 C 893.946 1170.02 893.088 1143.02 893.994 1120.37 z"/></symbol>
+</svg>`;
+
+if (typeof document !== 'undefined' && !document.getElementById('md-head')) {
+  document.body.insertAdjacentHTML('afterbegin', SPRITE);
 }
 
-/** A small black-and-white cow standing in the field (dir 1 faces right, -1 faces left). */
-function cowSil(x, y, dir = 1, s = 1) {
-  return `<g transform="translate(${x} ${y}) scale(${dir * s} ${s})">
-    <rect x="-14" y="-10" width="26" height="12" rx="5" fill="#fbfaf6"/>
-    <path d="M-8 -10 q5 6 -2 10 h-4 v-10z" fill="#1d1d1b"/><circle cx="4" cy="-5" r="3.2" fill="#1d1d1b"/>
-    <rect x="10" y="-14" width="9" height="8" rx="3" fill="#fbfaf6"/><path d="M15 -14 q4 2 4 6 h-3z" fill="#1d1d1b"/>
-    <rect x="16" y="-9" width="4" height="3" rx="1.4" fill="#f2b6a8"/>
-    <g fill="#1d1d1b"><rect x="-12" y="1" width="2.4" height="7"/><rect x="-6" y="1" width="2.4" height="7"/><rect x="3" y="1" width="2.4" height="7"/><rect x="8" y="1" width="2.4" height="7"/></g>
-    <path d="M-14 -8 q-4 3 -3 9" stroke="#1d1d1b" stroke-width="1.4" fill="none"/>
-  </g>`;
+/** The full logo mark (outline, face, amber checklist). Colours: --mark-ink, --mark-face, --mark-list. */
+export function logoMark(cls = '') {
+  return raw(`<svg class="mark ${cls}" aria-hidden="true" focusable="false"><use class="mark-ink" href="#md-head" width="100%" height="100%"/><use class="mark-face" href="#md-face" width="100%" height="100%"/><use class="mark-list" href="#md-list" width="100%" height="100%"/></svg>`);
 }
 
-const COAT = {
-  cow: { bg: '#e6efe2', body: '#fbfaf6', patch: '#1f1f1d', muzzle: '#f2b9ab', horn: false },
-  heifer: { bg: '#f1e7da', body: '#fbf6ee', patch: '#8a4f2a', muzzle: '#f0b4a3', horn: false },
-  calf: { bg: '#f5eedd', body: '#e9cfa6', patch: '#fbf6ee', muzzle: '#f1c1b0', horn: false },
-  bull: { bg: '#e4e1db', body: '#4a3326', patch: '#2a1c14', muzzle: '#9a7b6c', horn: true },
-  steer: { bg: '#ece5dc', body: '#a8724a', patch: '#fbf6ee', muzzle: '#e8b4a1', horn: false },
-};
-
-/** A friendly cow face for animals without a photo, coloured by type. */
+/** Placeholder for an animal without a photo: the logo's cow head without the checklist, tinted by type. */
 export function cowArt(type = 'cow') {
-  const c = COAT[type] || COAT.cow;
-  return raw(`<svg class="cow-art" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
-  <rect width="64" height="64" fill="${c.bg}"/>
-  ${c.horn ? `<path d="M18 18 q-8 -6 -6 -12 q4 6 10 7z M46 18 q8 -6 6 -12 q-4 6 -10 7z" fill="#e8dcc0"/>` : ''}
-  <ellipse cx="14" cy="24" rx="8" ry="4.5" transform="rotate(-20 14 24)" fill="${c.body}" stroke="rgba(0,0,0,.12)"/>
-  <ellipse cx="50" cy="24" rx="8" ry="4.5" transform="rotate(20 50 24)" fill="${c.body}" stroke="rgba(0,0,0,.12)"/>
-  <path d="M19 18 Q32 10 45 18 L46 40 Q32 48 18 40 Z" fill="${c.body}"/>
-  <path d="M19 18 Q24 14 30 14 Q27 22 20 26 Z" fill="${c.patch}"/>
-  <path d="M45 30 Q40 32 38 26 Q42 20 45.5 22 Z" fill="${c.patch}"/>
-  <circle cx="26" cy="29" r="2.4" fill="#1b1b19"/><circle cx="38" cy="29" r="2.4" fill="#1b1b19"/>
-  <circle cx="26.8" cy="28.2" r=".8" fill="#fff"/><circle cx="38.8" cy="28.2" r=".8" fill="#fff"/>
-  <rect x="20" y="36" width="24" height="15" rx="7.5" fill="${c.muzzle}"/>
-  <ellipse cx="27" cy="43" rx="2" ry="2.6" fill="rgba(0,0,0,.35)"/><ellipse cx="37" cy="43" rx="2" ry="2.6" fill="rgba(0,0,0,.35)"/>
-  ${type === 'cow' || type === 'heifer' ? `<rect x="40" y="20" width="7" height="6" rx="1.5" fill="#f2c230" transform="rotate(14 43 23)"/>` : ''}
-</svg>`);
+  return raw(`<svg class="cow-art t-${type}" aria-hidden="true" focusable="false"><use class="mark-ink" href="#md-head" width="100%" height="100%"/><use class="mark-face" href="#md-face" width="100%" height="100%"/></svg>`);
 }
