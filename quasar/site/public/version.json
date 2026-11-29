@@ -1,11 +1,11 @@
 {
-  "version": "0.1.10",
-  "date": "2026-11-25",
+  "version": "0.1.11",
+  "date": "2026-11-29",
   "notes": [
-    "OpenRGB can run as a Windows service: starts with Windows and reaches RAM lighting with no admin prompt"
+    "Fixes blank pages when switching tabs, macro shortcuts typing garbled text, reconnecting after OpenRGB restarts, and copy buttons. Adds a log file to diagnostics."
   ],
   "windows": {
-    "url": "https://github.com/MakzCL/makz.space/releases/download/quasar-v0.1.10/QUASAR_0.1.10_x64-setup.exe",
-    "sha256": "d1c481e3258b972969a0927b2818e953cf4e8c966c32f0deb54c936086c230b0"
+    "url": "https://github.com/MakzCL/makz.space/releases/download/quasar-v0.1.11/QUASAR_0.1.11_x64-setup.exe",
+    "sha256": "3f7482685a46ea784df0fd4201831123fe277d59f20b490525e87cc865ae2799"
   }
 }
