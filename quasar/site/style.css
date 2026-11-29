@@ -22,9 +22,7 @@
 h1, h2, .closing h2 { text-transform: uppercase; }
 
 /* ---------- hero: QUASAR's own Rig window on a lit mask ground ---------- */
-.hero__art { background:
-    radial-gradient(70% 60% at 20% 10%, rgba(212, 176, 106, 0.12), transparent 70%),
-    var(--q-mask-2);
+.hero__art { background: var(--q-mask-2);
   border: 1px solid var(--q-line); }
 .hero__proof { font-size: var(--t-small); color: var(--muted); }
 
