@@ -1,0 +1,167 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-29T00:00:00Z",
+  "title": "Design System: QUASAR",
+  "extensions": {
+    "colorMeta": {
+      "mask": { "role": "neutral", "displayName": "Solder Mask", "canonical": "#0c0d0c", "tonalRamp": ["#0c0d0c", "#121413", "#171918", "#1e2120", "#2c302e", "#3e4240", "#5a5e5b", "#7d817e"] },
+      "mask-2": { "role": "neutral", "displayName": "Lifted Mask", "canonical": "#121413" },
+      "mask-3": { "role": "neutral", "displayName": "Board Panel", "canonical": "#171918" },
+      "mask-4": { "role": "neutral", "displayName": "Raised Mask", "canonical": "#1e2120" },
+      "silk": { "role": "neutral", "displayName": "Silkscreen", "canonical": "#ece8dc", "tonalRamp": ["#3b3a35", "#5a5850", "#76736a", "#8c897f", "#b3afa3", "#cfcbbf", "#ece8dc", "#f7f5ef"] },
+      "silk-2": { "role": "neutral", "displayName": "Silkscreen Faded", "canonical": "#b3afa3" },
+      "silk-3": { "role": "neutral", "displayName": "Silkscreen Ghost", "canonical": "#8c897f" },
+      "line": { "role": "neutral", "displayName": "Hairline (rest)", "canonical": "rgba(236, 232, 220, 0.09)" },
+      "line-2": { "role": "neutral", "displayName": "Hairline (control)", "canonical": "rgba(236, 232, 220, 0.16)" },
+      "line-3": { "role": "neutral", "displayName": "Hairline (hover)", "canonical": "rgba(236, 232, 220, 0.28)" },
+      "gold": { "role": "primary", "displayName": "ENIG Gold", "canonical": "#d4b06a", "tonalRamp": ["#1b1508", "#3a3326", "#5e4c26", "#8a6f3a", "#b39150", "#d4b06a", "#e6c88a", "#f3e3bf"] },
+      "gold-2": { "role": "primary", "displayName": "Bright Gold", "canonical": "#e6c88a" },
+      "gold-ink": { "role": "primary", "displayName": "Gold Ink", "canonical": "#1b1508" },
+      "gold-soft": { "role": "primary", "displayName": "Gold Wash", "canonical": "rgba(212, 176, 106, 0.12)" },
+      "gold-line": { "role": "primary", "displayName": "Gold Edge", "canonical": "rgba(212, 176, 106, 0.45)" },
+      "pad-dark": { "role": "neutral", "displayName": "Unlit Pad", "canonical": "#5b4a2c" },
+      "copper": { "role": "secondary", "displayName": "Copper Trace", "canonical": "rgba(190, 120, 64, 0.32)" },
+      "ok": { "role": "tertiary", "displayName": "Live Green", "canonical": "#7bd88f", "tonalRamp": ["#11301a", "#1e4d2a", "#2f6e3e", "#479456", "#62b874", "#7bd88f", "#a5e6b2", "#d2f4d9"] },
+      "warn": { "role": "tertiary", "displayName": "Attention Orange", "canonical": "#ff9a4d", "tonalRamp": ["#3a1a06", "#5c2b0c", "#844016", "#b05a22", "#d97836", "#ff9a4d", "#ffbb87", "#ffe0c6"] },
+      "bad": { "role": "tertiary", "displayName": "Fault Red", "canonical": "#f2555a", "tonalRamp": ["#3a0d0f", "#5c1519", "#842027", "#ad2d34", "#d44047", "#f2555a", "#f78b8e", "#fcc8c9"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Page titles in caps (RIG, STUDIO); 26px on phones." },
+      "headline": { "displayName": "Headline", "purpose": "Section heads in caps, under a copper rule." },
+      "title": { "displayName": "Title", "purpose": "Card and panel heads in caps, silk-2." },
+      "body": { "displayName": "Body", "purpose": "Running text; supporting copy at 12.5-13px." },
+      "label": { "displayName": "Label / Designator", "purpose": "Part designators, nav group labels, badges, crumbs; caps." },
+      "mono": { "displayName": "Mono", "purpose": "Telemetry, kbd hints, battery, DPI values, code." },
+      "numeral": { "displayName": "Numeral", "purpose": "Single hero readouts (dial 34px, DPI 54px), tabular figures." }
+    },
+    "shadows": [
+      { "name": "board-seat", "value": "0 1px 0 rgba(255, 255, 255, 0.025) inset, 0 10px 24px -14px rgba(0, 0, 0, 0.7)", "purpose": "Every card at rest." },
+      { "name": "lift", "value": "0 16px 32px -16px rgba(0, 0, 0, 0.8)", "purpose": "Device footprint hover, with a 2px rise." },
+      { "name": "pop", "value": "0 24px 60px -18px rgba(0, 0, 0, 0.75), 0 2px 6px rgba(0, 0, 0, 0.4)", "purpose": "Command palette and toasts only." },
+      { "name": "selection-ring", "value": "0 0 0 2px rgba(212, 176, 106, 0.12)", "purpose": "Selected key or mouse button; 3px on input focus. Solid spread, never blurred." }
+    ],
+    "motion": [
+      { "name": "duration-micro", "value": "80ms", "purpose": "Button press offset." },
+      { "name": "duration-quick", "value": "150ms", "purpose": "Hover colour and border changes; palette veil." },
+      { "name": "duration-fast", "value": "250ms", "purpose": "Page settle, palette open, toggles, footprint lift." },
+      { "name": "duration-slow", "value": "400ms", "purpose": "Live canvas hover scale." },
+      { "name": "ease-smooth-out", "value": "cubic-bezier(0.22, 1, 0.36, 1)", "purpose": "Entrances and state settles." },
+      { "name": "ease-out", "value": "ease-out", "purpose": "Hover colour transitions." },
+      { "name": "distance-base", "value": "8px", "purpose": "Page enter offset." },
+      { "name": "scale-medium", "value": "0.97", "purpose": "Palette enter scale." }
+    ],
+    "breakpoints": [
+      { "name": "phone", "value": "700px" },
+      { "name": "icon-rail", "value": "980px" },
+      { "name": "stacked-hero", "value": "1200px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Default board-part button: panel fill, 1px hairline, 4px corners.",
+      "html": "<button class=\"ds-btn\">Rescan</button>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 14px; border-radius: 4px; border: 1px solid var(--line-2, rgba(236,232,220,.16)); background: var(--mask-3, #171918); color: var(--silk, #ece8dc); font: 600 13px 'Inter Variable', system-ui, sans-serif; cursor: pointer; transition: border-color 150ms ease-out, background-color 150ms ease-out, transform 80ms ease-out; } .ds-btn:hover { border-color: var(--line-3, rgba(236,232,220,.28)); background: var(--mask-4, #1e2120); } .ds-btn:active { transform: translateY(1px); } .ds-btn:focus-visible { outline: 2px solid var(--gold, #d4b06a); outline-offset: 2px; }"
+    },
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one primary action in view: gold fill, gold-ink text.",
+      "html": "<button class=\"ds-btn-primary\">Apply to all</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 14px; border-radius: 4px; border: 1px solid var(--gold, #d4b06a); background: var(--gold, #d4b06a); color: var(--gold-ink, #1b1508); font: 600 13px 'Inter Variable', system-ui, sans-serif; cursor: pointer; transition: background-color 150ms ease-out, border-color 150ms ease-out, transform 80ms ease-out; } .ds-btn-primary:hover { background: var(--gold-2, #e6c88a); border-color: var(--gold-2, #e6c88a); } .ds-btn-primary:active { transform: translateY(1px); } .ds-btn-primary:focus-visible { outline: 2px solid var(--gold, #d4b06a); outline-offset: 2px; }"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Tertiary action with no fill or outline.",
+      "html": "<button class=\"ds-btn-ghost\">Edit in Studio</button>",
+      "css": ".ds-btn-ghost { display: inline-flex; align-items: center; height: 34px; padding: 0 14px; border-radius: 4px; border: 1px solid transparent; background: none; color: var(--silk-2, #b3afa3); font: 600 13px 'Inter Variable', system-ui, sans-serif; cursor: pointer; transition: background-color 150ms ease-out, color 150ms ease-out; } .ds-btn-ghost:hover { background: rgba(236,232,220,.05); color: var(--silk, #ece8dc); } .ds-btn-ghost:focus-visible { outline: 2px solid var(--gold, #d4b06a); outline-offset: 2px; }"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Mask well with a hairline; gold edge and spread ring on focus.",
+      "html": "<input class=\"ds-input\" placeholder=\"Profile name\" />",
+      "css": ".ds-input { height: 34px; padding: 0 11px; border-radius: 4px; border: 1px solid var(--line-2, rgba(236,232,220,.16)); background: var(--mask, #0c0d0c); color: var(--silk, #ece8dc); font: 400 14px 'Inter Variable', system-ui, sans-serif; outline: none; transition: border-color 150ms ease-out, box-shadow 150ms ease-out; } .ds-input::placeholder { color: var(--silk-3, #8c897f); } .ds-input:hover { border-color: var(--line-3, rgba(236,232,220,.28)); } .ds-input:focus { border-color: var(--gold, #d4b06a); box-shadow: 0 0 0 3px var(--gold-soft, rgba(212,176,106,.12)); }"
+    },
+    {
+      "name": "Rail Navigation",
+      "kind": "nav",
+      "refersTo": "nav-item",
+      "description": "Lifted-mask rail with caps group label; active item is a raised slab with a gold icon.",
+      "html": "<nav class=\"ds-rail\"><div class=\"ds-navlabel\">Lighting</div><button class=\"ds-navitem on\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"><rect x=\"2\" y=\"2\" width=\"5\" height=\"5\"/><rect x=\"9\" y=\"2\" width=\"5\" height=\"5\"/><rect x=\"2\" y=\"9\" width=\"5\" height=\"5\"/><rect x=\"9\" y=\"9\" width=\"5\" height=\"5\"/></svg><span>Rig</span></button><button class=\"ds-navitem\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"><path d=\"M8 2 2 5l6 3 6-3-6-3ZM2 8l6 3 6-3M2 11l6 3 6-3\"/></svg><span>Studio</span></button><button class=\"ds-navitem\"><i class=\"ds-ldot\" style=\"background:#7a5cff\"></i><span>Mechanical Keyboard</span><span class=\"ds-ref\">KB1</span></button></nav>",
+      "css": ".ds-rail { width: 232px; padding: 10px; background: var(--mask-2, #121413); border-right: 1px solid var(--line, rgba(236,232,220,.09)); } .ds-navlabel { padding: 0 10px 6px; font: 600 11px 'Barlow Semi Condensed', sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--silk-3, #8c897f); } .ds-navitem { display: flex; align-items: center; gap: 10px; width: 100%; height: 32px; padding: 0 10px; border: 0; border-radius: 4px; background: none; color: var(--silk-2, #b3afa3); font: 500 13px 'Inter Variable', system-ui, sans-serif; text-align: left; cursor: pointer; transition: color 150ms ease-out, background-color 150ms ease-out; } .ds-navitem span:first-of-type { flex: 1; } .ds-navitem:hover { color: var(--silk, #ece8dc); background: rgba(236,232,220,.04); } .ds-navitem.on { color: var(--silk, #ece8dc); background: var(--mask-4, #1e2120); box-shadow: inset 0 0 0 1px var(--line-2, rgba(236,232,220,.16)); } .ds-navitem.on svg { color: var(--gold, #d4b06a); } .ds-navitem:focus-visible { outline: 2px solid var(--gold, #d4b06a); outline-offset: 2px; } .ds-ldot { width: 8px; height: 8px; flex: none; box-shadow: inset 0 1px 0 rgba(255,255,255,.25); } .ds-ref { font: 600 10.5px 'Barlow Semi Condensed', sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--silk-3, #8c897f); }"
+    },
+    {
+      "name": "Profile Chip",
+      "kind": "chip",
+      "refersTo": "chip-profile",
+      "description": "Profile switcher chip with the profile's own colour swatch; active is gold edge over gold wash.",
+      "html": "<div style=\"display:flex;gap:6px\"><button class=\"ds-pchip on\"><i style=\"background:#7a5cff\"></i>Nebula</button><button class=\"ds-pchip\"><i style=\"background:#ff3fa4\"></i>Competitive</button></div>",
+      "css": ".ds-pchip { display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 11px 0 9px; border-radius: 4px; border: 1px solid var(--line-2, rgba(236,232,220,.16)); background: var(--mask, #0c0d0c); color: var(--silk-2, #b3afa3); font: 600 12.5px 'Inter Variable', system-ui, sans-serif; cursor: pointer; transition: border-color 150ms ease-out, color 150ms ease-out, background-color 150ms ease-out; } .ds-pchip i { width: 8px; height: 8px; } .ds-pchip:hover { color: var(--silk, #ece8dc); border-color: var(--line-3, rgba(236,232,220,.28)); } .ds-pchip.on { color: var(--silk, #ece8dc); border-color: var(--gold-line, rgba(212,176,106,.45)); background: var(--gold-soft, rgba(212,176,106,.12)); } .ds-pchip:focus-visible { outline: 2px solid var(--gold, #d4b06a); outline-offset: 2px; }"
+    },
+    {
+      "name": "Status Badge",
+      "kind": "chip",
+      "refersTo": "badge",
+      "description": "Caps label badge tinted by state; live carries a square green marker.",
+      "html": "<div style=\"display:flex;gap:6px\"><span class=\"ds-badge live\">Live</span><span class=\"ds-badge warn\">Needs driver</span><span class=\"ds-badge err\">Failed</span><span class=\"ds-badge\">Demo</span></div>",
+      "css": ".ds-badge { display: inline-flex; align-items: center; gap: 5px; height: 20px; padding: 0 7px; border-radius: 3px; font: 600 11px 'Barlow Semi Condensed', sans-serif; letter-spacing: .08em; text-transform: uppercase; border: 1px solid var(--line-2, rgba(236,232,220,.16)); color: var(--silk-2, #b3afa3); } .ds-badge.live { color: var(--ok, #7bd88f); border-color: rgba(123,216,143,.35); } .ds-badge.live::before { content: ''; width: 5px; height: 5px; background: var(--ok, #7bd88f); } .ds-badge.warn { color: var(--warn, #ff9a4d); border-color: rgba(255,154,77,.4); } .ds-badge.err { color: var(--bad, #f2555a); border-color: rgba(242,85,90,.45); }"
+    },
+    {
+      "name": "Device Footprint",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Signature: a device on the board with designator, flat art, name, vendor and a copper-ruled foot of live LED pads.",
+      "html": "<button class=\"ds-fp\"><div class=\"ds-fp-head\"><span class=\"ds-ref\">KB1</span></div><div class=\"ds-fp-art\"><div></div></div><div class=\"ds-fp-body\"><div class=\"ds-fp-name\">Mechanical Keyboard TKL+</div><div class=\"ds-fp-meta\">Razer &nbsp; Keyboard</div></div><div class=\"ds-fp-pads\"><span class=\"ds-pads\"><i style=\"background:#3c5a9a\"></i><i style=\"background:#2aa3b8\"></i><i style=\"background:#6a4bd0\"></i><i style=\"background:#2aa3b8\"></i><i style=\"background:#3c5a9a\"></i><i></i><i></i></span><span class=\"ds-ref\">D1–D104</span></div></button>",
+      "css": ".ds-fp { display: flex; flex-direction: column; width: 260px; padding: 0; text-align: left; color: var(--silk, #ece8dc); background: var(--mask-3, #171918); border: 1px solid var(--line, rgba(236,232,220,.09)); border-radius: 6px; box-shadow: 0 1px 0 rgba(255,255,255,.025) inset, 0 10px 24px -14px rgba(0,0,0,.7); overflow: hidden; cursor: pointer; transition: border-color 150ms ease-out, transform 250ms cubic-bezier(.22,1,.36,1), box-shadow 250ms cubic-bezier(.22,1,.36,1); } .ds-fp:hover { border-color: var(--line-3, rgba(236,232,220,.28)); transform: translateY(-2px); box-shadow: 0 16px 32px -16px rgba(0,0,0,.8); } .ds-fp:focus-visible { outline: 2px solid var(--gold, #d4b06a); outline-offset: 2px; } .ds-fp-head { padding: 10px 12px 0; } .ds-ref { font: 600 11px/1 'Barlow Semi Condensed', sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--silk-2, #b3afa3); } .ds-fp-art { height: 104px; margin: 6px 12px 0; display: grid; place-items: center; } .ds-fp-art div { width: 70%; height: 48px; background: #0e1116; border: 1px solid rgba(236,232,220,.34); border-radius: 3px; } .ds-fp-body { padding: 8px 12px 10px; } .ds-fp-name { font: 600 14px 'Inter Variable', system-ui, sans-serif; } .ds-fp-meta { margin-top: 2px; font-size: 12.5px; color: var(--silk-3, #8c897f); } .ds-fp-pads { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-top: 1px solid var(--copper, rgba(190,120,64,.32)); background: var(--mask-2, #121413); } .ds-fp-pads .ds-ref { margin-left: auto; color: var(--silk-3, #8c897f); } .ds-pads { display: flex; gap: 5px; } .ds-pads i { width: 11px; height: 11px; background: var(--pad-dark, #5b4a2c); box-shadow: inset 0 1px 0 rgba(212,176,106,.45); }"
+    },
+    {
+      "name": "Toggle",
+      "kind": "custom",
+      
+      "description": "Square switch; on is a gold wash track with a gold thumb.",
+      "html": "<div style=\"display:flex;gap:10px\"><button class=\"ds-toggle\" aria-pressed=\"false\"><i></i></button><button class=\"ds-toggle on\" aria-pressed=\"true\"><i></i></button></div>",
+      "css": ".ds-toggle { position: relative; width: 38px; height: 22px; padding: 0; border-radius: 3px; border: 1px solid var(--line-2, rgba(236,232,220,.16)); background: var(--mask, #0c0d0c); cursor: pointer; transition: background-color 250ms cubic-bezier(.22,1,.36,1), border-color 250ms cubic-bezier(.22,1,.36,1); } .ds-toggle i { position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 2px; background: var(--silk-3, #8c897f); transition: transform 250ms cubic-bezier(.22,1,.36,1), background-color 250ms cubic-bezier(.22,1,.36,1); } .ds-toggle:hover { border-color: var(--line-3, rgba(236,232,220,.28)); } .ds-toggle.on { background: var(--gold-soft, rgba(212,176,106,.12)); border-color: var(--gold-line, rgba(212,176,106,.45)); } .ds-toggle.on i { transform: translateX(16px); background: var(--gold, #d4b06a); } .ds-toggle:focus-visible { outline: 2px solid var(--gold, #d4b06a); outline-offset: 2px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Silkscreen Board",
+    "overview": "QUASAR is the board your hardware sits on. Every screen reads like a well-laid-out PCB: a quiet matte solder mask, crisp warm-white silkscreen for labels and outlines, brass pads for whatever is selected, and faint copper traces dividing the regions. The only saturated colour anywhere is the user's own light, drawn as LED pads along each device footprint and in the live output canvas.\n\nDensity is that of a working tool visited for a minute at a time: a 232px rail, a 44px top strip, compact 34px controls, and a board of device footprints in an auto-filling grid. Labels behave like part designators (KB1, FAN2, D1–D104), set in a condensed industrial sans in caps; body copy is a workhorse sans; numbers and telemetry are mono. Corners are square-ish, outlines are one pixel, chrome is flat. It refuses the category default of neon-glow panels on near-black with an accent gradient.\n\nMotion is state change only, on the transitions.dev scale: 150 to 250ms with a smooth-out curve, a short settle on page switch, nothing ambient on chrome.",
+    "keyCharacteristics": [
+      "Matte mask ground in four tonal steps; the rail sits one step lifted.",
+      "Warm off-white silkscreen text in three strengths; hairlines are silkscreen at low alpha.",
+      "Brass/ENIG gold has one job: selection, focus and the primary action.",
+      "Copper hairlines divide structural regions (section heads, panel heads, footprint feet, tab rails).",
+      "Every device is a flat footprint with a designator and a strip of live LED pads.",
+      "4px corners, 1px outlines, no glow, no gradients on chrome."
+    ],
+    "rules": [
+      { "name": "The One Job Rule", "body": "Each colour has one reserved job: gold is selection, focus and the primary action; green is live; orange needs attention; red failed. A colour is never used decoratively outside its job.", "section": "colors" },
+      { "name": "The User's Light Rule", "body": "The only saturated colour that is not a state is the user's own lighting: the live canvas, LED pads, profile swatches and device art. Chrome never borrows it.", "section": "colors" },
+      { "name": "The Designator Rule", "body": "Parts are named like a board names them: a kind prefix and an index (KB1, DIMM2, FAN1) and an LED range (D1–D120), set in the label face in caps. Designators sit beside the thing they name, never above a heading as a lead-in.", "section": "typography" },
+      { "name": "The Measurements Are Mono Rule", "body": "Any live number that is a measurement (fps, ms, battery, DPI stage) is mono; a single hero readout uses the label face with tabular figures.", "section": "typography" },
+      { "name": "The No-Glow Rule", "body": "Shadows are dark and sit below things. Coloured, blurred light around chrome is forbidden; selection is shown with gold-line outlines and a gold-soft wash or a solid spread ring.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do keep gold to selection, focus and the primary action; use gold-line over gold-soft for every selected state.",
+      "Do name devices and LED ranges with designators (KB1, FAN2, D1–D104) in the caps label face.",
+      "Do draw device bodies flat as mask with a silkscreen outline and let the only colour be their live LEDs.",
+      "Do divide structural regions with a 1px copper hairline; divide everything else with silkscreen hairlines (line, line-2, line-3).",
+      "Do keep faulted hardware on the board, dimmed, with its reason in red.",
+      "Do animate only state changes, 150 to 250ms with the smooth-out curve (`cubic-bezier(0.22, 1, 0.36, 1)`), and honour reduced motion."
+    ],
+    "donts": [
+      "Don't add glow, neon edges or coloured blurred shadows to chrome.",
+      "Don't put gradients on chrome; gradients belong only to the user's light (live canvas, diffusers, effects).",
+      "Don't use a state colour (green, orange, red) for anything other than its state.",
+      "Don't round past 6px or use circular status dots; markers are squares.",
+      "Don't set small caps labels above headings as lead-ins; caps labels are designators or panel titles."
+    ]
+  }
+}

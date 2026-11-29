@@ -25,7 +25,7 @@ export function HealthNotes() {
   const notes = [];
   if (h.other_openrgb > 0)
     notes.push(
-      <div key="dup" className="card pad row" style={{ gap: 12, alignItems: "flex-start", borderColor: "rgba(255,181,71,.4)" }}>
+      <div key="dup" className="card pad row" style={{ gap: 12, alignItems: "flex-start", borderColor: "var(--warn)" }}>
         <AlertTriangle size={18} color="var(--amber)" style={{ flex: "none", marginTop: 2 }} />
         <div style={{ fontSize: 13 }}>
           <b>Another OpenRGB is running.</b>{" "}

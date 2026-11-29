@@ -1,7 +1,7 @@
 import { useRef } from "react";
 
 /** A 270° arc dial, dragged around its centre. Value 0..1. */
-export function Dial({ value, onChange, onCommit, label }: { value: number; onChange: (v: number) => void; onCommit?: (v: number) => void; label: string }) {
+export function Dial({ value, onChange, onCommit, label, hideLabel }: { value: number; onChange: (v: number) => void; onCommit?: (v: number) => void; label: string; hideLabel?: boolean }) {
   const ref = useRef<SVGSVGElement>(null);
   const R = 88, C = 105, START = 135, SWEEP = 270;
   const pt = (deg: number, r = R) => {
@@ -57,7 +57,7 @@ export function Dial({ value, onChange, onCommit, label }: { value: number; onCh
       </svg>
       <div className="val">
         <b>{Math.round(value * 100)}</b>
-        <span>{label}</span>
+        {!hideLabel && <span>{label}</span>}
       </div>
     </div>
   );

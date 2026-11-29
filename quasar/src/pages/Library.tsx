@@ -34,11 +34,11 @@ export function Library() {
               go({ page: "studio" });
             }}
           >
-            <EffectThumb effect={e.id} params={defaults(library, e.id)} w={96} h={54} />
+            <EffectThumb effect={e.id} params={defaults(library, e.id)} w={96} h={54} still />
             <div className="body">
-              <div className="cat">{e.category}</div>
               <b>{e.name}</b>
               <p>{e.description}</p>
+              <div className="cat">{e.category}</div>
             </div>
           </button>
         ))}

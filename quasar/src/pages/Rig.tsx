@@ -1,6 +1,6 @@
 import { AlertTriangle, ArrowUpRight, BatteryMedium, RefreshCw } from "lucide-react";
-import { useRef, useState } from "react";
-import { useFrame, useStore } from "../app/store";
+import { useState } from "react";
+import { useStore } from "../app/store";
 import { Preview } from "../components/Preview";
 import { DeviceArt } from "../components/DeviceArt";
 import { Dial } from "../components/Dial";
@@ -13,18 +13,6 @@ export function Rig() {
   const { snap, setSnap, api, profile, go, updateProfile, toast, library } = useStore();
   const [bright, setBright] = useState(profile.brightness);
   const [scanning, setScanning] = useState(false);
-  const fps = useRef<HTMLElement>(null);
-  const ms = useRef<HTMLElement>(null);
-  const wps = useRef<HTMLElement>(null);
-  const last = useRef(0);
-  useFrame((f) => {
-    const now = performance.now();
-    if (now - last.current < 250) return;
-    last.current = now;
-    if (fps.current) fps.current.textContent = f.stats.fps.toFixed(0);
-    if (ms.current) ms.current.textContent = f.stats.frame_ms.toFixed(1);
-    if (wps.current) wps.current.textContent = f.stats.writes_per_sec.toFixed(0);
-  });
   const layers = profile.scene.layers.filter((l) => l.enabled);
   const running = layers.map((l) => library.find((e) => e.id === l.effect)?.name ?? l.effect).join(" + ");
   const leds = snap.devices.reduce((n, d) => n + d.info.layout.leds.length, 0);
@@ -115,6 +103,7 @@ export function Rig() {
           <section className="card pad">
             <h3>Brightness</h3>
             <Dial
+              hideLabel
               label="Brightness"
               value={bright}
               onChange={(v) => {
@@ -123,11 +112,6 @@ export function Rig() {
               }}
               onCommit={(v) => updateProfile((p) => ({ ...p, brightness: v }))}
             />
-            <dl className="engine">
-              <div><dt>Engine</dt><dd><b ref={fps}>0</b> fps</dd></div>
-              <div><dt>Frame</dt><dd><b ref={ms}>0</b> ms</dd></div>
-              <div><dt>Writes</dt><dd><b ref={wps}>0</b>/s</dd></div>
-            </dl>
           </section>
           {snap.backends.filter((b) => b.error).map((b) => (
             <div key={b.id} className="notice warn">
@@ -177,7 +161,7 @@ export function Rig() {
             >
               <div className="fp-head">
                 <span className="ref">{designator(d.info, snap.devices)}</span>
-                {d.info.virtual_device ? <span className="badge demo">Demo</span> : d.error ? <span className="badge err">Fault</span> : <span className="badge live">Live</span>}
+                {d.error ? <span className="badge err">Fault</span> : !d.info.virtual_device && <span className="badge live">Live</span>}
               </div>
               <div className="art">
                 <DeviceArt device={d.info} />
@@ -196,7 +180,7 @@ export function Rig() {
                 {d.error && <div className="fault-line">{d.error}</div>}
               </div>
               <div className="fp-pads">
-                <Pads id={d.info.id} count={n} max={24} size={8} />
+                <Pads id={d.info.id} count={n} max={16} size={11} fit />
                 <span className="ref">{ledRange(n)}</span>
               </div>
             </button>

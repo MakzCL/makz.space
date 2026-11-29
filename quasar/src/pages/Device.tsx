@@ -88,7 +88,7 @@ export function DevicePage({ device }: { device: DeviceView }) {
         </div>
         <div className="fp-pads">
           <span className="ref">{designator(device.info, snap.devices)}</span>
-          <Pads id={device.info.id} count={device.info.layout.leds.length} max={60} size={9} />
+          <Pads id={device.info.id} count={device.info.layout.leds.length} max={400} size={9} fit />
           <span className="ref">{ledRange(device.info.layout.leds.length)}</span>
         </div>
       </div>

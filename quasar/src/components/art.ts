@@ -23,14 +23,17 @@ export interface PaintOpts {
 
 const rgb = (c: RGB, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
 const ledColor = (colors: Uint8Array | undefined, i: number): RGB => (colors && i >= 0 && i * 3 + 2 < colors.length ? [colors[i * 3], colors[i * 3 + 1], colors[i * 3 + 2]] : [24, 30, 40]);
-const lum = (c: RGB) => (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255;
 /** Lift dim colours a little so an unlit LED still reads as a diffuser. */
 const lit = (c: RGB): RGB => [Math.max(c[0], 18), Math.max(c[1], 22), Math.max(c[2], 30)];
 
-function lin(ctx: Ctx, x0: number, y0: number, x1: number, y1: number, stops: [number, string][]) {
-  const g = ctx.createLinearGradient(x0, y0, x1, y1);
-  for (const [o, c] of stops) g.addColorStop(o, c);
-  return g;
+/**
+ * Bodies are drawn flat, as solder mask with a silkscreen outline: the only
+ * colour on a device is its own light. (Callers still pass the stops they
+ * once shaded with; the darkest wins so recesses stay recessed.)
+ */
+function lin(_ctx: Ctx, _x0: number, _y0: number, _x1: number, _y1: number, stops: [number, string][]) {
+  const dark = stops.map(([, c]) => c).filter((c) => c.startsWith("#")).sort((a, b) => parseInt(a.slice(1), 16) - parseInt(b.slice(1), 16));
+  return dark.length && parseInt(dark[0].slice(1), 16) < 0x0b0d0c ? dark[0] : "#151716";
 }
 
 function rr(ctx: Ctx, x: number, y: number, w: number, h: number, r: number) {
@@ -39,17 +42,6 @@ function rr(ctx: Ctx, x: number, y: number, w: number, h: number, r: number) {
   h = Math.max(h, 0.01);
   ctx.beginPath();
   ctx.roundRect(x, y, w, h, Math.max(0, Math.min(r, w / 2, h / 2)));
-}
-
-function glow(ctx: Ctx, x: number, y: number, r: number, c: RGB, a = 0.55) {
-  if (!(r > 0) || !Number.isFinite(x) || !Number.isFinite(y)) return;
-  const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-  g.addColorStop(0, rgb(c, a));
-  g.addColorStop(1, rgb(c, 0));
-  ctx.fillStyle = g;
-  ctx.beginPath();
-  ctx.arc(x, y, r, 0, Math.PI * 2);
-  ctx.fill();
 }
 
 /** A light pipe whose colour follows the LEDs along it. */
@@ -68,7 +60,7 @@ function keyboard(ctx: Ctx, d: DeviceInfo, o: PaintOpts) {
   rr(ctx, -pad, -pad, L.width + pad * 2, L.height + pad * 2, 7);
   ctx.fillStyle = lin(ctx, 0, -pad, 0, L.height + pad, [[0, "#2b3038"], [0.06, "#1b1f26"], [1, "#0e1116"]]);
   ctx.fill();
-  ctx.strokeStyle = "rgba(255,255,255,0.10)";
+  ctx.strokeStyle = "rgba(236,232,220,0.5)";
   ctx.lineWidth = 0.6;
   ctx.stroke();
   // recessed plate
@@ -76,17 +68,6 @@ function keyboard(ctx: Ctx, d: DeviceInfo, o: PaintOpts) {
   ctx.fillStyle = "#07090c";
   ctx.fill();
 
-  // underglow: per key, light spilling around the cap onto the plate
-  ctx.globalCompositeOperation = "lighter";
-  L.leds.forEach((l, i) => {
-    const c = ledColor(o.colors, i);
-    if (lum(c) < 0.02) return;
-    const w = l.w ?? 17, h = l.h ?? 17;
-    rr(ctx, l.x - w / 2 - 1.4, l.y - h / 2 - 1.4, w + 2.8, h + 2.8, 3);
-    ctx.fillStyle = rgb(c, 0.6);
-    ctx.fill();
-  });
-  ctx.globalCompositeOperation = "source-over";
 
   // keycaps: skirt + dished top face + shine-through legend
   const fontPx = 3.4;
@@ -104,8 +85,8 @@ function keyboard(ctx: Ctx, d: DeviceInfo, o: PaintOpts) {
     rr(ctx, x + inset, y + inset - 0.7, w - inset * 2, h - inset * 2, 1.8);
     ctx.fillStyle = lin(ctx, 0, y, 0, y + h, [[0, "#2c313a"], [1, "#1a1d23"]]);
     ctx.fill();
-    // light bleeding through the translucent cap
-    ctx.fillStyle = rgb(c, 0.13);
+    // the cap lit flat in its LED's colour (no blur)
+    ctx.fillStyle = rgb(c, 0.5);
     ctx.fill();
     // a thin rim of light on the cap's front edge
     ctx.fillStyle = rgb(c, 0.85);
@@ -120,7 +101,7 @@ function keyboard(ctx: Ctx, d: DeviceInfo, o: PaintOpts) {
     }
     if (o.highlight && o.highlight === l.label) {
       rr(ctx, x - 0.4, y - 0.4, w + 0.8, h + 0.8, 2.6);
-      ctx.strokeStyle = "#ffb547";
+      ctx.strokeStyle = "#d4b06a";
       ctx.lineWidth = 0.8;
       ctx.stroke();
     }
@@ -141,11 +122,11 @@ function mouse(ctx: Ctx, d: DeviceInfo, o: PaintOpts) {
   shell.bezierCurveTo(W * 0.02, H * 0.16, W * 0.14, 0, W * 0.5, 0);
   ctx.save();
   ctx.shadowColor = "rgba(0,0,0,0.6)";
-  ctx.shadowBlur = 8 * o.s;
+  ctx.shadowBlur = 0;
   ctx.fillStyle = lin(ctx, 0, 0, W, H, [[0, "#2a2f37"], [0.5, "#161a20"], [1, "#0c0e12"]]);
   ctx.fill(shell);
   ctx.restore();
-  ctx.strokeStyle = "rgba(255,255,255,0.12)";
+  ctx.strokeStyle = "rgba(236,232,220,0.5)";
   ctx.lineWidth = 0.6;
   ctx.stroke(shell);
 
@@ -165,7 +146,6 @@ function mouse(ctx: Ctx, d: DeviceInfo, o: PaintOpts) {
     ctx.quadraticCurveTo(side === "Left" ? x - 2 : x + 2, (y0 + y1) / 2, x, y1);
     ctx.stroke();
     ctx.globalCompositeOperation = "lighter";
-    s.forEach(({ l, c }) => glow(ctx, x, l.y, 9, c, 0.35));
     ctx.globalCompositeOperation = "source-over";
   }
 
@@ -194,7 +174,6 @@ function mouse(ctx: Ctx, d: DeviceInfo, o: PaintOpts) {
   ctx.fillStyle = "#050608";
   ctx.fill();
   ctx.globalCompositeOperation = "lighter";
-  glow(ctx, wl.x, wl.y, 12, wc, 0.5);
   ctx.globalCompositeOperation = "source-over";
   rr(ctx, wl.x - 3.2, wl.y - 9, 6.4, 18, 3);
   ctx.fillStyle = lin(ctx, wl.x - 3, 0, wl.x + 3, 0, [[0, "#15181d"], [0.5, "#3a404a"], [1, "#15181d"]]);
@@ -217,7 +196,6 @@ function mouse(ctx: Ctx, d: DeviceInfo, o: PaintOpts) {
   if (li >= 0) {
     const l = d.layout.leds[li], c = lit(ledColor(o.colors, li));
     ctx.globalCompositeOperation = "lighter";
-    glow(ctx, l.x, l.y, 16, c, 0.45);
     ctx.globalCompositeOperation = "source-over";
     ctx.save();
     ctx.translate(l.x, l.y);
@@ -277,16 +255,21 @@ function mousepad(ctx: Ctx, d: DeviceInfo, o: PaintOpts) {
   ctx.save();
   rr(ctx, 0, 0, W, H, 10);
   ctx.clip();
-  ctx.globalCompositeOperation = "lighter";
-  leds.forEach((l, i) => glow(ctx, l.x, l.y, 26, lit(ledColor(o.colors, i)), 0.5));
+  // the lit rim, as flat pads where each LED sits
+  leds.forEach((l, i) => {
+    const c = lit(ledColor(o.colors, i));
+    ctx.fillStyle = rgb(c);
+    rr(ctx, l.x - 3, l.y - 3, 6, 6, 1);
+    ctx.fill();
+  });
   ctx.restore();
   rr(ctx, 1.2, 1.2, W - 2.4, H - 2.4, 9);
-  ctx.strokeStyle = "rgba(255,255,255,0.14)";
+  ctx.strokeStyle = "rgba(236,232,220,0.5)";
   ctx.lineWidth = 1.4;
   ctx.stroke();
   rr(ctx, 5, 5, W - 10, H - 10, 7);
   ctx.setLineDash([2.4, 2.2]);
-  ctx.strokeStyle = "rgba(255,255,255,0.10)";
+  ctx.strokeStyle = "rgba(236,232,220,0.5)";
   ctx.lineWidth = 0.5;
   ctx.stroke();
   ctx.setLineDash([]);
@@ -334,7 +317,7 @@ function headset(ctx: Ctx, d: DeviceInfo, o: PaintOpts) {
     const c = cup.c;
     ctx.save();
     ctx.shadowColor = "rgba(0,0,0,0.6)";
-    ctx.shadowBlur = 6 * o.s;
+    ctx.shadowBlur = 0;
     rr(ctx, l.x - cw / 2 - 3, l.y - ch / 2 - 3, cw + 6, ch + 6, (cw + 6) / 2);
     ctx.fillStyle = "#0a0c10";
     ctx.fill();
@@ -343,7 +326,6 @@ function headset(ctx: Ctx, d: DeviceInfo, o: PaintOpts) {
     ctx.fillStyle = lin(ctx, l.x - cw / 2, 0, l.x + cw / 2, 0, [[0, "#1b1f26"], [0.5, "#2c323b"], [1, "#14171c"]]);
     ctx.fill();
     ctx.globalCompositeOperation = "lighter";
-    glow(ctx, l.x, l.y, cw, c, 0.4);
     ctx.globalCompositeOperation = "source-over";
     rr(ctx, l.x - cw / 2 + 2.5, l.y - ch / 2 + 2.5, cw - 5, ch - 5, (cw - 5) / 2);
     ctx.strokeStyle = rgb(c, 0.95);
@@ -382,7 +364,7 @@ function fan(ctx: Ctx, d: DeviceInfo, o: PaintOpts) {
   rr(ctx, 0, 0, W, W, 9);
   ctx.fillStyle = lin(ctx, 0, 0, W, W, [[0, "#20252d"], [1, "#0d1014"]]);
   ctx.fill();
-  ctx.strokeStyle = "rgba(255,255,255,0.10)";
+  ctx.strokeStyle = "rgba(236,232,220,0.5)";
   ctx.lineWidth = 0.6;
   ctx.stroke();
   for (const [x, y] of [[7.5, 7.5], [W - 7.5, 7.5], [7.5, W - 7.5], [W - 7.5, W - 7.5]]) {
@@ -390,7 +372,7 @@ function fan(ctx: Ctx, d: DeviceInfo, o: PaintOpts) {
     ctx.beginPath();
     ctx.arc(x, y, 2.4, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = "rgba(255,255,255,0.12)";
+    ctx.strokeStyle = "rgba(236,232,220,0.5)";
     ctx.beginPath();
     ctx.arc(x, y, 3.4, 0, Math.PI * 2);
     ctx.stroke();
@@ -413,7 +395,6 @@ function fan(ctx: Ctx, d: DeviceInfo, o: PaintOpts) {
     ctx.stroke();
   });
   ctx.globalCompositeOperation = "lighter";
-  leds.forEach((l, i) => glow(ctx, l.x, l.y, 16, lit(ledColor(o.colors, i)), 0.28));
   ctx.globalCompositeOperation = "source-over";
   // translucent blades, spinning
   const spin = o.t * 9;
@@ -428,7 +409,7 @@ function fan(ctx: Ctx, d: DeviceInfo, o: PaintOpts) {
     ctx.closePath();
     ctx.fillStyle = "rgba(200,210,225,0.10)";
     ctx.fill();
-    ctx.strokeStyle = "rgba(255,255,255,0.14)";
+    ctx.strokeStyle = "rgba(236,232,220,0.5)";
     ctx.lineWidth = 0.5;
     ctx.stroke();
     ctx.restore();
@@ -438,7 +419,7 @@ function fan(ctx: Ctx, d: DeviceInfo, o: PaintOpts) {
   ctx.beginPath();
   ctx.arc(c, c, 15, 0, Math.PI * 2);
   ctx.fill();
-  ctx.strokeStyle = "rgba(255,255,255,0.12)";
+  ctx.strokeStyle = "rgba(236,232,220,0.5)";
   ctx.stroke();
   ctx.fillStyle = "#0a0c10";
   ctx.beginPath();
@@ -454,7 +435,7 @@ function ram(ctx: Ctx, d: DeviceInfo, o: PaintOpts) {
   rr(ctx, -1.2, -2.5, W + 2.4, H + 5, 1.5);
   ctx.fillStyle = lin(ctx, -1, 0, W + 1, 0, [[0, "#14171c"], [0.5, "#2c323b"], [1, "#14171c"]]);
   ctx.fill();
-  ctx.strokeStyle = "rgba(255,255,255,0.14)";
+  ctx.strokeStyle = "rgba(236,232,220,0.5)";
   ctx.lineWidth = 0.3;
   ctx.stroke();
   const pts = leds.map((l, i) => ({ p: (l.y + 2) / (H + 4), c: ledColor(o.colors, i) }));
@@ -462,7 +443,6 @@ function ram(ctx: Ctx, d: DeviceInfo, o: PaintOpts) {
   ctx.fillStyle = diffuser(ctx, pts, 0, -2, 0, H + 2);
   ctx.fill();
   ctx.globalCompositeOperation = "lighter";
-  leds.forEach((l, i) => glow(ctx, l.x, l.y, 7, lit(ledColor(o.colors, i)), 0.35));
   ctx.globalCompositeOperation = "source-over";
 }
 
@@ -473,7 +453,7 @@ function gpu(ctx: Ctx, d: DeviceInfo, o: PaintOpts) {
   // shroud seen from the side, with the light bar along the top edge
   ctx.save();
   ctx.shadowColor = "rgba(0,0,0,0.6)";
-  ctx.shadowBlur = 6 * o.s;
+  ctx.shadowBlur = 0;
   ctx.beginPath();
   ctx.moveTo(6, 2);
   ctx.lineTo(W - 4, 2);
@@ -486,7 +466,7 @@ function gpu(ctx: Ctx, d: DeviceInfo, o: PaintOpts) {
   ctx.fillStyle = lin(ctx, 0, 0, 0, H, [[0, "#2a2f37"], [0.5, "#181b21"], [1, "#0d0f13"]]);
   ctx.fill();
   ctx.restore();
-  ctx.strokeStyle = "rgba(255,255,255,0.12)";
+  ctx.strokeStyle = "rgba(236,232,220,0.5)";
   ctx.lineWidth = 0.6;
   ctx.stroke();
   // heatsink fins through the side vents
@@ -511,7 +491,6 @@ function gpu(ctx: Ctx, d: DeviceInfo, o: PaintOpts) {
   ctx.fillStyle = diffuser(ctx, pts, 0, 0, W, 0);
   ctx.fill();
   ctx.globalCompositeOperation = "lighter";
-  leds.forEach((l, i) => glow(ctx, l.x, 6, 14, lit(ledColor(o.colors, i)), 0.25));
   ctx.globalCompositeOperation = "source-over";
 }
 
@@ -527,7 +506,6 @@ function strip(ctx: Ctx, d: DeviceInfo, o: PaintOpts) {
   ctx.fillStyle = diffuser(ctx, pts, 0, 0, W, 0);
   ctx.fill();
   ctx.globalCompositeOperation = "lighter";
-  leds.forEach((l, i) => glow(ctx, l.x, l.y, 22, lit(ledColor(o.colors, i)), 0.22));
   ctx.globalCompositeOperation = "source-over";
 }
 
@@ -536,13 +514,12 @@ function generic(ctx: Ctx, d: DeviceInfo, o: PaintOpts) {
   rr(ctx, -4, -4, W + 8, H + 8, 5);
   ctx.fillStyle = lin(ctx, 0, 0, 0, H, [[0, "#20252d"], [1, "#0d1014"]]);
   ctx.fill();
-  ctx.strokeStyle = "rgba(255,255,255,0.1)";
+  ctx.strokeStyle = "rgba(236,232,220,0.5)";
   ctx.lineWidth = 0.6;
   ctx.stroke();
   leds.forEach((l: Led, i) => {
     const c = lit(ledColor(o.colors, i));
     ctx.globalCompositeOperation = "lighter";
-    glow(ctx, l.x, l.y, 9, c, 0.4);
     ctx.globalCompositeOperation = "source-over";
     ctx.fillStyle = rgb(c);
     ctx.beginPath();
@@ -575,6 +552,16 @@ export function paintDevice(ctx: Ctx, d: DeviceInfo, o: PaintOpts) {
   ctx.save();
   try {
     painter(ctx, d, o);
+    // kinds whose LEDs sit under a diffuser show them as flat pads on top
+    if (PAD_KINDS.has(d.kind)) {
+      d.layout.leds.forEach((l, i) => {
+        const c = lit(ledColor(o.colors, i));
+        const r = Math.max(3.2, Math.min(l.w ?? 7, l.h ?? 7, 8) / 2);
+        ctx.fillStyle = rgb(c);
+        rr(ctx, l.x - r, l.y - r, r * 2, r * 2, r * 0.3);
+        ctx.fill();
+      });
+    }
   } catch (e) {
     // an unexpected layout must never take the UI down: fall back to dots
     ctx.restore();
@@ -589,6 +576,7 @@ export function paintDevice(ctx: Ctx, d: DeviceInfo, o: PaintOpts) {
   }
 }
 const warned = new Set<string>();
+const PAD_KINDS = new Set<DeviceInfo["kind"]>(["mouse", "headset", "headset-stand", "speaker", "controller", "microphone", "keypad"]);
 
 /** Draw order on the desk: mats under everything, then peripherals. */
 export const zOrder = (k: DeviceInfo["kind"]) => (k === "mousepad" ? 0 : k === "led-strip" ? 1 : 2);

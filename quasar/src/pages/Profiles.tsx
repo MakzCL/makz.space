@@ -46,7 +46,7 @@ function ProfileCard({ p, i, active, onSave }: { p: Profile; i: number; active: 
       <div style={{ position: "relative", height: 110 }}>
         {top ? <EffectThumb effect={top.effect} params={top.params} w={96} h={32} className="fill" /> : null}
         <style>{`.fill{width:100%;height:100%;display:block}`}</style>
-        <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg,transparent,rgba(17,17,28,.95))" }} />
+        <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg,transparent,var(--mask-3))" }} />
         <div className="row" style={{ position: "absolute", left: 16, right: 16, bottom: 10 }}>
           <Swatch value={p.accent} onChange={(c) => onSave({ ...p, accent: c })} />
           <input className="input" style={{ flex: 1, background: "transparent", border: 0, fontWeight: 700, fontSize: 17, padding: 0 }} defaultValue={p.name} onBlur={(e) => e.target.value !== p.name && onSave({ ...p, name: e.target.value })} />

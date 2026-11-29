@@ -172,7 +172,7 @@ impl State {
         };
         s.profiles.push(preset("fps", "Competitive", &["cs2.exe"], "game-pulse", 1.0, "#ff3db8"));
         s.profiles.push(preset("focus", "Focus", &["Code.exe"], "breathing", 0.5, "#2ee6ff"));
-        s.profiles.push(preset("movie", "Cinema", &["vlc.exe"], "ambience", 0.8, "#ffb547"));
+        s.profiles.push(preset("movie", "Cinema", &["vlc.exe"], "ambience", 0.8, "#efe4c8"));
         s.macros = crate::macros::examples();
         s.settings.demo_rig = true;
         s

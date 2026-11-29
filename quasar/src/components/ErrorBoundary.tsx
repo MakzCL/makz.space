@@ -16,7 +16,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode; resetKey?: s
         <div className="card pad" style={{ maxWidth: 720 }}>
           <h3>This view hit a problem</h3>
           <p className="muted" style={{ fontSize: 13 }}>The lighting keeps running. Switch tabs, or report this so it can be fixed:</p>
-          <pre className="mono" style={{ fontSize: 11.5, whiteSpace: "pre-wrap", userSelect: "text", background: "rgba(0,0,0,.35)", padding: 12, borderRadius: 4 }}>
+          <pre className="mono" style={{ fontSize: 11.5, whiteSpace: "pre-wrap", userSelect: "text", background: "var(--mask)", padding: 12, borderRadius: 4 }}>
             {String(this.state.error?.stack ?? this.state.error)}
           </pre>
           <button className="btn sm" onClick={() => this.setState({ error: null })}>Try again</button>
