@@ -17,8 +17,7 @@ colors:
   pasture-green: "#1b5433"
   pasture-tint: "#e2e8d3"
   today-amber: "#fbb456"
-  amber-tint: "#fbe6c3"
-  amber-ink: "#5e3a00"
+  warn-tint: "#fbe6c3"
   calendar-red: "#c0261c"
   red-tint: "#f8ddd7"
   red-ink: "#9e1d15"
@@ -135,6 +134,11 @@ components:
   leaf-late:
     backgroundColor: "{colors.calendar-red}"
     textColor: "{colors.red-ink}"
+  date-pick:
+    backgroundColor: "{colors.field-paper}"
+    textColor: "{colors.spine-ink}"
+    rounded: "{rounded.md}"
+    padding: "8px 12px"
   bottom-nav:
     backgroundColor: "{colors.spine-ink}"
     textColor: "{colors.on-spine-muted}"
@@ -153,7 +157,7 @@ components:
 
 **Creative North Star: "The Tear-Off Wall Calendar"**
 
-The app is a kalendarz zdzierak hanging in the barn: a pad of cream calendar stock bound into a very dark green spine. The spine carries the header band, the bottom bar, the sheet binding and every primary action; the stock carries the records. Each due date is printed as a calendar leaf, today's leaf is amber, and a missed date is a red leaf with its corner torn off. The Today screen's band ends in a perforated edge, as though the sheet above it has just been torn away.
+The app is a kalendarz zdzierak hanging in the barn: a pad of cream calendar stock bound into a very dark green spine. The spine carries the header band, the bottom bar, the sheet binding and every primary action; the stock carries the records. Each due date is printed as a calendar leaf, today's leaf is amber, and a missed date is a red leaf with its corner torn off. The Today screen's band ends in a perforated edge, as though the sheet above it has just been torn away. Picking a date means turning to a leaf: the form shows the chosen day as a leaf with the date written out, and tapping it opens the phone's own picker.
 
 The world is flat paper. Depth comes from hairline rules (1.5px), dashed rules between lines on one sheet, and the stacked edges of the pad under today's leaf, never from blurred shadow. The density is that of a ledger read with gloves on: three text sizes, one big figure size, 52px targets, and numbers set in a tall condensed grotesque so a cow code or a litre count reads from arm's length in glare or a dim shed.
 
@@ -161,7 +165,7 @@ The only illustration is the owner's logo, a bold flat cow head whose face holds
 
 **Key Characteristics:**
 - Cream stock (light) or deep green-black stock (dark), with a near-black green spine in both.
-- Amber marks "now and here" only: today, the active tab, keyboard focus, a completed stamp, the logo's check.
+- Amber marks "now and here" only: today, the active tab, keyboard focus, a completed stamp, the logo's check, the toast's check icon.
 - Calendar red marks "late" only, and always with a notched corner so it reads without colour.
 - Barlow Condensed 800 for figures, codes and headlines; Inter for everything else.
 - Solid hairline at the edge of a sheet, dashed hairline between lines on it.
@@ -178,12 +182,11 @@ A two-material palette (paper and spine) with two signal inks that each own exac
 - **Pasture Green** (#1b5433) with **Pasture Tint** (#e2e8d3): icon wells (menu, tiles, counts, items), links, section-title icons, the breeding-cycle ticks. A working green for wayfinding, never a fill for large areas.
 
 ### Secondary
-- **Today Amber** (#fbb456): today's leaf month strip, the active nav icon, the 3px focus ring and input focus halo, the done stamp, the logo's checklist, text selection, the preview tag. Ink on amber is always #0a1e10.
-- **Amber Tint** (#fbe6c3) with **Amber Ink** (#5e3a00): the backup reminder, pregnancy-check and calving timeline dots, heifer placeholder tint, keypad press.
+- **Today Amber** (#fbb456): today's leaf month strip, the active nav icon, the 3px focus ring and input focus halo, the done stamp, the logo's checklist, the toast's check icon, text selection. Ink on amber is always #0a1e10. That is the whole list; no amber tint is in use.
 
 ### Tertiary
 - **Calendar Red** (#c0261c): overdue leaves, the withhold-milk alert, overdue pills, unread and attention counts, error toasts. White text on it.
-- **Red Ink** (#9e1d15) and **Red Tint** (#f8ddd7): overdue text on paper, form errors, treatment timeline dots. **Danger Text** (#b3221a) on Red Tint for destructive buttons. **Warn Ink** (#7a4a00) for the meat-withdrawal strip and sync warnings.
+- **Red Ink** (#9e1d15) and **Red Tint** (#f8ddd7): overdue text on paper, form errors, treatment timeline dots. **Danger Text** (#b3221a) on Red Tint for destructive buttons. **Warn Ink** (#7a4a00) on **Warn Tint** (#fbe6c3) for the meat-withdrawal strip and the sync warning pill on paper; this ochre pair means caution, not amber's "today".
 
 ### Neutral
 - **Cream Stock** (#f5f0e4): page background, the face of today's big leaf, text on the spine.
@@ -195,7 +198,7 @@ A two-material palette (paper and spine) with two signal inks that each own exac
 - **On-Spine Muted** (#b8c6b6): inactive nav labels and secondary text on the band.
 - **Good Tint** (#dfe9d2): the all-clear strip and the local sync pill.
 
-Dark mode (`prefers-color-scheme: dark`) inverts the stock, not the world: the page becomes #0b1510, sheets #122019, ink #f2ecdf, the spine deepens to #050d08, and the Today band lifts to #173a25 so its torn edge stays visible. Pasture green becomes a mint #8fd3a5, red text #ff7d70 / #ff9d92. Amber and the calendar-red fill do not change.
+Dark mode (`prefers-color-scheme: dark`) inverts the stock, not the world: the page becomes #0b1510, sheets #122019, ink #f2ecdf, the spine deepens to #050d08, and the Today band stays on the spine; its torn edge is drawn instead with a 50% cream dashed rule and scallops in Pressed Paper (#1d3027). Pasture green becomes a mint #8fd3a5, red text #ff7d70 / #ff9d92. Amber and the calendar-red fill do not change.
 
 ### Named Rules
 **The Amber Is Now Rule.** Full-strength amber means "today", "you are here" or "done just now". It is never a decorative accent, a heading colour or a button fill.
@@ -234,10 +237,10 @@ Every interactive target is at least 48px; the standard is 52px (`tap`), large a
 
 ## Elevation & Depth
 
-Flat. Surfaces are paper lying on paper, separated by 1.5px hairlines in Hairline or Hairline Strong. Depth is drawn, not shaded: the two sheets of the pad under today's leaf are hairline-edged strips offset 4px and 8px below it, the Today band ends in a perforated scallop over a faint dashed rule, and a sheet hangs from a 6px spine strip as if from the pad's binding. Rings made with zero-blur `box-shadow` spread are part of the vocabulary: the 3px amber focus halo, and the 5px spine ring that seats the add button into the bar.
+Flat. Surfaces are paper lying on paper, separated by 1.5px hairlines in Hairline or Hairline Strong. Depth is drawn, not shaded: the two sheets of the pad under today's leaf are hairline-edged strips offset 4px and 8px below it, the Today band ends in a perforated scallop over a faint dashed rule (in dark mode a 50% cream dashed rule over Pressed Paper scallops), the toast is edged with a 25% cream hairline, and a sheet hangs from a 6px spine strip as if from the pad's binding. Rings made with zero-blur `box-shadow` spread are part of the vocabulary: the 3px amber focus halo, and the 5px spine ring that seats the add button into the bar.
 
 ### Named Rules
-**The Paper Lies Flat Rule.** No blurred shadow on any surface. Separation is a hairline, a dashed rule, a tear or a tone step.
+**The Paper Lies Flat Rule.** No blurred shadow on any surface, including sheets and toasts. Separation is a hairline, a dashed rule, a tear or a tone step.
 
 **The Solid Edge, Dashed Line Rule.** The outer edge of a sheet (card, list pad, menu) is a solid hairline; lines within one sheet (rows, totals, timeline, form sections) are separated by a 1.5px dashed hairline.
 
@@ -277,11 +280,14 @@ State by form: pending is an ink outline, confirmed is filled Spine Raised, neut
 - **Error:** a Red Tint block with Red Ink text above the actions. **Find by code:** 60px, the typed code in the headline face with 0.04em tracking.
 - **Date echo:** beside a date-time field, a small leaf (amber if today) with the long date in Inter 800 and the time in the headline face, live as the value changes.
 
+### Date Picker Row (signature)
+The date is the control. Once a value exists, the row shows a leaf (amber if today) beside the long date in the app's language (Inter 800) and the time in the headline face, with a Pasture Green underlined "Change" at the right edge. The row sits on Field Paper with a 1.5px Hairline Strong border and 12px radius, 8px 12px padding. The native date-time input lies over it, invisible and full-size, so a tap opens the phone's own picker; focus within gives the row the spine border and the 3px amber halo. Quick chips (now, yesterday, 2 and 3 days ago) sit above it and are selected when they match.
+
 ### Navigation
 The bottom bar is the spine: On-Spine Muted labels at 0.84rem, the active item turns cream at 800 with its icon in amber on a Spine Lit pill. The centre add button is a 58px Spine Lit disc raised 24px into the band. Red count dots sit on nav items and section tiles, ringed in the colour beneath them.
 
 ### Calendar Leaf (signature)
-A 52px-wide sheet: a spine month strip in label caps over the day in the headline face, on Leaf Paper with a Hairline Strong border. Today: amber border and amber month strip. Late: red border, red month strip, red day, bottom-right corner notched. Leaves lead every dated row (items, reminders, breeding lines, milk days, timeline) and are decorative; the row's text always carries the full date.
+A 52px-wide sheet: a spine month strip in label caps over the day in the headline face, on Leaf Paper with a Hairline Strong border. Today: amber border and amber month strip. Late: red border, red month strip, red day, bottom-right corner notched. Leaves lead every dated row: due items, reminders, the breeding card and its lines, milk days, the animal page's date rows and attempt history, the timeline, and the form's date picker. In animal date rows the leaf narrows to 44px. Leaves are decorative; the row's text always carries the full date.
 
 ### Today Band (signature)
 The spine band at the top of Today: the logo mark and wordmark, the greeting in the headline face, and a 92px big leaf on cream stock with an amber month strip, a figure-size day (Sunday in calendar red) and the weekday, with two pad sheets beneath. The leaf drops in with a 0.7s rotateX flip from its top edge. The band's bottom edge is perforated.
@@ -293,7 +299,10 @@ A full Calendar Red block, 16px radius, with the title in uppercase headline fac
 The owner's cow head, from one SVG sprite (`md-head`, `md-face`, `md-list`) recoloured through `--mark-ink`, `--mark-face` and `--mark-list`: spine ink, cream face, amber list on paper; cream ink and band face on the spine. Without the list it is the photo placeholder, tinted by animal type. App icons are rendered from `icons/icon.svg` and `icons/logo.svg` with `android-app/scripts/icons.cjs`.
 
 ### Preview Tag (utility)
-On pre-release preview builds only: a fixed pill at the top centre, spine fill, amber text in label caps, with a 1.5px dashed amber border. Not part of any product screen.
+On pre-release preview builds only: a small fixed tag at the bottom left, just above the bottom bar. Spine fill, cream label text at 700 in sentence case, 6px radius, a 1.5px dashed 50% cream edge. No amber. Not part of any product screen.
+
+### Calls
+The call screen is the spine, full-bleed. Call buttons are 76px discs: Spine Raised by default; cream with spine ink when on, and for accept, where a cream ring pulses outwards; Calendar Red for decline.
 
 ### Motion
 One easing, `cubic-bezier(.16, 1, .3, 1)`. Pages rise 8px in 0.32s, sheets 48px in 0.36s, toasts 16px in 0.35s. Completing a due item stamps an amber check over its leaf (0.3s, from 1.6x and -12deg) and slides the row out 24px. Reduced motion removes all of it.
@@ -313,6 +322,7 @@ One easing, `cubic-bezier(.16, 1, .3, 1)`. Pages rise 8px in 0.32s, sheets 48px 
 - **Don't** add a fourth text size; change weight, case or face instead.
 - **Don't** use amber as a button fill, heading colour or decoration, or red for anything that is not late, withheld or failed (Sunday on the big leaf excepted).
 - **Don't** use blurred drop shadows to lift cards, sheets or toasts.
-- **Don't** mark selection with amber; selected chips, tabs and segments fill with the spine.
+- **Don't** mark selection, banners or reminders with full amber; selected chips, tabs and segments fill with the spine, and the backup reminder is paper with a hairline.
+- **Don't** show a bare native date field; wrap it in the date picker row.
 - **Don't** draw new illustrations or mascots beside the logo mark.
 - **Don't** load fonts from the internet; both families ship in `fonts/`.

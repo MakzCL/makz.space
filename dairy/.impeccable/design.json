@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-29T17:31:47+00:00",
+  "generatedAt": "2026-11-29T17:34:07+00:00",
   "title": "Design System: Mleczna Droga",
   "extensions": {
     "colorMeta": {
@@ -10,7 +10,7 @@
         "canonical": "#f5f0e4",
         "oklch": "oklch(95.6% 0.017 88)",
         "cssVar": "--bg",
-        "darkMode": "#0b1510",
+        "darkMode": "#0b1510 (page); the Today band stays on the spine #050d08",
         "tonalRamp": [
           "#0e0b04",
           "#28251c",
@@ -274,12 +274,12 @@
           "#ffeacf"
         ]
       },
-      "amber-tint": {
-        "role": "secondary",
-        "displayName": "Amber Tint",
+      "warn-tint": {
+        "role": "tertiary",
+        "displayName": "Warn Tint",
         "canonical": "#fbe6c3",
         "oklch": "oklch(93.3% 0.051 81)",
-        "cssVar": "--amber-soft",
+        "cssVar": "--warn-soft",
         "darkMode": "#3a2a10",
         "tonalRamp": [
           "#0f0a04",
@@ -290,24 +290,6 @@
           "#b3a388",
           "#d3c8b4",
           "#f4eee2"
-        ]
-      },
-      "amber-ink": {
-        "role": "secondary",
-        "displayName": "Amber Ink",
-        "canonical": "#5e3a00",
-        "oklch": "oklch(38.2% 0.082 71)",
-        "cssVar": "--amber-ink",
-        "darkMode": "#fcd08f",
-        "tonalRamp": [
-          "#120901",
-          "#332107",
-          "#593b13",
-          "#815820",
-          "#a47943",
-          "#c19e76",
-          "#ddc5a8",
-          "#faecdb"
         ]
       },
       "calendar-red": {
@@ -455,6 +437,11 @@
         "name": "fab-seat",
         "value": "0 0 0 5px var(--spine), inset 0 0 0 1.5px rgba(245, 240, 228, .35)",
         "purpose": "Seats the raised add button into the bottom bar."
+      },
+      {
+        "name": "call-accept-pulse",
+        "value": "0 0 0 0 → 0 0 0 22px rgba(245, 240, 228, .5 → 0)",
+        "purpose": "Expanding cream ring on the incoming-call accept button."
       }
     ],
     "motion": [
@@ -533,6 +520,11 @@
         "name": "day-ticks",
         "value": "repeating-linear-gradient(90deg, var(--brand) 0 5px, transparent 5px 7px)",
         "purpose": "Breeding cycle bar as a strip of days."
+      },
+      {
+        "name": "perforation-dark",
+        "value": "dashed rule rgba(242, 236, 223, .5) over scallops in var(--surface-3)",
+        "purpose": "Today band's torn edge in dark mode."
       }
     ]
   },
@@ -568,6 +560,14 @@
       "description": "Field paper, strong hairline, amber focus halo.",
       "html": "<label class=\"ds-field\"><span>Bull or straw</span><input class=\"ds-input\" placeholder=\"Code or name\"></label>",
       "css": ".ds-field{display:grid;gap:6px;font:700 1.0625rem/1.3 'Inter',system-ui,sans-serif;color:var(--ink,#0a1e10)}.ds-input{font:400 1.0625rem/1.45 'Inter',system-ui,sans-serif;color:var(--ink,#0a1e10);background:var(--surface-2,#faf6ec);border:1.5px solid var(--line-2,#c8bc9f);border-radius:12px;padding:11px 14px;min-height:52px;width:100%;box-sizing:border-box;transition:border-color .15s,box-shadow .15s,background .15s}.ds-input:focus{outline:none;border-color:var(--spine,#0a1e10);background:var(--surface,#fffdf7);box-shadow:0 0 0 3px var(--amber,#fbb456)}"
+    },
+    {
+      "name": "Date Picker Row",
+      "kind": "input",
+      "refersTo": "date-pick",
+      "description": "The leaf and written-out date are the control; an invisible native date-time input over the row opens the phone's picker.",
+      "html": "<label class=\"ds-dp\"><span class=\"ds-dp-row\"><span class=\"ds-leaf ds-today\"><span class=\"ds-leaf-mon\">Nov</span><span class=\"ds-leaf-day\">29</span></span><span class=\"ds-dp-text\"><strong>Sunday, 29 November</strong><span>18:25</span></span><span class=\"ds-dp-change\">Change</span></span><input type=\"datetime-local\" class=\"ds-dp-input\" aria-label=\"Date and time\"></label>",
+      "css": ".ds-dp{position:relative;display:block}.ds-dp-row{display:flex;align-items:center;gap:12px;padding:8px 12px;border:1.5px solid var(--line-2,#c8bc9f);border-radius:12px;background:var(--surface-2,#faf6ec);color:var(--ink,#0a1e10)}.ds-dp:focus-within .ds-dp-row{border-color:var(--spine,#0a1e10);box-shadow:0 0 0 3px var(--amber,#fbb456)}.ds-dp-input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0;border:0}.ds-dp-text{display:flex;flex-direction:column;font:800 1.0625rem/1.25 'Inter',sans-serif}.ds-dp-text span{color:var(--ink-2,#47564b);font:800 1.75rem/1 'Barlow Condensed', 'Arial Narrow', 'Inter', system-ui, sans-serif}.ds-dp-change{margin-left:auto;font:800 1.0625rem/1 'Inter',sans-serif;color:var(--brand,#1b5433);text-decoration:underline;text-underline-offset:3px}.ds-leaf{flex:none;display:flex;flex-direction:column;width:52px;min-height:56px;text-align:center;background:var(--surface,#fffdf7);border:1.5px solid var(--line-2,#c8bc9f);border-radius:6px 6px 3px 3px;overflow:hidden}.ds-leaf-mon{background:var(--spine,#0a1e10);color:var(--on-spine,#f5f0e4);font:700 .84rem/1 'Inter',sans-serif;text-transform:uppercase;letter-spacing:.08em;padding:4px 2px 3px}.ds-leaf-day{font:800 1.75rem/1 'Barlow Condensed', 'Arial Narrow', 'Inter', system-ui, sans-serif;padding:3px 0 4px}.ds-today{border-color:var(--amber,#fbb456)}.ds-today .ds-leaf-mon{background:var(--amber,#fbb456);color:#0a1e10}"
     },
     {
       "name": "Filter Chips",
@@ -613,17 +613,17 @@
       "name": "Preview Tag",
       "kind": "custom",
       "refersTo": "",
-      "description": "Utility: pre-release preview label shown only on preview builds.",
+      "description": "Utility: pre-release preview label, bottom left above the bar, preview builds only. No amber.",
       "html": "<div class=\"ds-preview\">Pre-release preview</div>",
-      "css": ".ds-preview{display:inline-block;padding:3px 10px;border-radius:999px;border:1.5px dashed var(--amber,#fbb456);background:var(--spine,#0a1e10);color:var(--amber,#fbb456);font:800 .84rem/1.2 'Inter',sans-serif;text-transform:uppercase;letter-spacing:.08em;white-space:nowrap}"
+      "css": ".ds-preview{display:inline-block;padding:4px 10px;border-radius:6px;background:var(--spine,#0a1e10);color:var(--on-spine,#f5f0e4);border:1.5px dashed rgba(245,240,228,.5);font:700 .84rem/1.25 'Inter',sans-serif;white-space:nowrap}"
     }
   ],
   "narrative": {
     "northStar": "The Tear-Off Wall Calendar",
-    "overview": "The app is a kalendarz zdzierak hanging in the barn: a pad of cream calendar stock bound into a very dark green spine. The spine carries the header band, the bottom bar, the sheet binding and every primary action; the stock carries the records. Each due date is printed as a calendar leaf, today's leaf is amber, and a missed date is a red leaf with its corner torn off. The Today screen's band ends in a perforated edge, as though the sheet above it has just been torn away.\n\nThe world is flat paper. Depth comes from hairline rules (1.5px), dashed rules between lines on one sheet, and the stacked edges of the pad under today's leaf, never from blurred shadow. The density is that of a ledger read with gloves on: three text sizes, one big figure size, 52px targets, and numbers set in a tall condensed grotesque so a cow code or a litre count reads from arm's length in glare or a dim shed.\n\nThe only illustration is the owner's logo, a bold flat cow head whose face holds an amber checklist. It appears as the brand mark, and without its checklist as the placeholder for an animal with no photo.",
+    "overview": "**Creative North Star: \"The Tear-Off Wall Calendar\"**\n\nThe app is a kalendarz zdzierak hanging in the barn: a pad of cream calendar stock bound into a very dark green spine. The spine carries the header band, the bottom bar, the sheet binding and every primary action; the stock carries the records. Each due date is printed as a calendar leaf, today's leaf is amber, and a missed date is a red leaf with its corner torn off. The Today screen's band ends in a perforated edge, as though the sheet above it has just been torn away. Picking a date means turning to a leaf: the form shows the chosen day as a leaf with the date written out, and tapping it opens the phone's own picker.\n\nThe world is flat paper. Depth comes from hairline rules (1.5px), dashed rules between lines on one sheet, and the stacked edges of the pad under today's leaf, never from blurred shadow. The density is that of a ledger read with gloves on: three text sizes, one big figure size, 52px targets, and numbers set in a tall condensed grotesque so a cow code or a litre count reads from arm's length in glare or a dim shed.\n\nThe only illustration is the owner's logo, a bold flat cow head whose face holds an amber checklist. It appears as the brand mark, and without its checklist as the placeholder for an animal with no photo.",
     "keyCharacteristics": [
       "Cream stock (light) or deep green-black stock (dark), with a near-black green spine in both.",
-      "Amber marks \"now and here\" only: today, the active tab, keyboard focus, a completed stamp, the logo's check.",
+      "Amber marks \"now and here\" only: today, the active tab, keyboard focus, a completed stamp, the logo's check, the toast's check icon.",
       "Calendar red marks \"late\" only, and always with a notched corner so it reads without colour.",
       "Barlow Condensed 800 for figures, codes and headlines; Inter for everything else.",
       "Solid hairline at the edge of a sheet, dashed hairline between lines on it.",
@@ -657,7 +657,7 @@
       },
       {
         "name": "The Paper Lies Flat Rule",
-        "body": "No blurred shadow on any surface. Separation is a hairline, a dashed rule, a tear or a tone step.",
+        "body": "No blurred shadow on any surface, including sheets and toasts. Separation is a hairline, a dashed rule, a tear or a tone step.",
         "section": "elevation"
       },
       {
@@ -679,7 +679,8 @@
       "Don't add a fourth text size; change weight, case or face instead.",
       "Don't use amber as a button fill, heading colour or decoration, or red for anything that is not late, withheld or failed (Sunday on the big leaf excepted).",
       "Don't use blurred drop shadows to lift cards, sheets or toasts.",
-      "Don't mark selection with amber; selected chips, tabs and segments fill with the spine.",
+      "Don't mark selection, banners or reminders with full amber; selected chips, tabs and segments fill with the spine, and the backup reminder is paper with a hairline.",
+      "Don't show a bare native date field; wrap it in the date picker row.",
       "Don't draw new illustrations or mascots beside the logo mark.",
       "Don't load fonts from the internet; both families ship in `fonts/`."
     ]

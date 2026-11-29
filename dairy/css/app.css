@@ -42,7 +42,6 @@
   --fig: 'Barlow Condensed', 'Arial Narrow', 'Inter', system-ui, sans-serif;
   --fs-s: .84rem; --fs-m: 1.0625rem; --fs-l: 1.75rem; --fs-fig: 3.4rem;
   --r-sm: 8px; --r: 12px; --r-lg: 16px; --tap: 52px;
-  --sh-1: none; --sh-3: 0 18px 48px rgba(10, 30, 16, .28);
   --hero: var(--spine);
   --ease: cubic-bezier(.16, 1, .3, 1);
   --sat: max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px));
@@ -66,7 +65,6 @@
     --p-green: #17301f; --p-green-ink: #8fd3a5; --p-grey: #223429; --p-grey-ink: #c6cfc2;
     --p-orange: #3a2a10; --p-orange-ink: #fcc56e; --p-blue: #1d3027; --p-blue-ink: #f2ecdf; --p-red: #3e1714; --p-red-ink: #ff9d92;
     --violet: #8fd3a5; --violet-soft: #1a3426; --band: var(--spine);
-    --sh-3: 0 18px 48px rgba(0, 0, 0, .6);
     color-scheme: dark;
   }
 }
@@ -733,7 +731,6 @@ body.in-chat .toast { bottom: calc(150px + var(--sab)); }
 /* leaves leading date rows on the animal page */
 .drow > .leaf, .date-row > .leaf { width: 44px; min-height: 0; }
 .drow > .leaf .leaf-day, .date-row > .leaf .leaf-day { font-size: var(--fs-l); padding: 2px 0 3px; }
-.drow > .leaf .leaf-mon, .date-row > .leaf .leaf-mon { font-size: .7em; }
 .date-row { display: flex; align-items: center; gap: 12px; }
 .breeding-top > .leaf { margin-top: 2px; }
 /* form date: the leaf row is the control; the phone's picker opens from it */
