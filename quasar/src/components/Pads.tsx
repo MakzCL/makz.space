@@ -71,6 +71,10 @@ export function Pads({ id, count, max = 40, size = 9, fit }: { id: string; count
       ctx.fillRect(x, 0, size, size);
       ctx.fillStyle = lit ? "rgba(255,255,255,.35)" : "rgba(212,176,106,.45)";
       ctx.fillRect(x + 1, 1, size - 2, 1);
+      // a brass edge, so a dim LED still reads as a square pad
+      ctx.strokeStyle = "rgba(212,176,106,.5)";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x + 0.5, 0.5, size - 1, size - 1);
     }
   };
 

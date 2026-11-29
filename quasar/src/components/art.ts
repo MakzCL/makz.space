@@ -29,11 +29,11 @@ const lit = (c: RGB): RGB => [Math.max(c[0], 18), Math.max(c[1], 22), Math.max(c
 /**
  * Bodies are drawn flat, as solder mask with a silkscreen outline: the only
  * colour on a device is its own light. (Callers still pass the stops they
- * once shaded with; the darkest wins so recesses stay recessed.)
+ * once shaded with.)
  */
-function lin(_ctx: Ctx, _x0: number, _y0: number, _x1: number, _y1: number, stops: [number, string][]) {
-  const dark = stops.map(([, c]) => c).filter((c) => c.startsWith("#")).sort((a, b) => parseInt(a.slice(1), 16) - parseInt(b.slice(1), 16));
-  return dark.length && parseInt(dark[0].slice(1), 16) < 0x0b0d0c ? dark[0] : "#151716";
+function lin(_ctx: Ctx, _x0: number, _y0: number, _x1: number, _y1: number, _stops: [number, string][]) {
+  // one raised mask tone, a step above the card, so every body reads at card size
+  return "#262a28";
 }
 
 function rr(ctx: Ctx, x: number, y: number, w: number, h: number, r: number) {
@@ -60,7 +60,7 @@ function keyboard(ctx: Ctx, d: DeviceInfo, o: PaintOpts) {
   rr(ctx, -pad, -pad, L.width + pad * 2, L.height + pad * 2, 7);
   ctx.fillStyle = lin(ctx, 0, -pad, 0, L.height + pad, [[0, "#2b3038"], [0.06, "#1b1f26"], [1, "#0e1116"]]);
   ctx.fill();
-  ctx.strokeStyle = "rgba(236,232,220,0.5)";
+  ctx.strokeStyle = "rgba(236,232,220,0.62)";
   ctx.lineWidth = 0.6;
   ctx.stroke();
   // recessed plate
@@ -126,7 +126,7 @@ function mouse(ctx: Ctx, d: DeviceInfo, o: PaintOpts) {
   ctx.fillStyle = lin(ctx, 0, 0, W, H, [[0, "#2a2f37"], [0.5, "#161a20"], [1, "#0c0e12"]]);
   ctx.fill(shell);
   ctx.restore();
-  ctx.strokeStyle = "rgba(236,232,220,0.5)";
+  ctx.strokeStyle = "rgba(236,232,220,0.62)";
   ctx.lineWidth = 0.6;
   ctx.stroke(shell);
 
@@ -264,12 +264,12 @@ function mousepad(ctx: Ctx, d: DeviceInfo, o: PaintOpts) {
   });
   ctx.restore();
   rr(ctx, 1.2, 1.2, W - 2.4, H - 2.4, 9);
-  ctx.strokeStyle = "rgba(236,232,220,0.5)";
+  ctx.strokeStyle = "rgba(236,232,220,0.62)";
   ctx.lineWidth = 1.4;
   ctx.stroke();
   rr(ctx, 5, 5, W - 10, H - 10, 7);
   ctx.setLineDash([2.4, 2.2]);
-  ctx.strokeStyle = "rgba(236,232,220,0.5)";
+  ctx.strokeStyle = "rgba(236,232,220,0.62)";
   ctx.lineWidth = 0.5;
   ctx.stroke();
   ctx.setLineDash([]);
@@ -364,7 +364,7 @@ function fan(ctx: Ctx, d: DeviceInfo, o: PaintOpts) {
   rr(ctx, 0, 0, W, W, 9);
   ctx.fillStyle = lin(ctx, 0, 0, W, W, [[0, "#20252d"], [1, "#0d1014"]]);
   ctx.fill();
-  ctx.strokeStyle = "rgba(236,232,220,0.5)";
+  ctx.strokeStyle = "rgba(236,232,220,0.62)";
   ctx.lineWidth = 0.6;
   ctx.stroke();
   for (const [x, y] of [[7.5, 7.5], [W - 7.5, 7.5], [7.5, W - 7.5], [W - 7.5, W - 7.5]]) {
@@ -372,7 +372,7 @@ function fan(ctx: Ctx, d: DeviceInfo, o: PaintOpts) {
     ctx.beginPath();
     ctx.arc(x, y, 2.4, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = "rgba(236,232,220,0.5)";
+    ctx.strokeStyle = "rgba(236,232,220,0.62)";
     ctx.beginPath();
     ctx.arc(x, y, 3.4, 0, Math.PI * 2);
     ctx.stroke();
@@ -409,7 +409,7 @@ function fan(ctx: Ctx, d: DeviceInfo, o: PaintOpts) {
     ctx.closePath();
     ctx.fillStyle = "rgba(200,210,225,0.10)";
     ctx.fill();
-    ctx.strokeStyle = "rgba(236,232,220,0.5)";
+    ctx.strokeStyle = "rgba(236,232,220,0.62)";
     ctx.lineWidth = 0.5;
     ctx.stroke();
     ctx.restore();
@@ -419,7 +419,7 @@ function fan(ctx: Ctx, d: DeviceInfo, o: PaintOpts) {
   ctx.beginPath();
   ctx.arc(c, c, 15, 0, Math.PI * 2);
   ctx.fill();
-  ctx.strokeStyle = "rgba(236,232,220,0.5)";
+  ctx.strokeStyle = "rgba(236,232,220,0.62)";
   ctx.stroke();
   ctx.fillStyle = "#0a0c10";
   ctx.beginPath();
@@ -435,7 +435,7 @@ function ram(ctx: Ctx, d: DeviceInfo, o: PaintOpts) {
   rr(ctx, -1.2, -2.5, W + 2.4, H + 5, 1.5);
   ctx.fillStyle = lin(ctx, -1, 0, W + 1, 0, [[0, "#14171c"], [0.5, "#2c323b"], [1, "#14171c"]]);
   ctx.fill();
-  ctx.strokeStyle = "rgba(236,232,220,0.5)";
+  ctx.strokeStyle = "rgba(236,232,220,0.62)";
   ctx.lineWidth = 0.3;
   ctx.stroke();
   const pts = leds.map((l, i) => ({ p: (l.y + 2) / (H + 4), c: ledColor(o.colors, i) }));
@@ -466,7 +466,7 @@ function gpu(ctx: Ctx, d: DeviceInfo, o: PaintOpts) {
   ctx.fillStyle = lin(ctx, 0, 0, 0, H, [[0, "#2a2f37"], [0.5, "#181b21"], [1, "#0d0f13"]]);
   ctx.fill();
   ctx.restore();
-  ctx.strokeStyle = "rgba(236,232,220,0.5)";
+  ctx.strokeStyle = "rgba(236,232,220,0.62)";
   ctx.lineWidth = 0.6;
   ctx.stroke();
   // heatsink fins through the side vents
@@ -514,7 +514,7 @@ function generic(ctx: Ctx, d: DeviceInfo, o: PaintOpts) {
   rr(ctx, -4, -4, W + 8, H + 8, 5);
   ctx.fillStyle = lin(ctx, 0, 0, 0, H, [[0, "#20252d"], [1, "#0d1014"]]);
   ctx.fill();
-  ctx.strokeStyle = "rgba(236,232,220,0.5)";
+  ctx.strokeStyle = "rgba(236,232,220,0.62)";
   ctx.lineWidth = 0.6;
   ctx.stroke();
   leds.forEach((l: Led, i) => {
