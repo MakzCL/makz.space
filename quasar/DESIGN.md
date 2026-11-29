@@ -18,6 +18,7 @@ colors:
   gold-soft: "rgba(212, 176, 106, 0.12)"
   gold-line: "rgba(212, 176, 106, 0.45)"
   pad-dark: "#5b4a2c"
+  art-body: "#262a28"
   copper: "rgba(190, 120, 64, 0.32)"
   ok: "#7bd88f"
   warn: "#ff9a4d"
@@ -147,7 +148,7 @@ QUASAR is the board your hardware sits on. Every screen reads like a well-laid-o
 
 Density is that of a working tool visited for a minute at a time: a 232px rail, a 44px top strip, compact 34px controls, and a board of device footprints in an auto-filling grid. Labels behave like part designators (KB1, FAN2, D1–D104), set in a condensed industrial sans in caps; body copy is a workhorse sans; numbers and telemetry are mono. Corners are square-ish, outlines are one pixel, chrome is flat. It refuses the category default of neon-glow panels on near-black with an accent gradient.
 
-Motion is state change only, on the transitions.dev scale: 150 to 250ms with a smooth-out curve, a short settle on page switch, nothing ambient on chrome.
+Motion is state change only, on the transitions.dev scale: 150 to 250ms with a smooth-out curve, a short settle on page switch, nothing ambient on chrome. Effect tiles in the library hold one still lit frame and play only while hovered or focused.
 
 **Key Characteristics:**
 - Matte mask ground in four tonal steps; the rail sits one step lifted.
@@ -185,6 +186,7 @@ A near-monochrome board, warm rather than blue-black, with one metallic accent a
 - **Silkscreen Ghost** (silk-3): meta, group labels, placeholders, crumbs separators.
 - **Hairline** (line, line-2, line-3): rest, default-control and hover strengths of every 1px outline.
 - **Unlit Pad** (pad-dark): an LED pad with no light on it.
+- **Art Body** (art-body): every device body in the device art, one flat tone a step above the board panel so a body reads at card size. Canvas art only, never chrome.
 
 ### Named Rules
 **The One Job Rule.** Each colour has one reserved job: gold is selection, focus and the primary action; green is live; orange needs attention; red failed. A colour is never used decoratively outside its job.
@@ -236,7 +238,7 @@ Flat and tonal. Depth comes from the four mask steps and 1px silkscreen outlines
 
 ## Shapes
 
-Square-ish and outlined. Controls, chips, nav items and inputs use 4px; cards, notices, toasts and the palette use 6px; badges, keys, toggles and swatches use 3px; pads, slider knobs, LED dots and desk tags use 2px or square. Every surface edge is a 1px hairline at line / line-2 / line-3. Status markers (live dot, toast marker, profile swatch, LED pad) are small squares, never circles. Device art is drawn flat as mask with a silkscreen outline.
+Square-ish and outlined. Controls, chips, nav items and inputs use 4px; cards, notices, toasts and the palette use 6px; badges, keys, toggles and swatches use 3px; pads, slider knobs, LED dots and desk tags use 2px or square. Every surface edge is a 1px hairline at line / line-2 / line-3. Status markers (live dot, toast marker, profile swatch, LED pad) are small squares, never circles. Device art is drawn flat: one art-body tone with a silkscreen outline at 62%.
 
 ## Components
 
@@ -274,10 +276,13 @@ Quiet board parts; gold is reserved for the one primary action in view.
 - **Command palette:** 600px, 6px, pop shadow; selected row is a raised slab with an inset outline and a gold icon.
 
 ### LED Pads (signature)
-Every device's real live colours drawn as square solder pads in a row: brass-dark (pad-dark) when unlit, the LED's own RGB when lit, each with a 1px top highlight. Long devices are sampled down to a maximum (16 on the board) and pads are dropped, never shrunk, to fit. Used on the Rig board, the Device hero and Studio.
+Every device's real live colours drawn as square solder pads in a row: brass-dark (pad-dark) when unlit, the LED's own RGB when lit. Every pad, lit or not, carries a 1px brass edge (gold at 50%) so a dim LED still reads as a square pad, plus a 1px top highlight (white at 35% when lit, gold-line when unlit). Long devices are sampled down to a maximum (16 on the board) and pads are dropped, never shrunk, to fit. Used on the Rig board, the Device hero and Studio.
 
 ### Device Footprint (signature)
-A card on the board: designator top-left, flat device art (mask body, silkscreen outline, the device's own LEDs lit in place), name in Inter 600 14px, vendor and kind in silk-3, then a lifted-mask foot under a copper rule holding the LED pads and the LED range designator. A disconnected device stays on the board as a dimmed footprint: art at 40% in grayscale, name faded, and the reason in a red fault line.
+A card on the board: designator top-left, flat device art (art-body tone, silkscreen outline at 62%, the device's own LEDs lit in place: keycaps filled flat with their LED colour at 50%, LEDs under a diffuser on mice, headsets and stands drawn as flat pads; no halos, no blur), name in Inter 600 14px, vendor and kind in silk-3, then a lifted-mask foot under a copper rule holding the LED pads and the LED range designator. A disconnected device stays on the board as a dimmed footprint: art at 40% in grayscale, name faded, and the reason in a red fault line.
+
+### Effect Tiles
+Library tiles render the real effect, not an illustration. At rest each holds one still lit frame; the effect plays only while its card is hovered or focused, and stops back to the still frame on leave or blur, so a grid of tiles never animates as a whole.
 
 ### Brightness Dial
 A 148px SVG arc on raised-mask track with a gold value arc, tick marks, and a 12px rounded-square silkscreen knob; the value sits in the label face at 34px with a caps unit label. Focus turns the knob outline gold.
@@ -287,7 +292,7 @@ A 148px SVG arc on raised-mask track with a gold value arc, tick marks, and a 12
 ### Do:
 - **Do** keep gold to selection, focus and the primary action; use gold-line over gold-soft for every selected state.
 - **Do** name devices and LED ranges with designators (KB1, FAN2, D1–D104) in the caps label face.
-- **Do** draw device bodies flat as mask with a silkscreen outline and let the only colour be their live LEDs.
+- **Do** draw device bodies flat in the art-body tone with a silkscreen outline and let the only colour be their live LEDs.
 - **Do** divide structural regions with a 1px copper hairline; divide everything else with silkscreen hairlines (line, line-2, line-3).
 - **Do** keep faulted hardware on the board, dimmed, with its reason in red.
 - **Do** animate only state changes, 150 to 250ms with the smooth-out curve (`cubic-bezier(0.22, 1, 0.36, 1)`), and honour reduced motion.
