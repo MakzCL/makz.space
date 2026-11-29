@@ -24,7 +24,7 @@ export function searchResults(q) {
       ${archived.map((a) => animalRow(a))}
       <button type="button" class="btn" data-act="addWithCode" data-code="${q.trim()}">${icon('plus')}${t('Add animal with code {code}', { code: q.trim() })}</button></div>`;
   }
-  return html`<div class="results" data-testid="search-results">${list.slice(0, 12).map((a) => animalRow(a, breedingHeadline(a).main))}
+  return html`<div class="results pad" data-testid="search-results">${list.slice(0, 12).map((a) => animalRow(a, breedingHeadline(a).main))}
     ${list.length > 12 ? html`<p class="muted">${t('{n} more — keep typing', { n: list.length - 12 })}</p>` : ''}</div>`;
 }
 
@@ -101,7 +101,7 @@ export function todayView() {
         <span class="cal-top-r"><a class="hero-chat" href="#/chat" aria-label="${t('Chat')}">${icon('chat', { size: 22 })}${unread ? html`<span class="dot">${unread}</span>` : ''}</a></span></div>
       <div class="cal-today">
         <div class="leaf big ${lp.sunday ? 'sun' : ''}" aria-hidden="true"><span class="leaf-mon">${lp.mon}</span><span class="leaf-day">${lp.day}</span><span class="leaf-wd">${lp.wd}</span></div>
-        <div class="cal-greet"><p class="hero-date">${fmtDay(tk)}</p>
+        <div class="cal-greet">
           <h1 class="hero-title">${greeting()}</h1>
           <p class="hero-farm">${s.farmName || t('My farm')} · ${plural(herdSize, ['animal', 'animals'], ['zwierzę', 'zwierzęta', 'zwierząt'])}</p>
           <p class="hero-sync">${syncPill()}</p></div>

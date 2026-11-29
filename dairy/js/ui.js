@@ -1,6 +1,6 @@
 // Tiny view toolkit: auto-escaping templates, sheets, toasts and a generic form.
 
-import { toInputDateTime, fromInputDateTime, todayKey, addDays } from './time.js';
+import { toInputDateTime, fromInputDateTime, todayKey, addDays, dayKey, diffDays, leafParts, fmtDateTime, fmtLong } from './time.js';
 import { uid } from './db.js';
 import { t } from './i18n.js';
 
@@ -99,6 +99,7 @@ function fieldHtml(f, v, tz) {
         <button type="button" class="chip" data-quick="2">${t('2 days ago')}</button>
         <button type="button" class="chip" data-quick="3">${t('3 days ago')}</button></div>` : '';
       return wrap(html`<label for="${id}">${f.label}${req}</label>${chips}
+        <p class="date-echo" data-echo aria-live="polite"></p>
         <input id="${id}" name="${f.name}" type="datetime-local" value="${val}" data-type="datetime" ${f.required ? raw('required') : ''}>${help}`);
     }
     case 'date':
@@ -184,6 +185,24 @@ export function openForm(opts) {
       form.addEventListener('change', applyShow);
       form.addEventListener('input', applyShow);
       applyShow();
+
+      // The chosen date, shown as a calendar leaf and written out in the app's language
+      // (the native picker shows the phone's own format, e.g. US style in a Polish app).
+      const echo = (input) => {
+        const out = input.closest('.field')?.querySelector('[data-echo]');
+        if (!out) return;
+        const iso = input.value ? fromInputDateTime(input.value, tz) : null;
+        if (!iso) { out.innerHTML = ''; return; }
+        const key = dayKey(iso, tz); const p = leafParts(key); const d = diffDays(todayKey(tz), key);
+        out.innerHTML = String(html`<span class="leaf ${d === 0 ? 'today' : ''}" aria-hidden="true"><span class="leaf-mon">${p.mon}</span><span class="leaf-day">${p.day}</span></span>
+          <span class="date-echo-text"><strong>${fmtLong(key)}</strong><span>${fmtDateTime(iso, tz).split(', ').pop()}</span></span>`);
+        const chips = input.closest('.field').querySelectorAll('[data-quick]');
+        for (const c of chips) c.classList.toggle('on', d === -Number(c.dataset.quick) && d <= 0);
+      };
+      const echoAll = () => form.querySelectorAll('input[data-type=datetime]').forEach(echo);
+      form.addEventListener('input', (e) => { if (e.target.dataset?.type === 'datetime') echo(e.target); });
+      form.addEventListener('change', (e) => { if (e.target.dataset?.type === 'datetime') echo(e.target); });
+      echoAll();
 
       form.addEventListener('click', (e) => {
         const q = e.target.closest('[data-quick]');

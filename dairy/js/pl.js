@@ -2,6 +2,7 @@
 export const PL = {
   // general
   'Today': 'Dziś', 'Herd': 'Stado', 'Breeding': 'Rozród', 'Milk': 'Mleko', 'More': 'Więcej', 'Main': 'Menu główne',
+  'Pre-release preview': 'Wersja testowa (przed wydaniem)',
   'Back': 'Wstecz', 'Close': 'Zamknij', 'Save': 'Zapisz', 'Saved': 'Zapisano', 'Saving…': 'Zapisywanie…', 'Could not save': 'Nie udało się zapisać',
   'Undo': 'Cofnij', 'Done': 'Zrobione', 'done': 'zrobione', 'Edit': 'Edytuj', 'Add': 'Dodaj', 'required': 'wymagane',
   'Add details': 'Dodaj szczegóły', '(optional)': '(opcjonalnie)', 'Nothing to choose yet.': 'Nie ma jeszcze nic do wyboru.',

@@ -5,7 +5,7 @@ import {
   milkDay, milkTotals, milkHolds, MILK_SOURCES, collectionValue, statementExpected, animalLabel, isActive, isFemale,
 } from '../logic.js';
 import { fmtDay, fmtDow, todayKey, addDays } from '../time.js';
-import { L, money, periodChips, empty, holdText, treatmentsN, num } from '../components.js';
+import { L, money, periodChips, empty, holdText, treatmentsN, num, leaf } from '../components.js';
 import { t as tr, plural } from '../i18n.js';
 
 const SESSIONS = ['AM', 'Midday', 'PM', 'Other'];
@@ -261,7 +261,7 @@ export function milkView(tab = 'production') {
         const md = milkDay(D(), d);
         const others = Object.keys(md.has).filter((k) => md.has[k] && k !== md.source);
         return html`<section class="card day">
-          <div class="day-head"><h3 class="h3">${fmtDow(d)}</h3><strong class="day-total">${L(md.official)}</strong></div>
+          <div class="day-head">${leaf(d)}<h3 class="h3">${fmtDow(d)}</h3><strong class="day-total">${L(md.official)}</strong></div>
           <label class="small">${tr('Official total from')} <select data-day="${d}">${Object.entries(MILK_SOURCES).map(([k, l]) => html`<option value="${k}" ${md.source === k ? 'selected' : ''}>${tr(l)}${md.has[k] ? ` (${L(md.bySource[k])})` : ''}</option>`)}</select></label>
           ${others.length ? html`<p class="muted small">${tr('Not counted (reference only)')}: ${others.map((k) => `${tr(MILK_SOURCES[k])} ${L(md.bySource[k])}`).join(', ')}</p>` : ''}
           <ul class="plain entries">${md.entries.map((e) => html`<li><button type="button" class="link-row" data-act="edit" data-id="${e.id}">

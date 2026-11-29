@@ -1,14 +1,17 @@
 name: Deploy Dairy Herd web app and invite page
 
-# Publishes dairy/ (the web version and /join invite page) to Cloudflare Pages:
-# https://dairy-herd.pages.dev  — invite links point at /join?c=CODE.
+# Publishes dairy/ (the web version and /join invite page) to Cloudflare Pages.
+#   push to main          -> the released app   https://dairy-herd.pages.dev  (invite links point at /join?c=CODE)
+#   push to any branch    -> pre-release preview https://preview.dairy-herd.pages.dev
+# The preview is a separate site: its offline cache and on-phone records are separate from the
+# released app. It still syncs through the same server, so test with a test farm, not the real one.
 on:
   push:
     paths: ["dairy/**", "!dairy/android-app/**", "!dairy/tests/**", ".github/workflows/deploy-dairy.yml"]
   workflow_dispatch:
 
 concurrency:
-  group: dairy-pages
+  group: dairy-pages-${{ github.ref_name == 'main' && 'release' || 'preview' }}
   cancel-in-progress: true
 
 jobs:
@@ -38,8 +41,10 @@ jobs:
         if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
         run: |
           npx --yes wrangler@4 pages project create dairy-herd --production-branch=main || true
-          # The app lives on this branch, so publish it as the production site.
-          npx --yes wrangler@4 pages deploy site --project-name=dairy-herd --branch=main --commit-dirty=true
+          # Only main is the released app; every other branch goes to the fixed preview address.
+          TARGET=preview; [ "$GITHUB_REF_NAME" = main ] && TARGET=main
+          npx --yes wrangler@4 pages deploy site --project-name=dairy-herd --branch="$TARGET" --commit-dirty=true
+          if [ "$TARGET" = main ]; then echo "::notice::Released: https://dairy-herd.pages.dev"; else echo "::notice::Pre-release preview of $GITHUB_REF_NAME: https://preview.dairy-herd.pages.dev"; fi
       - name: Explain missing secrets
         if: env.CLOUDFLARE_API_TOKEN == '' || env.CLOUDFLARE_ACCOUNT_ID == ''
         run: echo "::notice::Add CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID repo secrets to deploy to https://dairy-herd.pages.dev"

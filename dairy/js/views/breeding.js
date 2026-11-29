@@ -63,7 +63,7 @@ export function breedingView(tab = 'awaiting') {
   return {
     html: html`<header class="top"><h1>${t('Breeding')}</h1></header>
       <nav class="tabs scroll" aria-label="${t('Breeding lists')}">${TABS.map(([k, l]) => html`<a class="tab ${tab === k ? 'on' : ''}" href="#/breeding/${k}" ${tab === k ? html`aria-current="page"` : ''}>${t(l)}</a>`)}</nav>
-      <div class="list">${body}</div>`,
+      <div class="list pad">${body}</div>`,
     actions: {
       check: (d) => recordPregCheck(db.get('animals', d.id)),
       remind: (d) => setCheckReminder(db.get('animals', d.id)),

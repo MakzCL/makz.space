@@ -1,4 +1,5 @@
 import * as db from './db.js';
+import { IS_PREVIEW } from './config.js';
 import { html, dropSheet, sheetIsOpen, toast, openSheet } from './ui.js';
 import { milkForm, collectionForm } from './views/milk.js';
 import { editAnimal, recordExposure, editTask } from './actions.js';
@@ -204,6 +205,7 @@ async function boot() {
   let savedLang = null;
   try { savedLang = localStorage.getItem('dairy-lang'); } catch { /* ignore */ }
   setLang(savedLang || S().language || detectLang());
+  if (IS_PREVIEW) document.body.insertAdjacentHTML('beforeend', `<div class="preview-tag" role="note">${t('Pre-release preview')}</div>`);
   await migrateUsers();
   db.onChange(() => { if ((S().users || []).some((u) => !db.get('users', u.id))) migrateUsers(); });
   startIdleWatch();

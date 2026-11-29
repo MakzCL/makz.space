@@ -69,7 +69,7 @@ export function checkLine(st) {
   if (st.state !== 'awaiting') return '';
   if (!st.checkDue) return html`<p class="muted">${t('Pregnancy check: set once the bull is out, or set a reminder.')}</p>`;
   const d = diffDays(todayKey(tz()), st.checkDue);
-  return html`<p class="${d < 0 ? 'overdue' : ''}">${t(d < 0 ? 'Pregnancy check overdue {date} ({when})' : 'Pregnancy check due {date} ({when})', { date: fmtDay(st.checkDue), when: inText(d) })}${st.reminder ? ` · ${t('reminder set')}` : ''}</p>`;
+  return html`<p class="date-line ${d < 0 ? 'overdue' : ''}">${leaf(st.checkDue, d)}<span>${t(d < 0 ? 'Pregnancy check overdue {date} ({when})' : 'Pregnancy check due {date} ({when})', { date: fmtDay(st.checkDue), when: inText(d) })}${st.reminder ? ` · ${t('reminder set')}` : ''}</span></p>`;
 }
 
 /** Progress through the cycle: service → check, or service → calving. */
@@ -101,8 +101,8 @@ export function breedingCard(a) {
     <p>${stateBadge(st)}</p>
     ${cycleBar(st)}
     ${checkLine(st)}
-    ${st.state === 'pregnant' ? html`<p>${t('Expected calving')}: <strong>${st.calving ? calvingText(st.calving) : t('unknown')}</strong>${src}</p>
-      ${st.dryOff ? html`<p>${st.dryOff.done ? t('Dried off') : t('Dry off by {date} ({when})', { date: fmtDay(st.dryOff.due), when: inText(diffDays(todayKey(tz()), st.dryOff.due)) })}</p>` : ''}` : ''}
+    ${st.state === 'pregnant' ? html`<p class="date-line">${st.calving ? leaf(st.calving.from, diffDays(todayKey(tz()), st.calving.from)) : ''}<span>${t('Expected calving')}: <strong>${st.calving ? calvingText(st.calving) : t('unknown')}</strong>${src}</span></p>
+      ${st.dryOff ? html`<p class="date-line">${st.dryOff.done ? '' : leaf(st.dryOff.due, diffDays(todayKey(tz()), st.dryOff.due))}<span>${st.dryOff.done ? t('Dried off') : t('Dry off by {date} ({when})', { date: fmtDay(st.dryOff.due), when: inText(diffDays(todayKey(tz()), st.dryOff.due)) })}</span></p>` : ''}` : ''}
     ${pc ? html`<p class="muted">${pc.from === pc.to ? t('If pregnant, calving about {date}', { date: fmtDay(pc.from) })
       : t('If pregnant, calving between {a} and {b}', { a: fmtDay(pc.from), b: pc.ongoing ? t('later (bull still in)') : fmtDay(pc.to) })}</p>` : ''}
   </div>`;
@@ -125,7 +125,7 @@ export function rowStatus(a, w = withdrawals(D(), a.id)) {
   if (!isFemale(a) || a.type === 'calf') return '';
   const st = breedingStatus(D(), a);
   if (st.state === 'pregnant') return html`<span class="pill green">${t('Pregnant')}</span>`;
-  if (st.state === 'awaiting') return html`<span class="pill orange">${t('To check')}</span>`;
+  if (st.state === 'awaiting') return html`<span class="pill orange ${st.checkOverdue ? 'late' : ''}">${t('To check')}</span>`;
   if (st.state === 'open' || st.state === 'lost') return html`<span class="pill grey">${t('Open')}</span>`;
   if (a.type === 'cow') return html`<span class="pill blue">${t('In milk')}</span>`;
   return '';

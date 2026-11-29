@@ -6,7 +6,7 @@ import {
   withdrawals, treatmentMilkEnd, treatmentMeatEnd, overlappingTreatments, sireLabel,
 } from '../logic.js';
 import { fmtDay, fmtDateTime, dayKey } from '../time.js';
-import { breedingCard, holdText, animalRow, empty, treatmentsN, codeSize, ageText, stateBadge, calvingText, rowStatus } from '../components.js';
+import { breedingCard, holdText, animalRow, empty, treatmentsN, codeSize, ageText, stateBadge, calvingText, rowStatus, leaf } from '../components.js';
 import { cowArt } from '../art.js';
 import { breedingStatus } from '../logic.js';
 import { t, plural } from '../i18n.js';
@@ -150,10 +150,10 @@ export function animalView(id) {
 
     <section class="card" id="ap-history"><h2 class="h2">${t('History')}</h2>
       ${timeline.length ? html`<ol class="timeline" data-testid="timeline">${timeline.map((x) => html`<li class="tl-${x.kind} ${x.kind === 'treatment' && overlapIds.has(x.id) ? 'overlap' : ''}">
-        <span class="tl-dot">${icon(KIND_ICON[x.kind] || 'clipboard', { size: 18 })}</span>
+        ${leaf(x.id ? dayKey(x.at, tz()) : x.key)}
         <button type="button" class="link-row" ${x.id ? html`data-act="editEvent" data-id="${x.id}"` : x.exposureId ? html`data-act="editExposure" data-id="${x.exposureId}"` : html`data-act="editMilk" data-id="${x.milkId}"`}>
           <span class="tl-date">${x.id ? fmtDateTime(x.at, tz()) : fmtDay(x.key)}</span>
-          <span class="tl-label">${x.label}${x.kind === 'treatment' && overlapIds.has(x.id) ? html` <span class="badge warn">${t('overlaps')}</span>` : ''}</span>
+          <span class="tl-label">${icon(KIND_ICON[x.kind] || 'clipboard', { size: 18, cls: 'tl-ico' })}${x.label}${x.kind === 'treatment' && overlapIds.has(x.id) ? html` <span class="badge warn">${t('overlaps')}</span>` : ''}</span>
           <span class="tl-text">${x.text}</span>${x.notes ? html`<span class="tl-notes">${x.notes}</span>` : ''}${x.by ? html`<span class="tl-by">${t('entered by {n}', { n: x.by })}</span>` : ''}
         </button></li>`)}</ol>
         <p class="muted small">${t('Tap a record to correct or delete it.')}</p>` : empty('Nothing recorded yet.')}

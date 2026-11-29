@@ -6,7 +6,7 @@ import {
   collectionValue, treatmentMilkEnd, treatmentMeatEnd, breedingStatus, isFemale,
 } from '../logic.js';
 import { fmtDay, fmtDateTime, dayKey, timeZones, todayKey, inText, diffDays } from '../time.js';
-import { holdText, animalRow, empty, L, money, periodChips } from '../components.js';
+import { holdText, animalRow, empty, L, money, periodChips, leaf } from '../components.js';
 import { editAnimal, editTask, completeTask, recordExposure, editEvent } from '../actions.js';
 import { describe, KIND_LABEL } from './animal.js';
 import { addSampleData, removeSampleData } from '../sample.js';
@@ -96,9 +96,9 @@ export function tasksView() {
   const tasks = D().tasks.slice().sort((a, b) => a.date.localeCompare(b.date));
   const open = tasks.filter((x) => !x.done); const done = tasks.filter((x) => x.done).reverse().slice(0, 30);
   const today = todayKey(tz());
-  const row = (x) => html`<div class="item rem ${!x.done && x.date < today ? 'warn' : ''}"><span class="item-ico">${icon(x.kind === 'vet' ? 'stethoscope' : x.kind === 'pregcheck' ? 'pulse' : 'bell')}</span>
+  const row = (x) => html`<div class="item rem ${!x.done && x.date < today ? 'warn' : ''} ${x.done ? 'done' : ''}">${leaf(x.date, x.done ? null : diffDays(today, x.date))}
     <span class="item-body"><span class="item-k">${tr(x.kind === 'vet' ? 'Vet visit' : x.kind === 'pregcheck' ? 'Pregnancy check' : 'Reminder')}</span>
-    <span class="item-code">${x.title}</span></span><span class="date-pill ${!x.done && x.date <= today ? 'due' : ''}">${x.done ? fmtDay(x.date) : x.date === today ? tr('Today') : fmtDay(x.date)}</span>
+    <span class="item-code">${x.title}</span><span class="item-sub">${icon(x.kind === 'vet' ? 'stethoscope' : x.kind === 'pregcheck' ? 'pulse' : 'bell', { size: 16 })}${x.done ? fmtDay(x.date) : x.date === today ? tr('Today') : fmtDay(x.date)}</span></span>
     ${!x.done ? html`<span class="item-actions"><button type="button" class="btn small" data-act="done" data-id="${x.id}">${tr('Done')}</button><button type="button" class="btn small ghost" data-act="edit" data-id="${x.id}">${tr('Edit')}</button></span>` : ''}</div>`;
   return {
     html: html`<header class="top"><h1>${tr('Reminders')}</h1></header>
