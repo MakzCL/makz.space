@@ -136,16 +136,23 @@ Open http://localhost:8080. The first screen asks for the farm name, time zone
 and currency, and offers sample data (marked **Sample**; remove it from
 More → Backup & restore).
 
-## Pre-release preview
+## Web version and pre-release preview
 
-Pushes to `main` publish the released app at https://dairy-herd.pages.dev.
-Pushes to any other branch publish a **pre-release preview** at
-https://preview.dairy-herd.pages.dev (the latest branch pushed wins), so an update can
-be tried on a phone before it reaches the farm. The preview shows a
-"Pre-release preview" label at the top, keeps its own offline copy and records
-on the phone, and makes invite links that point to itself.
-It still syncs through the same server, so use a test farm on it, not the real
-one. Release by merging the branch into `main`.
+Cloudflare Pages builds the web version straight from GitHub (project
+`dairy-herd`, connected to this repo; no token needed). Only changes inside
+`dairy/` start a build, and the build first runs the logic and translation
+checks.
+
+- **Released app:** pushes to `main` publish https://dairy-herd.pages.dev.
+- **Pre-release preview:** pushes to any other branch publish a preview at
+  `https://<branch>.dairy-herd.pages.dev` (Cloudflare shortens the branch name;
+  the exact address is listed under the project's Deployments in the
+  Cloudflare dashboard). Use it to try an update on a phone before release.
+
+A preview shows a "Pre-release preview" label at the bottom, keeps its own
+offline copy and records on the phone, and makes invite links that point to
+itself. It still syncs through the same server, so use a test farm on it, not
+the real one. Release by merging the branch into `main`.
 
 ## Put it on the phone
 
