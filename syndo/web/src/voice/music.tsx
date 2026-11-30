@@ -14,8 +14,18 @@ import { useVoice } from "./session.ts";
 let el: HTMLAudioElement | null = null;
 let loaded: string | null = null;
 const VOL_KEY = "send.music.volume";
-export const musicVolume = () => { try { const v = Number(localStorage.getItem(VOL_KEY)); return Number.isFinite(v) && v > 0 && v <= 1 ? v : 0.6; } catch { return 0.6; } };
-export function setMusicVolume(v: number) { try { localStorage.setItem(VOL_KEY, String(v)); } catch { /* */ } if (el) el.volume = v; try { yt?.setVolume(Math.round(v * 100)); } catch { /* */ } }
+// 0 is a real choice (muted) and must stick: a new song or reopening the player keeps it muted.
+export const musicVolume = () => { try { const raw = localStorage.getItem(VOL_KEY); const v = Number(raw); return raw !== null && Number.isFinite(v) && v >= 0 && v <= 1 ? v : 0.6; } catch { return 0.6; } };
+/** The level to go back to when unmuting: the last volume above 0. */
+export const musicVolumeBeforeMute = () => { try { const v = Number(localStorage.getItem(`${VOL_KEY}.before`)); return Number.isFinite(v) && v > 0 && v <= 1 ? v : 0.6; } catch { return 0.6; } };
+let settle: ReturnType<typeof setTimeout> | undefined;
+export function setMusicVolume(v: number) {
+  try { localStorage.setItem(VOL_KEY, String(v)); } catch { /* */ }
+  // Remember the level to unmute back to once it has stayed put (not the values a slider passes on its way to 0).
+  clearTimeout(settle);
+  if (v > 0) settle = setTimeout(() => { try { localStorage.setItem(`${VOL_KEY}.before`, String(v)); } catch { /* */ } }, 500);
+  if (el) el.volume = v; try { yt?.setVolume(Math.round(v * 100)); } catch { /* */ }
+}
 
 const expected = (s: MusicState) => (s.position_ms + (s.paused ? 0 : Date.now() - s.received_at)) / 1000;
 
@@ -302,7 +312,7 @@ export function MusicCard({ channelId }: { channelId: string }) {
   const [vol, setVol] = useState(musicVolume);
   const [queueOpen, setQueueOpen] = useState(false);
   const [adding, setAdding] = useState(false);
-  const before = useRef(vol || 0.6);
+  const before = useRef(vol || musicVolumeBeforeMute());
   const lyrics = useLyrics(s);
   const slotRef = useCallback((el: HTMLDivElement | null) => setSlot(el), []);
   useEffect(() => () => setSlot(null), []);
@@ -311,7 +321,11 @@ export function MusicCard({ channelId }: { channelId: string }) {
   const pos = t ? Math.max(0, dur ? Math.min(expected(s), dur) : expected(s)) : 0;
   const lines = linesAt(lyrics, pos);
   const li = lineIndex(lyrics, pos);
-  const changeVol = (v: number) => { setVol(v); setMusicVolume(v); if (v > 0) before.current = v; };
+  const changeVol = (v: number) => { setVol(v); setMusicVolume(v); };
+  const toggleMute = () => {
+    if (vol > 0) { before.current = vol; try { localStorage.setItem("send.music.volume.before", String(vol)); } catch { /* */ } changeVol(0); }
+    else changeVol(musicVolumeBeforeMute());
+  };
   const video = t?.kind === "youtube" && t.video_id;
   const art = thumb(t);
   return <section className={`music-card music-stage ${video ? "has-video" : ""}`} aria-label="SEND Music">
@@ -345,7 +359,7 @@ export function MusicCard({ channelId }: { channelId: string }) {
     </div>
     <div className="ms-corner">
       <div className="mc-vol">
-        <button className="icon-btn sm" onClick={() => changeVol(vol > 0 ? 0 : before.current)} aria-label={vol > 0 ? "Mute music for me" : "Unmute music"} title={vol > 0 ? "Mute music for me" : "Unmute music"}>{vol > 0 ? <Volume2 size={16} /> : <VolumeX size={16} />}</button>
+        <button className="icon-btn sm" onClick={toggleMute} aria-label={vol > 0 ? "Mute music for me" : "Unmute music"} title={vol > 0 ? "Mute music for me" : "Unmute music"}>{vol > 0 ? <Volume2 size={16} /> : <VolumeX size={16} />}</button>
         <Range min={0} max={1} step={0.02} value={vol} onChange={(e) => changeVol(+e.target.value)} aria-label="Music volume, just for you" />
       </div>
       {lyrics && <small className="ms-credit">Lyrics from {lyrics.source}</small>}

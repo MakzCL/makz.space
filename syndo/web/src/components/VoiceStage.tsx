@@ -18,7 +18,7 @@ import { ShareDialog } from "./ShareDialog.tsx";
 import { closeCallPopout, openCallPopout, usePopout } from "../features/CallPopout.tsx";
 import { setTileOrder, sortTiles, useTileDrag, useTileOrder } from "../features/callLayout.ts";
 import { nativeCapture } from "../voice/nativeCapture.ts";
-import { joinVoice, leaveVoice, setDeafened, setMuted, setUserVolume, setWatching, startScreenShare, stopScreenShare, switchScreenSource, toggleCamera, updateVoiceSettings, useVoice } from "../voice/session.ts";
+import { joinVoice, leaveVoice, setDeafened, rememberVolume, setMuted, setUserVolume, setWatching, volumeBeforeMute, startScreenShare, stopScreenShare, switchScreenSource, toggleCamera, updateVoiceSettings, useVoice } from "../voice/session.ts";
 import { Avatar, hue } from "./ui.tsx";
 import { isPhone } from "../mobile.ts";
 import { ChannelGlyph } from "./ChannelGlyph.tsx";
@@ -191,8 +191,9 @@ export function VideoTile({ t, big, onFocus, guildId, popout }: { popout?: boole
   const volKey = t.kind === "screen" ? `${t.uid}:stream` : t.uid;
   const toggleMute = () => {
     clearTimeout(hoverT.current); setMenu(false);
-    if (vol > 0) { try { sessionStorage.setItem(`send.vol.before.${volKey}`, String(vol)); } catch { /* */ } setUserVolume(volKey, 0); }
-    else { let back = 1; try { back = +(sessionStorage.getItem(`send.vol.before.${volKey}`) ?? 1) || 1; } catch { /* */ } setUserVolume(volKey, back); }
+    // Unmuting goes back to the last level you set for them (button or slider), never straight to 100%.
+    if (vol > 0) { rememberVolume(volKey, vol); setUserVolume(volKey, 0); }
+    else setUserVolume(volKey, volumeBeforeMute(volKey));
   };
   const who = t.local ? me : users[t.uid];
   // A tile without video takes the person's colour: from their picture, else their profile colour, else the

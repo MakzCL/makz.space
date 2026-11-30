@@ -364,8 +364,23 @@ export function setDeafened(d: boolean) {
   cf?.mute(); cf?.output();
   applyOutput(); reportState();
 }
+const settleTimers = new Map<string, ReturnType<typeof setTimeout>>();
+/** Remember a level to unmute back to (only levels above 0). */
+export function rememberVolume(key: string, v: number) {
+  if (v > 0) { try { localStorage.setItem(`send.vol.before.${key}`, String(v)); } catch { /* storage blocked */ } }
+}
 export function setUserVolume(key: string, v: number) {
-  updateVoiceSettings({ userVolumes: { ...get().settings.userVolumes, [key]: Math.max(0, Math.min(2, v)) } });
+  const next = Math.max(0, Math.min(2, v));
+  // A level counts as "the one to go back to" once it has stayed put for a moment, so the values a slider passes
+  // through on its way down to 0 aren't remembered.
+  clearTimeout(settleTimers.get(key));
+  if (next > 0) settleTimers.set(key, setTimeout(() => rememberVolume(key, next), 500));
+  updateVoiceSettings({ userVolumes: { ...get().settings.userVolumes, [key]: next } });
+}
+/** Where unmuting someone goes: the last level set for them above 0, else their current level, else 100%. */
+export function volumeBeforeMute(key: string) {
+  try { const v = Number(localStorage.getItem(`send.vol.before.${key}`)); if (Number.isFinite(v) && v > 0 && v <= 2) return v; } catch { /* storage blocked */ }
+  return 1;
 }
 
 /**
