@@ -1,5 +1,11 @@
 # SEND restore points
 
+## 2026-12-01: unmute keeps your volume (web only)
+
+- Deployed: web Pages `8497e704` from `409c1d7` (tile unmute returns to your last level, music mute sticks).
+- Before: Pages `aed01aa5` (`08ac257`). Branch backup: `backup/pre-mute-fix-20261201`. Backend and desktop unchanged.
+- Roll back: Pages, `syndo-app`, rollback to `aed01aa5`.
+
 ## 2026-11-28: Invite to Voice and softer sounds (backend + web)
 
 | Layer | Restore point (before this release) |
