@@ -531,6 +531,9 @@ export function deviceError(e: unknown): string {
 import("../store.ts").then(({ onEvent }) => {
   onEvent("VOICE_DISCONNECTED", () => { if (get().channelId) { leaveVoice(); toast("You were removed from the voice channel.", "info"); } });
   onEvent("VOICE_MOVE", (d) => joinVoice(d.channel_id));
+  // After a reconnect (network blip, backend restart) tell the server again which call this is, so it keeps or
+  // restores you in it instead of you silently dropping out.
+  onEvent("READY", () => { if (get().channelId && get().status !== "error") reportState(); });
   // The server moved this call to a direct connection (its monthly spending cap): reconnect to the same channel.
   onEvent("VOICE_REJOIN", async (d) => { if (get().channelId !== d.channel_id) return; await leaveVoice({ switching: true }); await joinVoice(d.channel_id); });
   onEvent("VOICE_MEDIA_UPDATE", (d) => { if (cf && get().channelId === d.channel_id) cf.pollNow(); });

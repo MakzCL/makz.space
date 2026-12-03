@@ -162,7 +162,30 @@ export async function publishVoice(uid: string, prev: VoiceState | null, next: V
   for (const fn of voiceListeners) await Promise.resolve(fn(uid, prev, next)).catch((e) => console.error("[voice listener]", e));
 }
 
+/**
+ * A dropped connection doesn't drop you from the call straight away. Wi-Fi blips, a phone switching networks and
+ * Cloudflare restarting a server all close the connection for a moment; the app reconnects and says it's still in
+ * the call within seconds, so for VOICE_GRACE_MS everyone keeps seeing you there and the call carries on.
+ */
+const VOICE_GRACE_MS = Number(process.env.SEND_VOICE_GRACE_MS ?? 45_000);
+const voiceDrops = new Map<string, NodeJS.Timeout>();
+function dropVoiceSoon(uid: string, sessionId: string) {
+  clearTimeout(voiceDrops.get(uid));
+  const t = setTimeout(async () => {
+    voiceDrops.delete(uid);
+    const v = voice.get(uid);
+    // Back on a new connection from the same sign-in: still here.
+    if (!v || v.session_id !== sessionId || bySession.get(sessionId)?.size) return;
+    voice.delete(uid);
+    await publishVoice(uid, v, null).catch(() => {});
+    removeFromRoom(v.channel_id, uid).catch(() => {});
+  }, VOICE_GRACE_MS);
+  t.unref?.();
+  voiceDrops.set(uid, t);
+}
+
 export async function setVoice(uid: string, sessionId: string, d: any): Promise<string | null> {
+  clearTimeout(voiceDrops.get(uid)); voiceDrops.delete(uid);
   const prev = voice.get(uid) ?? null;
   if (!d?.channel_id) {
     if (prev) {
@@ -356,7 +379,7 @@ async function onConnection(ws: WebSocket, req: IncomingMessage) {
     bySession.get(c.sessionId)?.delete(c);
     if (!bySession.get(c.sessionId)?.size) bySession.delete(c.sessionId);
     const v = voice.get(c.userId);
-    if (v && v.session_id === c.sessionId) { voice.delete(c.userId); await publishVoice(c.userId, v, null).catch(() => {}); }
+    if (v && v.session_id === c.sessionId) dropVoiceSoon(c.userId, c.sessionId);
     if (!byUser.get(c.userId)?.size) {
       byUser.delete(c.userId);
       status.delete(c.userId);

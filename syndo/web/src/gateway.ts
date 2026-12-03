@@ -55,6 +55,7 @@ export function connectGateway() {
     if (f.t === "MESSAGE_CREATE" || f.t === "MESSAGE_UPDATE") f.d = await (await import("./crypto/dm.ts")).decodeWire(f.d);
     lastSeq = f.s;
     if (f.t === "READY") {
+      keepBackendAwake();
       const wasReconnect = attempt > 0 || useStore.getState().conn === "reconnecting";
       attempt = 0;
       dispatch(f.t, f.d);
@@ -124,3 +125,17 @@ function parkSoon() {
 }
 window.addEventListener("focus", reconnectNow);
 export const gatewaySeq = () => lastSeq;
+
+/**
+ * The backend runs in a container that Cloudflare stops after an hour without new requests, and open connections
+ * don't count as requests. During a long call with nothing else going on that stopped the backend and dropped
+ * everyone. While SEND is connected it sends a tiny request every 10 minutes, which keeps the backend running.
+ */
+let keepAwake: number | null = null;
+function keepBackendAwake() {
+  if (keepAwake) return;
+  keepAwake = window.setInterval(() => {
+    if (!ws || ws.readyState !== WebSocket.OPEN) return;
+    import("./api.ts").then((a) => a.api.get("/api/health")).catch(() => { /* next time */ });
+  }, 10 * 60_000);
+}
