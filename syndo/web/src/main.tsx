@@ -1,3 +1,4 @@
+import { initNativeCalls, useAnswerFromRing } from "./features/nativeCall.ts";
 import { MusicListener } from "./voice/music.tsx";
 import "./legacy.ts"; // must stay first: maps names from before the rename (desktop bridge, saved settings)
 import { DesktopPrompt } from "./components/DesktopPrompt.tsx";
@@ -74,6 +75,7 @@ function App() {
     if ((conn === "ready" || conn === "connecting") && (route.name === "login" || route.name === "register" || route.name === "home")) navigate("/channels/@me", true);
   }, [conn, route.name]);
 
+  useAnswerFromRing();
   // Desktop app: its start-up window stays up until the interface has something to show, then hands over.
   useEffect(() => {
     if (conn === "booting" || conn === "connecting") return;
@@ -105,6 +107,7 @@ initNotifications();
 try { const r = new URLSearchParams(location.search).get("ref"); if (r && /^[\w.]{2,40}$/.test(r)) localStorage.setItem("send.ref", r); } catch { /* storage blocked */ }
 import("./features/Sponsor.tsx").then((m) => m.initSponsorReturn());
 initCallSounds();
+initNativeCalls();
 initSoundboard();
 initDesktop();
 initWebUpdates();

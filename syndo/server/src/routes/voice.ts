@@ -1,6 +1,8 @@
 import { sfuConfigured, openSfu, iceServers } from "../sfu.ts";
 import { sfuAllowed } from "../budget.ts";
 import { useCallServer } from "../callMode.ts";
+import { sendNative } from "../nativePush.ts";
+import { mediaUrl } from "../serialize.ts";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { ChannelType, MessageType, P, has, isDmType, isVoiceType } from "@send/shared";
@@ -20,17 +22,45 @@ import { createSystemMessage, messageById } from "./messages.ts";
  */
 
 /** DM / group-DM calls: ringing state and the call record in the conversation. */
-interface Call { channelId: string; messageId: string; startedAt: number; ringing: Set<string>; joined: Set<string>; timer: NodeJS.Timeout | null }
+interface Call { channelId: string; messageId: string; startedAt: number; ringing: Set<string>; joined: Set<string>; timer: NodeJS.Timeout | null; rung?: Set<string> }
 const calls = new Map<string, Call>();
 const RING_MS = 45_000;
 
 async function publishCall(c: Call) {
   const ch = await getChannel(c.channelId);
   if (ch) await toChannel(ch, "CALL_UPDATE", { channel_id: c.channelId, message_id: c.messageId, ringing: [...c.ringing], started_at: c.startedAt });
+  void ringPhones(c).catch((e) => console.error("[call push]", e instanceof Error ? e.message : e));
+}
+
+/**
+ * Phones ring even when SEND is closed: people who start ringing get an incoming-call push (the Android app shows a
+ * full-screen call with Answer and Decline), and people who stop ringing (answered, declined, rang out, the call
+ * ended) get a push that silences it.
+ */
+async function ringPhones(c: Call) {
+  const before = c.rung ?? new Set<string>();
+  const now = new Set(c.ringing);
+  const start = [...now].filter((u) => !before.has(u)), stop = [...before].filter((u) => !now.has(u));
+  c.rung = now;
+  if (!start.length && !stop.length) return;
+  // No title: app versions from before rings existed skip it instead of showing an empty notification.
+  if (stop.length) await sendNative(stop, { kind: "call_end", title: "", body: "", tag: `call:${c.channelId}`, channel_id: c.channelId });
+  if (!start.length) return;
+  const ch = await getChannel(c.channelId);
+  const caller = [...c.joined][0];
+  const u = caller ? await q1<any>("select username, display_name, avatar_key from users where id = $1", [caller]) : null;
+  const name = u?.display_name || u?.username || "Someone";
+  const group = ch?.type === ChannelType.GROUP_DM;
+  await sendNative(start, {
+    kind: "call", title: group ? (ch?.name || `${name} and others`) : name, body: group ? `${name} is calling the group` : "Incoming voice call",
+    tag: `call:${c.channelId}`, channel_id: c.channelId, url: `/channels/@me/${c.channelId}?answer=1`,
+    icon: mediaUrl(u?.avatar_key) ?? "",
+  });
 }
 
 async function finishCall(c: Call) {
   calls.delete(c.channelId);
+  if (c.ringing.size) { c.ringing.clear(); void ringPhones(c).catch(() => {}); }
   if (c.timer) clearTimeout(c.timer);
   const record = { state: c.joined.size > 1 ? "ended" : "missed", participants: [...c.joined], duration_s: Math.round((Date.now() - c.startedAt) / 1000) };
   await q("update messages set content = $2 where id = $1", [c.messageId, JSON.stringify(record)]);

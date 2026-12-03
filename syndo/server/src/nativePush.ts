@@ -9,7 +9,11 @@ import { createSign, createPrivateKey, sign as edSign } from "node:crypto";
 import { connect, type ClientHttp2Session } from "node:http2";
 import { q } from "./db.ts";
 
-export interface PushPayload { title: string; body: string; tag?: string; url?: string; icon?: string }
+export interface PushPayload {
+  title: string; body: string; tag?: string; url?: string; icon?: string;
+  /** "call": someone is ringing you (the app shows an incoming-call screen); "call_end": stop ringing. */
+  kind?: "message" | "call" | "call_end"; channel_id?: string;
+}
 
 /* ---------------------------------------------------------------- Firebase (Android) */
 interface ServiceAccount { project_id: string; client_email: string; private_key: string; token_uri?: string }
@@ -48,7 +52,9 @@ async function sendFcm(token: string, p: PushPayload): Promise<boolean> {
   const r = await fetch(`https://fcm.googleapis.com/v1/projects/${fcmAccount!.project_id}/messages:send`, {
     method: "POST", headers: { authorization: `Bearer ${await fcmAccess()}`, "content-type": "application/json" },
     // Data only: the app draws the notification itself (avatar, grouping per conversation, opening the right channel).
-    body: JSON.stringify({ message: { token, data: { title: p.title, body: p.body, tag: p.tag ?? "", url: p.url ?? "", icon: p.icon ?? "" }, android: { priority: "HIGH", ttl: "3600s" } } }),
+    body: JSON.stringify({ message: { token, data: { title: p.title, body: p.body, tag: p.tag ?? "", url: p.url ?? "", icon: p.icon ?? "", kind: p.kind ?? "message", channel_id: p.channel_id ?? "" },
+      // A ring is only worth anything right now: don't deliver it a minute late.
+      android: { priority: "HIGH", ttl: p.kind === "call" || p.kind === "call_end" ? "45s" : "3600s" } } }),
   });
   if (r.ok) return true;
   const err = await r.text();
@@ -111,6 +117,8 @@ export async function sendNative(users: string[], p: PushPayload) {
   const devices = await q<any>("select id::text, platform, token, sandbox from device_push_tokens where user_id = any($1::bigint[])", [users]);
   await Promise.all(devices.map(async (d) => {
     try {
+      // Rings are Android-only for now (iOS would need CallKit and VoIP pushes); a ring cancel never shows as an alert.
+      if (d.platform !== "android" && p.kind && p.kind !== "message") return;
       const alive = d.platform === "android" ? (fcmReady ? await sendFcm(d.token, p) : true) : (apnsReady ? await sendApns(d.token, d.sandbox, p) : true);
       if (alive) await q("update device_push_tokens set last_ok_at = now() where id = $1", [d.id]);
       else await q("delete from device_push_tokens where id = $1", [d.id]);

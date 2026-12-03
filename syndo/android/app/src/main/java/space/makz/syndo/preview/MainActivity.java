@@ -54,7 +54,26 @@ public class MainActivity extends Activity {
     /** Firebase rotated this phone's token: tell the page so it re-registers it. */
     static void tokenChanged(String token) { MainActivity a = current; if (a != null) a.reply(tokenJson(token)); }
     private boolean notificationsAllowed() { return Build.VERSION.SDK_INT < 33 || checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED; }
+    private static volatile boolean front;
+    /** SEND is on screen right now (an incoming call then rings in the page, not as a notification). */
+    static boolean inFront() { return front; }
+    /** The ongoing-call notification's Mute / Leave buttons, handed to the page. False when there's no page to ask. */
+    static boolean callAction(String action) {
+        MainActivity a = current;
+        if (a == null || a.web == null) return false;
+        a.runOnUiThread(() -> a.web.evaluateJavascript("window.__sendCallAction&&window.__sendCallAction(" + org.json.JSONObject.quote(action) + ")", null));
+        return true;
+    }
+    /** The page says a call started, changed (name, muted) or ended: keep it alive in the background meanwhile. */
+    private void onCallState(org.json.JSONObject m) {
+        if (m.optBoolean("active")) CallService.show(this, m.optString("title"), m.optString("sub"), m.optBoolean("muted"));
+        else CallService.hide(this);
+    }
     private void onPageMessage(String data, JavaScriptReplyProxy proxy) {
+        if (data.contains("\"call:state\"")) {
+            try { org.json.JSONObject m = new org.json.JSONObject(data); if ("call:state".equals(m.optString("type"))) runOnUiThread(() -> onCallState(m)); } catch (org.json.JSONException ignored) { }
+            return;
+        }
         pushReply = proxy;
         boolean enable = data.contains("\"push:enable\""), sync = data.contains("\"push:sync\"");
         if (!enable && !sync) return;
@@ -64,11 +83,22 @@ public class MainActivity extends Activity {
     }
     /** Opens the conversation a notification was for (paths on SEND only). */
     private void openFromIntent(Intent intent) {
+        stopRinging(intent);
         String url = intent == null ? null : intent.getStringExtra("send_url");
         if (url == null || !url.startsWith("/") || url.startsWith("//") || web == null) return;
         intent.removeExtra("send_url");
         String js = "(function(u){if(window.__sendNavigate){window.__sendNavigate(u);return true}return false})(" + org.json.JSONObject.quote(url) + ")";
         web.evaluateJavascript(js, done -> { if (!"true".equals(done)) web.loadUrl(BuildConfig.HOSTED_URL + url); });
+    }
+    /** Opened from an incoming call (Answer, or the full-screen ring): stop that ring. */
+    private void stopRinging(Intent intent) {
+        String tag = intent == null ? null : intent.getStringExtra("ring_tag");
+        if (tag == null) return;
+        intent.removeExtra("ring_tag");
+        // Only for a ringing call: show over the lock screen and wake the display (cleared once SEND leaves the screen).
+        if (Build.VERSION.SDK_INT >= 27) { setShowWhenLocked(true); setTurnScreenOn(true); }
+        android.app.NotificationManager nm = getSystemService(android.app.NotificationManager.class);
+        if (nm != null) nm.cancel(tag, 2);
     }
     private void appState(String state) { if (web != null) web.evaluateJavascript("window.dispatchEvent(new CustomEvent('send:appstate',{detail:'" + state + "'}))", null); }
 
@@ -195,6 +225,7 @@ public class MainActivity extends Activity {
         current = this;
         updater = new Updater(this);
         updater.checkAutomatically();
+        stopRinging(getIntent());
         if (state == null && getIntent() != null && getIntent().getStringExtra("send_url") != null) {
             String url = getIntent().getStringExtra("send_url");
             if (url.startsWith("/") && !url.startsWith("//")) { getIntent().removeExtra("send_url"); getPreferences(MODE_PRIVATE).edit().putBoolean("hosted", true).apply(); web.loadUrl(BuildConfig.HOSTED_URL + url); return; }
@@ -232,8 +263,8 @@ public class MainActivity extends Activity {
         }
     }
     @Override protected void onSaveInstanceState(Bundle state) { super.onSaveInstanceState(state); web.saveState(state); }
-    @Override protected void onPause() { super.onPause(); CookieManager.getInstance().flush(); appState("background"); }
-    @Override protected void onResume() { super.onResume(); appState("foreground"); if (updater != null) updater.resume(); }
+    @Override protected void onPause() { super.onPause(); front = false; if (Build.VERSION.SDK_INT >= 27) { setShowWhenLocked(false); setTurnScreenOn(false); } CookieManager.getInstance().flush(); appState("background"); }
+    @Override protected void onResume() { super.onResume(); front = true; appState("foreground"); if (updater != null) updater.resume(); }
     @SuppressWarnings("deprecation")
     @Override public void onBackPressed() { goBack(); }
     private void goBack() {
@@ -243,5 +274,5 @@ public class MainActivity extends Activity {
             if (web.canGoBack()) web.goBack(); else moveTaskToBack(true);
         });
     }
-    @Override protected void onDestroy() { if (current == this) current = null; if (pendingPermission != null) pendingPermission.deny(); if (files != null) files.onReceiveValue(null); web.destroy(); super.onDestroy(); }
+    @Override protected void onDestroy() { if (current == this) { current = null; front = false; CallService.hide(this); } if (pendingPermission != null) pendingPermission.deny(); if (files != null) files.onReceiveValue(null); web.destroy(); super.onDestroy(); }
 }
