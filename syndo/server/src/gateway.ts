@@ -177,6 +177,7 @@ function dropVoiceSoon(uid: string, sessionId: string) {
     // Back on a new connection from the same sign-in: still here.
     if (!v || v.session_id !== sessionId || bySession.get(sessionId)?.size) return;
     voice.delete(uid);
+    console.log(`[voice] ${uid} left ${v.channel_id}: connection lost for ${VOICE_GRACE_MS / 1000}s`);
     await publishVoice(uid, v, null).catch(() => {});
     removeFromRoom(v.channel_id, uid).catch(() => {});
   }, VOICE_GRACE_MS);
@@ -190,6 +191,7 @@ export async function setVoice(uid: string, sessionId: string, d: any): Promise<
   if (!d?.channel_id) {
     if (prev) {
       voice.delete(uid);
+      console.log(`[voice] ${uid} left ${prev.channel_id}`);
       // Announce the leave immediately; closing the media session talks to the SFU and can take seconds.
       await publishVoice(uid, prev, null);
       removeFromRoom(prev.channel_id, uid).catch((e) => console.error("[voice leave]", e));
@@ -258,6 +260,16 @@ export function attachGateway(server: Server) {
   return wss;
 }
 
+/**
+ * Signing a connection in failed for a reason that isn't the person's (the database didn't answer, say). Close it so the
+ * app reconnects and tries again: left open, it would sit there without ever getting READY, and anyone in a call on
+ * it would be dropped once the voice grace period ran out.
+ */
+function identifyFailed(ws: WebSocket, e: unknown) {
+  console.error("[gateway] identify failed:", (e as Error)?.message ?? e);
+  try { ws.close(1011, "Try again"); } catch { /* already closed */ }
+}
+
 async function onConnection(ws: WebSocket, req: IncomingMessage) {
   let conn: Conn | null = null;
   const identify = async (token: string | null) => {
@@ -297,7 +309,7 @@ async function onConnection(ws: WebSocket, req: IncomingMessage) {
     let msg: any;
     try { msg = JSON.parse(String(raw)); } catch { return; }
     try {
-      if (msg.op === "identify" && !conn) return await identify(typeof msg.token === "string" ? msg.token : null);
+      if (msg.op === "identify" && !conn) return await identify(typeof msg.token === "string" ? msg.token : null).catch((e) => identifyFailed(ws, e));
       if (!conn) return;
       conn.alive = true;
       if (msg.op === "heartbeat") return ws.send(JSON.stringify({ op: "heartbeat_ack" }));
@@ -390,7 +402,7 @@ async function onConnection(ws: WebSocket, req: IncomingMessage) {
 
   ws.send(JSON.stringify({ op: "hello", d: { heartbeat_interval: 30_000 } }));
   const cookieToken = tokenFromCookieHeader(req.headers.cookie);
-  if (cookieToken) await identify(cookieToken);
+  if (cookieToken) await identify(cookieToken).catch((e) => identifyFailed(ws, e));
   else setTimeout(() => { if (!conn) ws.close(4001, "Identify timeout"); }, 10_000).unref();
 }
 

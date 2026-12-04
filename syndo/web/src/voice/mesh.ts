@@ -25,7 +25,7 @@ const CAM = { maxBitrate: 1_500_000, maxFramerate: 30 };
 /** `v: 2` = sends camera and screen on separate video slots. */
 /** `watch`: whose screen shares this person is watching (newer versions); a share is only sent to its watchers. */
 interface PState { cam: boolean; mic: boolean; share: boolean; shareAudio?: boolean; v?: number; watch?: string[] }
-interface MPeer { pc: RTCPeerConnection; stream: MediaStream; queued: RTCIceCandidateInit[]; offerer: boolean; audio: HTMLAudioElement; screenAudio: HTMLAudioElement; state: PState; analyser?: AnalyserNode }
+interface MPeer { pc: RTCPeerConnection; stream: MediaStream; queued: RTCIceCandidateInit[]; offerer: boolean; audio: HTMLAudioElement; screenAudio: HTMLAudioElement; state: PState; analyser?: AnalyserNode; badSince?: number; lastTry?: number }
 
 export class MeshCall {
   peers = new Map<string, MPeer>();
@@ -41,6 +41,8 @@ export class MeshCall {
   stopped = false;
   localLevel: AnalyserNode | null = null;
   speakTimer: ReturnType<typeof setInterval> | null = null;
+  healTimer: ReturnType<typeof setInterval> | null = null;
+  private knocked = new Map<string, number>();
   off: (() => void)[] = [];
   me: string;
   /**
@@ -80,6 +82,9 @@ export class MeshCall {
     // Meet whoever is (or comes) into the channel; drop whoever leaves.
     const unsub = useStore.subscribe((s, p) => { if (s.voice !== p.voice) this.meet(); });
     this.off.push(unsub);
+    // Messages sent while the connection to SEND was down are lost: once it's back, mend every link that isn't up.
+    this.off.push(onEvent("READY", () => window.setTimeout(() => this.heal(true), 500)));
+    this.healTimer = setInterval(() => this.heal(false), 3000);
     this.speaking();
     this.meet();
   }
@@ -172,6 +177,35 @@ export class MeshCall {
       this.sync();
     };
     return p;
+  }
+
+  /**
+   * Keeps every link mended. A link that breaks is restarted once by the browser event above, but that restart travels
+   * through SEND's connection; if that was down at the time (or the first offer got lost), nothing would ever try
+   * again and the call would sit silent or stuck on "connecting". So a link that has been down (or never came up) for
+   * a few seconds is retried, with growing gaps; `now` retries straight away (SEND's connection just came back).
+   */
+  private heal(now: boolean) {
+    if (this.stopped) return;
+    const t = Date.now();
+    for (const [uid, p] of this.peers) {
+      const st = p.pc.connectionState;
+      if (st === "connected") { p.badSince = undefined; p.lastTry = undefined; continue; }
+      p.badSince ??= t;
+      const down = t - p.badSince;
+      const wait = Math.min(30_000, 4000 * 2 ** Math.floor(down / 20_000));
+      if (!now && (down < (st === "disconnected" ? 5000 : 8000) || t - (p.lastTry ?? 0) < wait)) continue;
+      p.lastTry = t;
+      if (p.offerer) void this.restart(uid); else this.signal(uid, "knock");
+    }
+    // Someone I should hear from whose offer never arrived: ask again.
+    for (const uid of this.others()) {
+      if (this.peers.has(uid) || this.me < uid || this.knocks.has(uid)) continue;
+      const last = this.knocked.get(uid) ?? 0;
+      if (!now && t - last < 6000) continue;
+      this.knocked.set(uid, t); this.signal(uid, "knock");
+    }
+    if (now) this.sendState();
   }
 
   private async call(uid: string) {
@@ -401,6 +435,7 @@ export class MeshCall {
     this.knocks.clear(); this.pendingIce.clear();
     this.off.forEach((f) => f()); this.off = [];
     if (this.speakTimer) clearInterval(this.speakTimer);
+    if (this.healTimer) clearInterval(this.healTimer);
     this.preMic?.then((m) => m.getTracks().forEach((t) => t.stop()), () => {}); this.preMic = null;
     this.mic?.stop(); this.cam?.stop(); this.screenTrack?.stop(); this.screenSound?.stop(); this.screenSound = null;
     this.mic = this.cam = this.screenTrack = null;
