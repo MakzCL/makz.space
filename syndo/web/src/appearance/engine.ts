@@ -16,9 +16,12 @@ const REGION_BASE: Record<RegionId, keyof ThemeDoc["colors"] | "call"> = {
   panels: "bg1", userPanel: "bg0", call: "call", profileCard: "bg0", settings: "bg2", overlay: "bg2",
 };
 
+const RASTER_WALLPAPERS = new Set(["hive"]);
 export const assetUrl = (ref: string | null | undefined) => {
   if (!ref) return null;
-  if (ref.startsWith("builtin:")) return `/wallpapers/${ref.slice(8)}.svg`;
+  // Built-ins are SVGs, except ones shipped as pre-rendered images: a full-screen SVG with patterns and masks behind
+  // blurred glass panels is heavy for the graphics card, an image costs almost nothing.
+  if (ref.startsWith("builtin:")) { const name = ref.slice(8); return `/wallpapers/${name}.${RASTER_WALLPAPERS.has(name) ? "webp" : "svg"}`; }
   if (/^a\d+$/.test(ref)) return `/api/appearance/assets/${ref.slice(1)}`;
   return null; // never a remote URL
 };
