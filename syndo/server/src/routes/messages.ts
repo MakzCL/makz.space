@@ -287,9 +287,17 @@ export async function messageRoutes(app: FastifyInstance) {
   });
 
   /** Fetch link previews after the message is out, then update it everywhere. */
+  /** A link to an invite on this SEND (the app shows these as invite cards). */
+  function isOwnInvite(link: string) {
+    try {
+      const u = new URL(link), own = new Set([new URL(config.publicUrl).host, "syndo.makz.space", "send.makz.space"]);
+      return own.has(u.host) && /^\/invite\/[A-Za-z0-9-]{2,32}\/?$/.test(u.pathname);
+    } catch { return false; }
+  }
   function unfurlLater(channel: ChanRow, id: string, content: string) {
     if (!content || content.startsWith(PREFIX)) return;
-    const links = linksIn(content);
+    // SEND's own invite links show as an invite card in the app; a generic page preview under it is noise.
+    const links = linksIn(content).filter((l) => !isOwnInvite(l));
     if (!links.length) { void q("update messages set embeds = null where id = $1 and embeds is not null", [id]); return; }
     (async () => {
       const embeds = (await Promise.all(links.map((l) => previewFor(l).catch(() => null)))).filter(Boolean);
