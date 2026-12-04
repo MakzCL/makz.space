@@ -1,5 +1,22 @@
 # SEND restore points
 
+## 2026-12-04: desktop 0.8.9 (installer refreshes icons) and the Hive wallpaper as an image
+
+| Layer | Restore point (before this release) |
+|---|---|
+| Desktop feed | `syndo-desktop/latest-0.8.8.yml` (`SEND-Setup-0.8.8.exe` stays in the bucket) |
+| Backend (Worker `send-beta-api`) | version `cfd3096d-7330-4b37-9dc3-7b96adbd7a6e` (`SOURCE_COMMIT` `5b4fa30`, download link 0.8.8) |
+| Web app (Pages `syndo-app`) | deployment `23d6510a-1d0a-470c-89e9-177696b12f81` (`5b4fa30`) |
+| Website (Pages `send-site`) | deployment `e10df2eb-507e-42f4-98cb-176d9062b12c` (`5b4fa30`) |
+| Source | branch `backup/pre-desktop-089-20261204` |
+
+Released from `d64f460`: `SEND-Setup-0.8.9.exe` (17,576,895 bytes, CI run 47260420476, published by run 47261950076 on `release/send-desktop-0.8.9`). Installer now updates SEND taskbar pins, sends SHChangeNotify and runs `ie4uinit -show`. Web app `9ddd7d3b` loads `builtin:hive` as `/wallpapers/hive.webp` (the SVG with a pattern and mask was the likely cause of Chrome crashing). Website `56b174d0` (unchanged content). Backend `c4490ae6-4a37-4fb9-a698-ca789afa93f6` (`SOURCE_COMMIT` `d64f46083a9f17217db1c5d1a3f8a1e681b63524`, download link 0.8.9).
+
+### Roll back
+1. Feed: copy `latest-0.8.8.yml` over `latest.yml` in the `syndo-desktop` bucket.
+2. Backend and download link: Workers, `send-beta-api`, deploy `cfd3096d` at 100%.
+3. Web app: Pages, `syndo-app`, rollback to `23d6510a`.
+
 ## 2026-12-04: website rebrand (send.makz.space) and no link preview under invite cards
 
 | Layer | Restore point (before this release) |
