@@ -30,6 +30,27 @@ function Banner({ r, big }: { r: Release; big: boolean }) {
 
 export const CHANGELOG: Release[] = [
   {
+    id: "2026-12-new-look",
+    title: "A new look for SEND",
+    date: "2026-12-04",
+    intro: "SEND has a new logo and a new default look: black, white and SEND yellow.",
+    banner: { icon: "sparkles", from: "#0E0E0D", to: "#F7BA00", tagline: "New look" },
+    sections: [
+      { title: "Brand", items: [
+        "The new hexagon S, on the app icon, in the desktop app, on phones and on the website.",
+        "A new SEND wordmark drawn in the same style as the S.",
+      ] },
+      { title: "Default look", items: [
+        "Ink-black glass panels, white text and yellow accents, on a new honeycomb wallpaper (Hive).",
+        "The other built-in themes keep their colours, and anything you've customised stays as it is.",
+      ] },
+      { title: "Calls", items: [
+        "Calls no longer drop everyone after a while, and a short connection blip doesn't kick you out.",
+        "On Android, calls keep going in the background and ring even when SEND is closed.",
+      ] },
+    ],
+  },
+  {
     id: "2026-11-big-calls",
     title: "Big calls, a new look and new sounds",
     date: "2026-11-28",
