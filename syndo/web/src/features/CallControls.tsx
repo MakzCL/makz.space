@@ -149,16 +149,16 @@ function CallArt() {
   return (
     <svg className="call-art" viewBox="0 0 240 150" aria-hidden>
       <defs>
-        <linearGradient id="ca-b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#7C8CFF" /><stop offset="1" stopColor="#B36BFF" /></linearGradient>
-        <linearGradient id="ca-h" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#3DDC97" /><stop offset="1" stopColor="#1C9C8A" /></linearGradient>
+        <linearGradient id="ca-b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#FFD659" /><stop offset="1" stopColor="#F7BA00" /></linearGradient>
+        <linearGradient id="ca-h" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#FFFFFF" /><stop offset="1" stopColor="#C9C9C2" /></linearGradient>
       </defs>
       <path d="M44 30h96a18 18 0 0 1 18 18v38a18 18 0 0 1-18 18H86l-22 18v-18H44a18 18 0 0 1-18-18V48a18 18 0 0 1 18-18z" fill="url(#ca-b)" />
-      <circle cx="68" cy="67" r="7" fill="#fff" /><circle cx="92" cy="67" r="7" fill="#fff" /><circle cx="116" cy="67" r="7" fill="#fff" />
+      <circle cx="68" cy="67" r="7" fill="#0E0E0D" /><circle cx="92" cy="67" r="7" fill="#0E0E0D" /><circle cx="116" cy="67" r="7" fill="#0E0E0D" />
       <g transform="translate(150 50)">
         <path d="M8 44V36a34 34 0 0 1 68 0v8" fill="none" stroke="url(#ca-h)" strokeWidth="9" strokeLinecap="round" />
         <rect x="0" y="40" width="20" height="34" rx="8" fill="url(#ca-h)" /><rect x="64" y="40" width="20" height="34" rx="8" fill="url(#ca-h)" />
       </g>
-      <path d="M200 20l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#FFD166" /><path d="M22 112l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#FF8FB1" />
+      <path d="M200 20l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#FFFFFF" /><path d="M22 112l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#F7BA00" />
     </svg>
   );
 }

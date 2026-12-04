@@ -173,7 +173,7 @@ fn create_main<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<WebviewWindow<R>
     .transparent(transparent)
     // Hidden until the interface is ready; the start-up window (splash.html) plays meanwhile.
     .visible(false)
-    .background_color(tauri::window::Color(14, 18, 32, if transparent { 0 } else { 255 }))
+    .background_color(tauri::window::Color(14, 14, 13, if transparent { 0 } else { 255 }))
     .on_page_load(move |w, p| {
       if !matches!(p.event(), tauri::webview::PageLoadEvent::Finished) { return; }
       let app = w.app_handle().clone();
@@ -259,7 +259,7 @@ fn show_splash<R: Runtime>(app: &AppHandle<R>) {
   let _ = WebviewWindowBuilder::new(app, "splash", WebviewUrl::App("splash.html".into()))
     .title("SEND").inner_size(300.0, 340.0).resizable(false).maximizable(false).minimizable(false)
     .decorations(false).shadow(true).center().focused(true)
-    .background_color(tauri::window::Color(16, 20, 42, 255))
+    .background_color(tauri::window::Color(14, 14, 13, 255))
     .build();
 }
 fn splash_text<R: Runtime>(app: &AppHandle<R>, text: Option<&str>) {
@@ -298,7 +298,7 @@ fn show_updater<R: Runtime>(app: &AppHandle<R>) {
   let ready_app = app.clone();
   let built = WebviewWindowBuilder::new(app, "updater", WebviewUrl::App("updater.html".into()))
     .title("Updating SEND").inner_size(300.0, 340.0).resizable(false).maximizable(false).decorations(false).center()
-    .background_color(tauri::window::Color(14, 18, 32, 255))
+    .background_color(tauri::window::Color(14, 14, 13, 255))
     .on_page_load(move |_w, p| { if matches!(p.event(), tauri::webview::PageLoadEvent::Finished) { push_updater(&ready_app, &current); } })
     .build();
   if built.is_ok() { if let Some(m) = app.get_webview_window("main") { let _ = m.hide(); } }

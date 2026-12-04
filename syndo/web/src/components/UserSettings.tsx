@@ -136,7 +136,7 @@ function AppearanceTab({ onClose }: { onClose: () => void }) {
         <button className="btn primary" onClick={() => { onClose(); openStudio("gallery"); }}>Open SEND Studio</button>
       </div>
       <Field label="Theme"><Select value={g.themeId} onChange={(e) => updateGlobal((x) => ({ ...x, themeId: e.target.value }))}>{PRESETS.map((p) => <option key={p.meta.id} value={p.meta.id}>{p.meta.name}</option>)}{!g.themeId.startsWith("send-") && <option value={g.themeId}>My preset</option>}</Select></Field>
-      <Field label="Accent colour"><input type="color" value={(g.overrides.colors as any)?.accent ?? "#3D6BFF"} onChange={(e) => updateGlobal((x) => ({ ...x, overrides: { ...x.overrides, colors: { ...(x.overrides.colors ?? {}), accent: e.target.value.toUpperCase() } } }))} /></Field>
+      <Field label="Accent colour"><input type="color" value={(g.overrides.colors as any)?.accent ?? "#F7BA00"} onChange={(e) => updateGlobal((x) => ({ ...x, overrides: { ...x.overrides, colors: { ...(x.overrides.colors ?? {}), accent: e.target.value.toUpperCase() } } }))} /></Field>
       <Toggle label="Follow system light/dark" checked={g.followSystem} onChange={(v) => updateGlobal((x) => ({ ...x, followSystem: v }))} />
       <p className="muted small" role="status">{saveState === "pending" || saveState === "saving" ? "Saving…" : saveState === "error" ? "Couldn't save: check your connection." : "Saved and synced to your devices."}</p>
     </div>

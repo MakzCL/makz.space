@@ -125,15 +125,15 @@ export const DEFAULT_THEME: ThemeDoc = {
   schema: "send.theme", version: 2,
   meta: { id: "send-midnight", name: "SEND Midnight", author: "SEND", tags: ["dark", "default"], scheme: "dark" },
   colors: {
-    bg0: "#0E1220", bg1: "#141A2B", bg2: "#1A2136", bg3: "#232C45", line: "#2E3858", text: "#EEF1F8", textMuted: "#A9B2C7", textFaint: "#7C8597",
-    accent: "#3D6BFF", accent2: "#FFC93C", mention: "#FFC93C", link: "#7EA2FF", danger: "#E5484D", success: "#2FBF71", warning: "#F2B33D",
+    bg0: "#0E0E0D", bg1: "#151514", bg2: "#1B1B19", bg3: "#262623", line: "#34342F", text: "#FFFFFF", textMuted: "#B8B8B1", textFaint: "#85857E",
+    accent: "#F7BA00", accent2: "#FFD659", mention: "#F7BA00", link: "#FFCF3D", danger: "#E5484D", success: "#2FBF71", warning: "#F2B33D",
   },
   panels: {},
   typography: { font: "cabinet", size: 15, lineHeight: 1.4, letterSpacing: 0 },
   layout: DEFAULT_LAYOUT,
   background: { dark: null, light: null, target: "app" },
   effects: { animatedBackground: false, glow: 0, blurScale: 1 },
-  conversation: { bubbles: { mine: "#3D6BFF", theirs: "#232C45", radius: 16, spacing: 4 } },
+  conversation: { bubbles: { mine: "#F7BA00", theirs: "#262623", radius: 16, spacing: 4 } },
 };
 /**
  * Names from before the app was renamed from Syndo to SEND. Saved settings, exported theme files and a
@@ -444,7 +444,7 @@ export function contrast(a: string, b: string) {
   const [x, y] = [luminance(a.slice(0, 7)), luminance(b.slice(0, 7))].sort((p, q) => q - p);
   return (x! + 0.05) / (y! + 0.05);
 }
-export const readableOn = (hex: string) => (luminance(hex.slice(0, 7)) > 0.4 ? "#0E1220" : "#FFFFFF");
+export const readableOn = (hex: string) => (luminance(hex.slice(0, 7)) > 0.4 ? "#0E0E0D" : "#FFFFFF");
 
 /** Readability warnings for the editor (WCAG AA 4.5:1 for text, 3:1 for large/UI). */
 export function readabilityIssues(t: ThemeDoc): Issue[] {
@@ -583,7 +583,7 @@ export interface ProfileTheme {
   effects: EffectLayer[];
 }
 export const DEFAULT_PROFILE_THEME: ProfileTheme = {
-  primary: "#3D6BFF", secondary: "#FFC93C", decoration: "none", frame: "none", ring: { style: "none", color: "#3D6BFF", speed: 1 },
+  primary: "#F7BA00", secondary: "#FFFFFF", decoration: "none", frame: "none", ring: { style: "none", color: "#F7BA00", speed: 1 },
   nameStyle: "plain", nameColor2: null, nameGlow: 40, nameplate: "none", statusShape: "circle", entrance: "fade", bannerAnimation: "none", effects: [],
 };
 const PROFILE_SPEC: Spec = obj({
@@ -609,7 +609,7 @@ export function validateProfileTheme(input: unknown): { value: ProfileTheme | nu
   if (i.nameStyle === "" || i.nameStyle === null) i.nameStyle = "plain";
   if (typeof i.effect === "string" && i.effect && !i.effects) {
     const kind = i.effect === "sparkle" ? "sparkle" : i.effect === "aurora" ? "aurora" : "glow";
-    i.effects = [{ kind, enabled: true, color: i.primary ?? "#3D6BFF", intensity: 50, speed: 1, duration: 4, loop: true, trigger: "always", density: 40 }];
+    i.effects = [{ kind, enabled: true, color: i.primary ?? "#F7BA00", intensity: 50, speed: 1, duration: 4, loop: true, trigger: "always", density: 40 }];
   }
   delete i.effect;
   const v = check(PROFILE_SPEC, i, "", issues) as Partial<ProfileTheme>;

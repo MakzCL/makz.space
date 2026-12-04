@@ -14,7 +14,7 @@ function Card({ title, sub, children }: { title: string; sub?: ReactNode; childr
   useEffect(() => setTitle(title), [title]);
   return (
     <main className="auth">
-      <div className="auth-art" aria-hidden><Mark size={220} /></div>
+      <div className="auth-art" aria-hidden><Mark size={220} fill={BRAND.colors.yellow} /></div>
       <section className="auth-card" aria-labelledby="auth-title">
         <div className="auth-brand"><Wordmark /></div>
         <h1 id="auth-title">{title}</h1>

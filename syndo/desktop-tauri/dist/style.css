@@ -1,5 +1,5 @@
 :root { color-scheme: dark; font-family: "Segoe UI", system-ui, sans-serif; }
-body { margin: 0; background: radial-gradient(circle at 50% 30%, #6c8cff26 0%, transparent 60%), #0B1020; color: #EEF1F8; min-height: 100vh; display: grid; place-items: center; }
+body { margin: 0; background: radial-gradient(circle at 50% 30%, #f7ba0026 0%, transparent 60%), #0e0e0d; color: #ffffff; min-height: 100vh; display: grid; place-items: center; }
 .card { width: min(440px, 92vw); background: #ffffff0d; border: 1px solid #ffffff22; border-radius: 18px; padding: 28px; display: flex; flex-direction: column; gap: 14px; }
 h1 { margin: 0; font-size: 1.4rem; } p { margin: 0; color: #A9B2C7; line-height: 1.45; }
 input { font: inherit; padding: 10px 12px; border-radius: 8px; border: 1px solid #2E3858; background: #232C45; color: inherit; }

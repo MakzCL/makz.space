@@ -6,20 +6,31 @@ import { DEFAULT_THEME, mergeDeep, normalizeThemeId, type DeepPartial, type Them
  * Duplicate). Wallpapers referenced as `builtin:<name>` are original SVGs in
  * web/public/wallpapers/, created for SEND (no third-party artwork).
  */
-const p = (d: DeepPartial<ThemeDoc>): ThemeDoc => mergeDeep(DEFAULT_THEME, { meta: { author: "SEND", license: "Included with SEND" } }, d) as ThemeDoc;
+/**
+ * The colours every built-in theme was designed on before SEND's black and yellow rebrand. Only the default look
+ * (SEND Glass) and the base theme (SEND Midnight) wear the new brand colours; the others keep the look people
+ * picked them for.
+ */
+const CLASSIC: DeepPartial<ThemeDoc> = {
+  colors: { bg0: "#0E1220", bg1: "#141A2B", bg2: "#1A2136", bg3: "#232C45", line: "#2E3858", text: "#EEF1F8", textMuted: "#A9B2C7", textFaint: "#7C8597", accent: "#3D6BFF", accent2: "#FFC93C", mention: "#FFC93C", link: "#7EA2FF" },
+  conversation: { bubbles: { mine: "#3D6BFF", theirs: "#232C45" } },
+};
+const base = { meta: { author: "SEND", license: "Included with SEND" } };
+const BRANDED = new Set(["send-glass", "send-midnight"]);
+const p = (d: DeepPartial<ThemeDoc>): ThemeDoc => (BRANDED.has(d.meta?.id ?? "") ? mergeDeep(DEFAULT_THEME, base, d) : mergeDeep(DEFAULT_THEME, base, CLASSIC, d)) as ThemeDoc;
 
-const glassPanel = (opacity: number, blur: number) => ({ bg: "#0E1220", opacity, blur, border: "#FFFFFF", borderOpacity: 12, borderWidth: 1, shadow: 20 });
+const glassPanel = (opacity: number, blur: number) => ({ bg: "#0E0E0D", opacity, blur, border: "#FFFFFF", borderOpacity: 12, borderWidth: 1, shadow: 20 });
 
 export const PRESETS: ThemeDoc[] = [
   p({
-    meta: { id: "send-glass", name: "SEND Glass", description: "The default SEND look. Translucent panels, soft blur and a warm landscape.", tags: ["default", "glass", "wallpaper", "transparent", "dark"], scheme: "dark" },
-    colors: { bg0: "#0B1020", bg1: "#111A33", bg2: "#131C36", bg3: "#22305A", line: "#3A4A7A", accent: "#6C8CFF" },
+    meta: { id: "send-glass", name: "SEND Glass", description: "The default SEND look. Ink-black glass panels, SEND yellow and a soft honeycomb.", tags: ["default", "glass", "wallpaper", "transparent", "dark"], scheme: "dark" },
+    colors: { bg0: "#0E0E0D", bg1: "#141413", bg2: "#181816", bg3: "#2A2A26", line: "#3A3A34", accent: "#F7BA00" },
     panels: {
       rail: glassPanel(35, 18), sidebar: glassPanel(40, 18), dmSidebar: glassPanel(40, 18), chat: glassPanel(25, 10), header: glassPanel(35, 16),
       composer: { ...glassPanel(55, 16), radius: 14 }, members: glassPanel(35, 18), panels: glassPanel(45, 18), userPanel: glassPanel(55, 16),
       call: glassPanel(30, 10), profileCard: glassPanel(70, 20), settings: glassPanel(48, 24), overlay: glassPanel(48, 24),
     },
-    background: { dark: { kind: "image", asset: "builtin:dunes", fit: "cover", x: 50, y: 50, zoom: 1, brightness: 90, saturation: 110, blur: 0, tint: "#0B1020", overlay: 20, vignette: 30 }, target: "app" },
+    background: { dark: { kind: "image", asset: "builtin:hive", fit: "cover", x: 50, y: 50, zoom: 1, brightness: 100, saturation: 100, blur: 0, tint: "#0E0E0D", overlay: 10, vignette: 25 }, target: "app" },
     layout: { panelStyle: "floating", gap: 8, margin: 8, radius: 14 },
   }),
   p({

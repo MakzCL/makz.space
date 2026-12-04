@@ -37,7 +37,7 @@ public class SENDMessagingService extends FirebaseMessagingService {
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         PendingIntent tap = PendingIntent.getActivity(this, key.hashCode(), open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         Notification.Builder b = new Notification.Builder(this, SENDApp.CHANNEL)
-            .setSmallIcon(R.drawable.ic_stat_send).setColor(0xFF3D6BFF)
+            .setSmallIcon(R.drawable.ic_stat_send).setColor(0xFFF7BA00)
             .setContentTitle(title).setContentText(body).setStyle(new Notification.BigTextStyle().bigText(body))
             .setCategory(Notification.CATEGORY_MESSAGE).setAutoCancel(true).setContentIntent(tap).setShowWhen(true);
         Bitmap avatar = avatar(icon);

@@ -243,7 +243,7 @@ function PanelsSection({ region, setRegion }: { region: RegionId; setRegion: (r:
       <div className="sf-row">
         <div className="sf-label"><span>Gradient</span><small className="sf-src">{grad.overridden ? "Overridden here" : "Inherited"}</small></div>
         <div className="sf-input">
-          <input type="checkbox" checked={!!grad.value} onChange={(e) => grad.set(e.target.checked ? { to: "#3D6BFF", angle: 135 } : null)} aria-label="Use a gradient" />
+          <input type="checkbox" checked={!!grad.value} onChange={(e) => grad.set(e.target.checked ? { to: "#F7BA00", angle: 135 } : null)} aria-label="Use a gradient" />
           {grad.value && <><input type="color" value={grad.value.to.slice(0, 7)} onChange={(e) => grad.set({ ...grad.value!, to: e.target.value.toUpperCase() })} aria-label="Gradient end colour" />
             <Range min={0} max={360} value={grad.value.angle} onChange={(e) => grad.set({ ...grad.value!, angle: +e.target.value })} aria-label="Gradient angle" /></>}
         </div>
@@ -269,7 +269,7 @@ function PanelsSection({ region, setRegion }: { region: RegionId; setRegion: (r:
 }
 
 /* ---------------------------------------------------------- backgrounds -- */
-const BUILTIN_WALLPAPERS = [["builtin:dunes", "Dunes"], ["builtin:frost", "Frost"], ["builtin:grid", "Neon grid"], ["builtin:canvas", "Canvas"], ["builtin:hexfield", "Hex field"], ["builtin:waves", "Waves"]] as const;
+const BUILTIN_WALLPAPERS = [["builtin:hive", "Hive"], ["builtin:dunes", "Dunes"], ["builtin:frost", "Frost"], ["builtin:grid", "Neon grid"], ["builtin:canvas", "Canvas"], ["builtin:hexfield", "Hex field"], ["builtin:waves", "Waves"]] as const;
 
 function BackgroundsSection() {
   const target = useTarget();

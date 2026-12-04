@@ -4,7 +4,7 @@ import WebKit
 /// Hosts the SEND web app full screen. Only SEND's own origin runs inside the app;
 /// every other link opens in Safari. Camera and microphone are granted to SEND's origin only.
 final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDelegate, WKDownloadDelegate, WKScriptMessageHandler {
-    static let background = UIColor(red: 11/255, green: 16/255, blue: 32/255, alpha: 1)
+    static let background = UIColor(red: 14/255, green: 14/255, blue: 13/255, alpha: 1) // SEND ink #0e0e0d
     private let home: URL = {
         let raw = (Bundle.main.object(forInfoDictionaryKey: "SENDAppURL") as? String) ?? "https://syndo.makz.space"
         return URL(string: raw) ?? URL(string: "https://syndo.makz.space")!
@@ -47,7 +47,7 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
         view.addSubview(webView)
 
         progress.translatesAutoresizingMaskIntoConstraints = false
-        progress.progressTintColor = UIColor(red: 0.42, green: 0.55, blue: 1, alpha: 1)
+        progress.progressTintColor = UIColor(red: 247/255, green: 186/255, blue: 0, alpha: 1) // SEND yellow
         progress.trackTintColor = .clear
         view.addSubview(progress)
 
@@ -187,7 +187,7 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
         let body = UILabel(); body.text = "Check your connection and try again."; body.textColor = UIColor(white: 0.75, alpha: 1); body.numberOfLines = 0; body.textAlignment = .center
         let retry = UIButton(type: .system)
         retry.setTitle("Try again", for: .normal); retry.titleLabel?.font = .boldSystemFont(ofSize: 17)
-        retry.setTitleColor(.white, for: .normal); retry.backgroundColor = UIColor(red: 0.24, green: 0.42, blue: 1, alpha: 1)
+        retry.setTitleColor(UIColor(red: 14/255, green: 14/255, blue: 13/255, alpha: 1), for: .normal); retry.backgroundColor = UIColor(red: 247/255, green: 186/255, blue: 0, alpha: 1)
         retry.layer.cornerRadius = 12; retry.contentEdgeInsets = UIEdgeInsets(top: 12, left: 28, bottom: 12, right: 28)
         retry.addAction(UIAction { [weak self] _ in
             guard let self else { return }

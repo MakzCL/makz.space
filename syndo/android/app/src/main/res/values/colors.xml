@@ -1,4 +1,4 @@
 <resources>
-    <color name="send_icon_bg">#0E1220</color>
-    <color name="send_bg">#0B1020</color>
+    <color name="send_icon_bg">#0E0E0D</color>
+    <color name="send_bg">#0E0E0D</color>
 </resources>

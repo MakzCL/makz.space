@@ -15,12 +15,15 @@ import { decorClasses, decorVars, useCosmetics } from "../appearance/effects.tsx
 /** SEND artwork outlined from Dimitri Regular. */
 export function Mark({ size = 40, animate = false, title = BRAND.name, fill = "currentColor" }: { size?: number; animate?: boolean; title?: string; fill?: string }) {
   const art = BRAND_ART.mark;
-  return <svg className={`mark ${animate ? "mark-anim" : ""}`} width={size} height={size} viewBox={`0 0 ${art.width} ${art.height}`} role="img" aria-label={title}><g transform={art.transform} fill={fill}><path d={art.path} /></g></svg>;
+  return <svg className={`mark ${animate ? "mark-anim" : ""}`} width={size} height={size} viewBox={`0 0 ${art.width} ${art.height}`} role="img" aria-label={title}><path fill={fill} d={art.path} /></svg>;
 }
 
-export function Wordmark({ className = "" }: { className?: string }) {
+/** The SEND wordmark: the S in brand yellow, "END" in the surrounding text colour (or one colour with `mono`). */
+export function Wordmark({ className = "", mono = false }: { className?: string; mono?: boolean }) {
   const art = BRAND_ART.wordmark;
-  return <svg className={`send-wordmark ${className}`} viewBox={`0 0 ${art.width} ${art.height}`} role="img" aria-label={BRAND.name}><g transform={art.transform} fill="currentColor"><path d={art.path} /></g></svg>;
+  return <svg className={`send-wordmark ${className}`} viewBox={`0 0 ${art.width} ${art.height}`} role="img" aria-label={BRAND.name}>
+    <path fill={mono ? "currentColor" : BRAND.colors.yellow} d={art.s} /><path fill="currentColor" fillRule="evenodd" d={art.end} />
+  </svg>;
 }
 
 const STATUS_LABEL: Record<string, string> = { online: "Online", idle: "Idle", dnd: "Do not disturb", invisible: "Invisible", offline: "Offline" };

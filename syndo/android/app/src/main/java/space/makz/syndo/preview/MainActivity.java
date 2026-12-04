@@ -31,7 +31,7 @@ import java.util.ArrayList;
  */
 public class MainActivity extends Activity {
     private static final String LOCAL = "https://appassets.androidplatform.net/index.html?preview=1";
-    private static final int BG = Color.rgb(11, 16, 32); // SEND Glass bg0 (#0B1020)
+    private static final int BG = Color.rgb(14, 14, 13); // SEND ink (#0e0e0d)
     private WebView web;
     private ProgressBar progress;
     private PermissionRequest pendingPermission;

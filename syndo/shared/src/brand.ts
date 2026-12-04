@@ -9,12 +9,15 @@ export const BRAND = {
   supportEmail: "support@send.local",
 
   colors: {
-    /** Primary brand blue — calm, trustworthy, the main interactive colour. */
+    /** SEND Yellow: the S, the main interactive colour of the default look. */
+    yellow: "#F7BA00",
+    yellowDeep: "#C99700",
+    /** Ink: the app icon and the default surfaces. White: text on Ink. */
+    ink: "#0E0E0D",
+    white: "#FFFFFF",
+    /** Blue: kept for avatars without a picture and other varied, non-brand colour. */
     blue: "#3D6BFF",
     blueDeep: "#2547C9",
-    /** Warm sunrise yellow — highlights, the third voice in the mark. */
-    yellow: "#FFC93C",
-    yellowDeep: "#E0A600",
     /** A soft coral used for the second voice and for warmth, never for errors. */
     coral: "#FF8A6B",
     /** Status colours (independent of brand colours so meaning never drifts). */
@@ -29,14 +32,14 @@ export const BRAND = {
   /** Default dark ("Night") and light ("Day") surfaces. Themes override these. */
   surfaces: {
     dark: {
-      bg0: "#0E1220", // app frame / server rail
-      bg1: "#141A2B", // sidebars
-      bg2: "#1A2136", // main content
-      bg3: "#232C45", // raised: inputs, cards
-      line: "#2E3858",
-      text: "#EEF1F8",
-      textMuted: "#A9B2C7",
-      textFaint: "#7C8597",
+      bg0: "#0E0E0D", // app frame / server rail
+      bg1: "#151514", // sidebars
+      bg2: "#1B1B19", // main content
+      bg3: "#262623", // raised: inputs, cards
+      line: "#34342F",
+      text: "#FFFFFF",
+      textMuted: "#B8B8B1",
+      textFaint: "#85857E",
     },
     light: {
       bg0: "#E6EAF4",
@@ -58,6 +61,7 @@ export const BRAND = {
 
   assets: {
     logo: "/brand/send-icon.svg",
+    appIconSvg: "/brand/send-app-icon.svg",
     appIcon256: "/brand/send-icon-256.png",
     wordmark: "/brand/send-wordmark.svg",
     appIcon: "/brand/send-icon.svg",

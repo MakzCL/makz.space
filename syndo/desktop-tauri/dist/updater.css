@@ -1,25 +1,25 @@
-:root { color-scheme: dark; font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; --accent: #6C8CFF; --bg: #0B1020; --line: #ffffff1c; }
-html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: #EEF1F8; user-select: none; }
+:root { color-scheme: dark; font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; --accent: #f7ba00; --bg: #0e0e0d; --line: #ffffff1c; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: #ffffff; user-select: none; }
 body { -webkit-app-region: drag; }
 /* Same look as the app's start-up screen in the default Glass theme. */
 .updater { height: 100%; box-sizing: border-box; padding: 34px 28px 22px; display: flex; flex-direction: column; align-items: center; gap: 12px;
-  background: radial-gradient(circle at 50% 26%, #6c8cff2e 0%, transparent 58%), linear-gradient(180deg, #141a3a 0%, var(--bg) 70%); }
+  background: radial-gradient(circle at 50% 26%, #f7ba002e 0%, transparent 58%), linear-gradient(180deg, #1a1a18 0%, var(--bg) 70%); }
 
 /* The S straight on the window (no tile): it pops in, the outline draws, the fill fades up, then it idles with a soft bounce and a running light. */
 .mark { position: relative; width: 116px; height: 116px; display: grid; place-items: center; margin: 4px 0 10px; animation: pop .55s cubic-bezier(.34,1.56,.64,1) both, idle 2.4s cubic-bezier(.45,0,.25,1) 1.5s infinite; }
 .mark svg { position: relative; width: 78px; height: 78px; overflow: visible; }
-.ring { position: absolute; inset: -30px; border-radius: 50%; background: radial-gradient(circle, #6c8cff38 0%, #6c8cff00 65%); transition: background .3s; }
-.s-line { fill: none; stroke: var(--accent); stroke-width: 16; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw .9s cubic-bezier(.6,0,.2,1) .15s forwards; }
+.ring { position: absolute; inset: -30px; border-radius: 50%; background: radial-gradient(circle, #f7ba0038 0%, #f7ba0000 65%); transition: background .3s; }
+.s-line { fill: none; stroke: var(--accent); stroke-width: 2.4; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw .9s cubic-bezier(.6,0,.2,1) .15s forwards; }
 .s-fill { fill: var(--accent); opacity: 0; animation: fill .45s ease-out .75s forwards; }
-.s-run { fill: none; stroke: #cdd8ff; stroke-width: 16; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: .14 .86; stroke-dashoffset: 1; opacity: 0; animation: run 2.4s linear 1.5s infinite; }
+.s-run { fill: none; stroke: #ffe69a; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: .14 .86; stroke-dashoffset: 1; opacity: 0; animation: run 2.4s linear 1.5s infinite; }
 .done .ring { background: radial-gradient(circle, #3ba55d40 0%, #3ba55d00 65%); } .done .mark, .error .mark { animation: pop .55s cubic-bezier(.34,1.56,.64,1) both; } .done .s-run, .error .s-run { animation: none; }
 
 h1 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: .01em; }
 .bar { width: 100%; height: 6px; border-radius: 99px; background: var(--line); overflow: hidden; position: relative; }
-.bar i { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: inherit; background: linear-gradient(90deg, #6C8CFF, #9db2ff); transition: width .35s ease; }
+.bar i { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: inherit; background: linear-gradient(90deg, #f7ba00, #ffd659); transition: width .35s ease; }
 .bar.indeterminate i { width: 35%; animation: slide 1.2s ease-in-out infinite; }
-p { margin: 0; font-size: 13px; color: #A9B2C7; min-height: 1.3em; text-align: center; }
-small { margin-top: auto; font-size: 11px; color: #6c7590; }
+p { margin: 0; font-size: 13px; color: #b8b8b1; min-height: 1.3em; text-align: center; }
+small { margin-top: auto; font-size: 11px; color: #85857e; }
 .error h1 { color: #FF8A8A; } .error .ring { background: radial-gradient(circle, #ff8a8a33 0%, #ff8a8a00 65%); }
 
 @keyframes pop { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }

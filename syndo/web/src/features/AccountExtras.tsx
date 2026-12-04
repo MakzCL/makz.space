@@ -61,7 +61,7 @@ export function QrLogin({ onSignedIn }: { onSignedIn: () => void }) {
     (async () => {
       try {
         const q = await api.post<{ id: string; secret: string; url: string }>("/api/auth/qr");
-        setImg(await QRCode.toDataURL(q.url, { margin: 1, width: 200, color: { dark: "#0E1220", light: "#FFFFFF" } })); setState("pending");
+        setImg(await QRCode.toDataURL(q.url, { margin: 1, width: 200, color: { dark: "#0E0E0D", light: "#FFFFFF" } })); setState("pending");
         const poll = async () => {
           if (stop) return;
           const r = await api.post<{ status: string; user?: any }>(`/api/auth/qr/${q.id}/poll`, { secret: q.secret }).catch(() => ({ status: "pending" } as any));

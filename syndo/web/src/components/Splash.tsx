@@ -21,11 +21,9 @@ export function Splash({ label }: { label?: string }) {
     {bg && <Backdrop bg={bg} />}
     <div className="startup-tile" aria-hidden="true">
       <svg className="startup-mark" viewBox={`0 0 ${art.width} ${art.height}`}>
-        <g transform={art.transform}>
-          <path className="s-fill" d={art.path} />
-          <path className="s-line" pathLength={1} d={art.path} />
-          <path className="s-run" pathLength={1} d={art.path} />
-        </g>
+        <path className="s-fill" d={art.path} />
+        <path className="s-line" pathLength={1} d={art.path} />
+        <path className="s-run" pathLength={1} d={art.path} />
       </svg>
     </div>
     <div className="splash-line">{label ?? BRAND.loadingLines[i]}</div>
