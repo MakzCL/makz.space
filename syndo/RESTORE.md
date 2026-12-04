@@ -1,5 +1,21 @@
 # SEND restore points
 
+## 2026-12-04: Android background calls and ringing, calls no longer kick everyone (backend + web + Android)
+
+| Layer | Restore point (before this release) |
+|---|---|
+| Backend (Worker `send-beta-api`) | version `8521fc14-91ab-42c7-b586-0027a730cf05` (`SOURCE_COMMIT` `08ac257`) |
+| Web (Pages `syndo-app`) | deployment `8497e704-c019-4810-9e51-c06f09f5c056` (`409c1d7`) |
+| Android | previous `android/version.json` (the APK before `SEND-1212.apk`; old APKs stay in the bucket) |
+| Source | branch `backup/pre-background-calls-20261204` |
+
+Deployed `e626b87`: backend version `c7cddc68-3a72-4e4b-ba6c-5f43fd5e3ffd` (call pushes, 45 s voice grace period), web Pages `a9b4f23f` (call state to the Android app, answer from ring, keep-alive request every 10 min, rejoin after reconnect), Android `0.9.212` (versionCode 1212, CI run 47251705318: foreground call service, incoming call screen). No database change.
+
+### Roll back
+1. Backend: Workers, `send-beta-api`, deploy `8521fc14` at 100%.
+2. Web: Pages, `syndo-app`, rollback to `8497e704`.
+3. Android: point `android/version.json` in the `syndo-desktop` bucket back at the previous APK (installed phones keep 0.9.212 until a newer build).
+
 ## 2026-12-01: unmute keeps your volume (web only)
 
 - Deployed: web Pages `8497e704` from `409c1d7` (tile unmute returns to your last level, music mute sticks).
