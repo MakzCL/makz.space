@@ -8,12 +8,16 @@ import { navigate } from "../router.ts";
 import { can, channelById, memberName, toast, useStore } from "../store.ts";
 import { fmtTime } from "../components/ui.tsx";
 import { openMediaViewer } from "../components/overlay.tsx";
+import { inviteCodes } from "./VoiceInvite.tsx";
 
 /* ----------------------------------------------------------------------------- embeds -- */
 const hexOr = (c: string | null | undefined) => (c && /^#[0-9a-f]{6}$/i.test(c) ? c : undefined);
 
 export function Embeds({ m, channel }: { m: Message; channel: Channel }) {
-  const list = m.embeds ?? [];
+  // SEND invite links show as an invite card; older messages may still carry a page preview for them.
+  const invites = inviteCodes(m.content);
+  const sendPage = (url?: string | null) => { try { return !!url && ["syndo.makz.space", "send.makz.space", location.host].includes(new URL(url).host); } catch { return false; } };
+  const list = (m.embeds ?? []).filter((e) => !(invites.length && (inviteCodes(e.url).length || sendPage(e.url))));
   const me = useStore((s) => s.me?.id);
   if (!list.length) return null;
   const canHide = m.author.id === me || (!!channel.guild_id && can(channel, P.MANAGE_MESSAGES));
