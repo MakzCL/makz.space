@@ -124,7 +124,7 @@ def hive():
             f'<rect width="1920" height="1080" fill="url(#b)"/><rect width="1920" height="1080" fill="url(#h)" mask="url(#m)"/>'
             f'<rect width="1920" height="1080" fill="url(#g1)"/><rect width="1920" height="1080" fill="url(#g2)"/></svg>')
 out("web/public/wallpapers/hive.svg", hive())
-png(hive(), "brand-kit/build/.hive-preview.png", 960, True)
+png(hive(), "brand-kit/build/.hive-2560.png", 2560, True)  # shipped as WebP below (the app loads builtin:hive as an image)
 
 # ---------------------------------------------------------------- the app's own logo (Mark, Wordmark, start-up screen)
 (sp, ep), ww = wordmark_paths()
@@ -142,4 +142,7 @@ sizes = [16, 24, 32, 48, 64, 128, 256]
 imgs = [Image.open(os.path.join(ROOT, d, f".ico-{s}.png")).convert("RGBA") for s in sizes]
 imgs[-1].save(os.path.join(ROOT, d, "icon.ico"), sizes=[(s, s) for s in sizes], append_images=imgs[:-1])
 for s in sizes: os.remove(os.path.join(ROOT, d, f".ico-{s}.png"))
+hp = os.path.join(HERE, ".hive-2560.png")
+Image.open(hp).convert("RGB").save(os.path.join(ROOT, "web/public/wallpapers/hive.webp"), "WEBP", quality=82, method=6)
+os.remove(hp)
 print(f"wrote {len(jobs)} images and the .ico")
