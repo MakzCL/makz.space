@@ -1,5 +1,21 @@
 # SEND restore points
 
+## 2026-12-04: website rebrand (send.makz.space) and no link preview under invite cards
+
+| Layer | Restore point (before this release) |
+|---|---|
+| Website (Pages `send-site`) | deployment `c0b4edb5` (`8bab3d2`) |
+| Web app (Pages `syndo-app`) | deployment `23b4fe2c-2c31-4524-ad23-579403b5f38a` (`73a0803`) |
+| Backend (Worker `send-beta-api`) | version `8c93aeb6-af6e-4b4e-b4f1-9ad12dfb9910` (`SOURCE_COMMIT` `73a0803`) |
+| Source | branch `backup/pre-site-rebrand-20261204` |
+
+Deployed `5b4fa30`: website `e10df2eb` (black and yellow, new screenshots, brand page, OG image), web app `23d6510a` (hides old invite-link previews), backend `cfd3096d-7330-4b37-9dc3-7b96adbd7a6e` (`SOURCE_COMMIT` `5b4fa305904d073e50ea10fa7f335033a6f7888e`: no previews for SEND invite links). Also adds `brand-kit/build/` (the logo generator), which a gitignore rule had left out of the rebrand commit.
+
+### Roll back
+1. Website: Pages, `send-site`, rollback to `c0b4edb5`.
+2. Web app: Pages, `syndo-app`, rollback to `23b4fe2c`.
+3. Backend: Workers, `send-beta-api`, deploy `8c93aeb6` at 100%.
+
 ## 2026-12-04: rebrand (yellow hexagon S, SEND wordmark, black and yellow default look) and desktop 0.8.8
 
 | Layer | Restore point (before this release) |
