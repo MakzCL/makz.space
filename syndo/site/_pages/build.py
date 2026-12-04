@@ -29,7 +29,7 @@ def footer() -> str:
     return f'''<footer class="foot">
     <div class="foot-top">
       <div class="foot-brand">
-        <a href="/" aria-label="SEND home"><img src="/assets/send-wordmark.svg" alt="SEND" width="110" height="38"></a>
+        <a href="/" aria-label="SEND home"><img src="/assets/send-wordmark.svg" alt="SEND" width="118" height="31"></a>
         <p>Talk together. Belong together.</p>
       </div>
       <nav class="foot-cols" aria-label="Footer">{cols}</nav>
@@ -52,7 +52,7 @@ def page(slug: str, title: str, desc: str, body: str) -> str:
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{html.escape(title)} | SEND</title>
   <meta name="description" content="{html.escape(desc)}">
-  <meta name="theme-color" content="#0E1220">
+  <meta name="theme-color" content="#0E0E0D">
   <link rel="icon" type="image/svg+xml" href="/assets/send-icon.svg">
   <link rel="icon" href="/assets/favicon-32.png" sizes="32x32">
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
@@ -62,7 +62,7 @@ def page(slug: str, title: str, desc: str, body: str) -> str:
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <header class="nav" id="top">
-    <a class="brand" href="/" aria-label="SEND home"><img src="/assets/send-wordmark-white.svg" alt="SEND" width="96" height="33"></a>
+    <a class="brand" href="/" aria-label="SEND home"><img src="/assets/send-wordmark.svg" alt="SEND" width="104" height="27"></a>
     <nav aria-label="Main"><ul><li><a href="/#download">Download</a></li><li><a href="/support">Support</a></li><li><a href="/safety">Safety</a></li></ul></nav>
     <a class="btn btn-light btn-sm" href="{APP}/">Open SEND</a>
   </header>
