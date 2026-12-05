@@ -1,5 +1,19 @@
 # SEND restore points
 
+## 2026-12-05: calls mend themselves after a connection blip, faster backend restarts, stream preview tile
+
+| Layer | Restore point (before this release) |
+|---|---|
+| Backend (Worker `send-beta-api`) | version `c4490ae6-4a37-4fb9-a698-ca789afa93f6` (`SOURCE_COMMIT` `d64f460`) |
+| Web app (Pages `syndo-app`) | deployment `9ddd7d3b-d8d5-4aa5-b1d3-4fb3709c08c6` (`d64f460`) |
+| Source | branch `backup/pre-call-heal-20261205` |
+
+Released from `83b6e16`: backend `c5a07245-31e3-495c-a368-3d92958debb0` (Worker code: runtime cache cap 80 MB, `_runtime/` uploads up to 90 MB; the 28.6 MB cache now saves, so restarts skip npm install), web app `4b58042d`. Direct calls retry broken links every few seconds and right after the gateway reconnects; a failed sign-in check on the gateway now closes the socket so the app retries; voice leaves are logged with the reason.
+
+### Roll back
+1. Backend: Workers, `send-beta-api`, deploy `c4490ae6` at 100%.
+2. Web app: Pages, `syndo-app`, rollback to `9ddd7d3b`.
+
 ## 2026-12-04: desktop 0.8.9 (installer refreshes icons) and the Hive wallpaper as an image
 
 | Layer | Restore point (before this release) |
