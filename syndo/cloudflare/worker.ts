@@ -47,7 +47,7 @@ const run = promisify(cp.execFile);
       await run('tar', ['czf','/tmp/runtime.tgz','-C','/app','--exclude=syndo/server/uploads','syndo']);
       const buf = fs.readFileSync('/tmp/runtime.tgz');
       fs.rmSync('/tmp/runtime.tgz', {force:true});
-      if (buf.length > 24 * 1024 * 1024) return console.error('[boot] runtime too large to cache:', buf.length);
+      if (buf.length > 80 * 1024 * 1024) return console.error('[boot] runtime too large to cache:', buf.length);
       const u = await fetch(cacheUrl, { method: 'PUT', headers: auth, body: buf });
       console.log('[boot] runtime cached:', u.status, buf.length);
     } catch (e) { console.error('[boot] runtime cache upload failed:', e.message); }
@@ -243,7 +243,9 @@ export async function storage(request: Request, env: Env) {
   if (!valid(key)) return new Response(null,{status:400});
   if (request.method === "PUT") {
     const bytes = Number(request.headers.get("content-length"));
-    if (!Number.isSafeInteger(bytes) || bytes < 0 || bytes > 25*1024*1024) return new Response(null,{status:413});
+    // The backend's own package cache (about 30 MB) may be bigger than an upload; everything else is capped at 25 MB.
+    const cap = (key.startsWith("_runtime/") ? 90 : 25) * 1024 * 1024;
+    if (!Number.isSafeInteger(bytes) || bytes < 0 || bytes > cap) return new Response(null,{status:413});
     await env.UPLOADS.put(key,request.body ?? new ArrayBuffer(0));
     return new Response(null,{status:204});
   }
