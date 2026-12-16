@@ -9,7 +9,7 @@
 | Desktop feed | `syndo-desktop/latest-0.8.9.yml` (`SEND-Setup-0.8.9.exe` stays in the bucket) |
 | Source | branch `backup/pre-kick-fix-20261216` |
 
-The keep-awake health ping ran inside Vite's module loader, so a 503 from the Worker counted as a failed file load and the page reloaded, dropping people from voice about every 10 minutes. Fixed in three places: the ping catches its own error, the app only reloads for a really missing file and never during a call, and the Worker waits for a running backend instead of answering 503 "starting". Direct calls also keep signals that arrive before the call is ready (faster connects). Released IDs are added below once deployed.
+The keep-awake health ping ran inside Vite's module loader, so a 503 from the Worker counted as a failed file load and the page reloaded, dropping people from voice about every 10 minutes. Fixed in three places: the ping catches its own error, the app only reloads for a really missing file and never during a call, and the Worker waits for a running backend instead of answering 503 "starting". Direct calls also keep signals that arrive before the call is ready (faster connects). Released: backend `d21ed703-5704-4b4f-a52c-154709201a09` (Worker code only, `SOURCE_COMMIT` kept at `83b6e16` because the backend did not change, so the backend did not restart and no calls dropped; download link 0.9.0), web app `4c204773-bb48-4c58-aa79-90ae58bc2bbf` (`9d8348b`), desktop 0.9.0 from CI build 49841137457 (feed switched by run 49844522162, `latest-0.8.9.yml` backed up).
 
 ### Roll back
 1. Backend: Workers, `send-beta-api`, deploy `c5a07245` at 100%.
