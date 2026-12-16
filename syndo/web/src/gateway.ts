@@ -136,6 +136,8 @@ function keepBackendAwake() {
   if (keepAwake) return;
   keepAwake = window.setInterval(() => {
     if (!ws || ws.readyState !== WebSocket.OPEN) return;
-    import("./api.ts").then((a) => a.api.get("/api/health")).catch(() => { /* next time */ });
+    // Errors are caught inside the import callback: Vite reports any rejection of this chain as a
+    // module load failure, and that used to reload the page and drop the user from voice.
+    import("./api.ts").then((a) => a.api.get("/api/health").catch(() => { /* next time */ }), () => { /* next time */ });
   }, 10 * 60_000);
 }

@@ -7,6 +7,7 @@
  */
 import { useSyncExternalStore } from "react";
 import { previewMode } from "./preview-mode.ts";
+import { useStore } from "./store.ts";
 
 const current = document.querySelector<HTMLMetaElement>('meta[name="send-build"]')?.content ?? "dev";
 let available = false;
@@ -33,6 +34,12 @@ export function initWebUpdates() {
   // A part of the old build was removed by the deploy: reload into the new one (at most once a minute).
   window.addEventListener("vite:preloadError", (e) => {
     e.preventDefault();
+    // Only a missing file of an old build is worth a reload, and never in the middle of a call:
+    // show the update bar instead and let the user reload when it suits them.
+    const msg = String((e as any).payload?.message ?? (e as any).payload ?? "");
+    if (!/dynamically imported module|module script|preload CSS|Failed to fetch|Load failed|NetworkError/i.test(msg)) return;
+    const st = useStore.getState();
+    if (st.me && st.voice[st.me.id]) { set(true); return; }
     try { const at = Number(sessionStorage.getItem("send.reload-at") ?? 0); if (Date.now() - at < 60_000) { set(true); return; } sessionStorage.setItem("send.reload-at", String(Date.now())); } catch { /* */ }
     location.reload();
   });

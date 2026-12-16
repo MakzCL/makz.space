@@ -133,6 +133,12 @@ export class SENDBackend extends DurableObject<Env> {
     }
     if (!this.ready || !this.ctx.container?.running || this.readyCommit !== this.env.SOURCE_COMMIT) this.starting ??= this.ensureReady().finally(() => {this.starting = undefined;});
     if (new URL(request.url).pathname === "/api/health" && !this.ready) {
+      // A fresh copy of this object finds the backend already running and is ready within a second:
+      // wait briefly instead of reporting "starting" for a backend that is up.
+      if (this.ctx.container?.running) await Promise.race([this.starting!.catch(() => {}), scheduler.wait(8000)]);
+      if (this.ready) {
+        try { return await this.ctx.container!.getTcpPort(3900).fetch("http://container/api/health", { signal: AbortSignal.timeout(2500) }); } catch { /* report starting */ }
+      }
       this.ctx.waitUntil(this.starting!.catch(error => console.error("startup_failed",error.message)));
       return Response.json({ok:false,status:"starting"},{status:503,headers:{"retry-after":"10"}});
     }
