@@ -1,5 +1,21 @@
 # SEND restore points
 
+## 2026-12-16: no more call kicks every 10 minutes, desktop 0.9.0
+
+| Layer | Restore point (before this release) |
+|---|---|
+| Backend (Worker `send-beta-api`) | version `c5a07245-31e3-495c-a368-3d92958debb0` (`SOURCE_COMMIT` `83b6e16`, download link 0.8.9), as released on 12-05 |
+| Web app (Pages `syndo-app`) | deployment `4b58042d` (`83b6e16`), as released on 12-05 |
+| Desktop feed | `syndo-desktop/latest-0.8.9.yml` (`SEND-Setup-0.8.9.exe` stays in the bucket) |
+| Source | branch `backup/pre-kick-fix-20261216` |
+
+The keep-awake health ping ran inside Vite's module loader, so a 503 from the Worker counted as a failed file load and the page reloaded, dropping people from voice about every 10 minutes. Fixed in three places: the ping catches its own error, the app only reloads for a really missing file and never during a call, and the Worker waits for a running backend instead of answering 503 "starting". Direct calls also keep signals that arrive before the call is ready (faster connects). Released IDs are added below once deployed.
+
+### Roll back
+1. Backend: Workers, `send-beta-api`, deploy `c5a07245` at 100%.
+2. Web app: Pages, `syndo-app`, rollback to `4b58042d`.
+3. Desktop: point the feed back at `latest-0.8.9.yml`.
+
 ## 2026-12-05: calls mend themselves after a connection blip, faster backend restarts, stream preview tile
 
 | Layer | Restore point (before this release) |
