@@ -27,6 +27,22 @@ const CAM = { maxBitrate: 1_500_000, maxFramerate: 30 };
 interface PState { cam: boolean; mic: boolean; share: boolean; shareAudio?: boolean; v?: number; watch?: string[] }
 interface MPeer { pc: RTCPeerConnection; stream: MediaStream; queued: RTCIceCandidateInit[]; offerer: boolean; audio: HTMLAudioElement; screenAudio: HTMLAudioElement; state: PState; analyser?: AnalyserNode; badSince?: number; lastTry?: number }
 
+/**
+ * Call messages that arrive before the call is ready. Joining tells everyone you're in straight away, and the people
+ * already in the call send their offer the moment they see you, often before your microphone and call token are
+ * ready. Those messages used to be dropped, so the link only came up after a retry (or, in older versions, never:
+ * "Voice connected" with no sound). They're kept here for a short while and handed to the call when it starts.
+ */
+const EARLY_MS = 20_000;
+let early: { d: any; at: number }[] = [];
+let listening: string | null = null;
+onEvent("CALL_SIGNAL", (d: any) => {
+  if (d?.channel_id && d.channel_id === listening) return;
+  const now = Date.now();
+  early = early.filter((x) => now - x.at < EARLY_MS).slice(-60);
+  early.push({ d, at: now });
+});
+
 export class MeshCall {
   peers = new Map<string, MPeer>();
   pendingIce = new Map<string, RTCIceCandidateInit[]>();
@@ -79,6 +95,12 @@ export class MeshCall {
     this.local ??= new MediaStream();
     useVoice.setState({ status: "connected" });
     this.off.push(onEvent("CALL_SIGNAL", (d: any) => { if (d.channel_id === this.channelId) this.onSignal(d.from, d.type, d.data); }));
+    listening = this.channelId;
+    this.off.push(() => { if (listening === this.channelId) listening = null; });
+    // Hand over what arrived while the call was getting ready, in order.
+    const now = Date.now(), mine = early.filter((x) => x.d.channel_id === this.channelId && now - x.at < EARLY_MS);
+    early = early.filter((x) => x.d.channel_id !== this.channelId);
+    void (async () => { for (const x of mine) await this.onSignal(x.d.from, x.d.type, x.d.data); })();
     // Meet whoever is (or comes) into the channel; drop whoever leaves.
     const unsub = useStore.subscribe((s, p) => { if (s.voice !== p.voice) this.meet(); });
     this.off.push(unsub);
