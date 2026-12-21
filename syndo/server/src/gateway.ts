@@ -281,26 +281,28 @@ async function onConnection(ws: WebSocket, req: IncomingMessage) {
     byUser.get(conn.userId)!.add(conn);
     if (!bySession.has(conn.sessionId)) bySession.set(conn.sessionId, new Set());
     bySession.get(conn.sessionId)!.add(conn);
-    if (first) {
-      status.set(conn.userId, sess.status);
-      const own = (await q<{ custom_status: CustomStatus | null }>("select custom_status from users where id = $1", [conn.userId]))[0];
-      if (own?.custom_status) customStatuses.set(conn.userId, own.custom_status); else customStatuses.delete(conn.userId);
-    }
+    const c = conn;
+    if (first) status.set(c.userId, sess.status);
+    // The user's data, who is online and the visible calls are independent: fetched at once.
+    const [ready, own, audience, visible] = await Promise.all([
+      buildReady(c.userId, c.sessionId, {}, []),
+      first ? q<{ custom_status: CustomStatus | null }>("select custom_status from users where id = $1", [c.userId]).then((r) => r[0]) : Promise.resolve(undefined),
+      presenceAudience(c.userId),
+      // Only voice states in channels this user can see.
+      Promise.all(voiceStates().filter(Boolean).map(async (v) => {
+        const ch = await getChannel(v.channel_id);
+        return ch && has(await permsFor(c.userId, ch), P.VIEW_CHANNEL) ? ({ ...v, user: await voiceUser(v.user_id) } as VoiceState) : null;
+      })).then((l) => l.filter((v): v is VoiceState => !!v)),
+    ]);
+    if (first) { if (own?.custom_status) customStatuses.set(c.userId, own.custom_status); else customStatuses.delete(c.userId); }
     const presences: Record<string, string> = {};
     const acts: Record<string, unknown> = {};
     const statuses: Record<string, unknown> = {};
-    for (const uid of await presenceAudience(conn.userId)) {
+    for (const uid of audience) {
       presences[uid] = presenceOf(uid); const a = activities.get(uid); if (a && presences[uid] !== "offline") acts[uid] = a;
       const cs = presences[uid] !== "offline" ? liveStatus(customStatuses.get(uid)) : null; if (cs) statuses[uid] = cs;
     }
-    const vs = voiceStates().filter(Boolean);
-    // Only voice states in channels this user can see.
-    const visible: VoiceState[] = [];
-    for (const v of vs) {
-      const ch = await getChannel(v.channel_id);
-      if (ch && has(await permsFor(conn.userId, ch), P.VIEW_CHANNEL)) visible.push({ ...v, user: await voiceUser(v.user_id) } as VoiceState);
-    }
-    sendRaw(conn, "READY", { ...(await buildReady(conn.userId, conn.sessionId, presences, visible)), activities: acts, custom_statuses: statuses });
+    sendRaw(c, "READY", { ...ready, presences, voice_states: visible, activities: acts, custom_statuses: statuses });
     if (first) await broadcastPresence(conn.userId);
   };
 

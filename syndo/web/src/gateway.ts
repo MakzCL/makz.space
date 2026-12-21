@@ -8,6 +8,7 @@ import { bundled, gatewayUrl } from "./origin.ts";
  * anything newer than their last known message (see actions.resyncOpenChannels),
  * so nothing is lost and nothing is duplicated (messages are keyed by id).
  */
+let readyOnce = false;
 let ws: WebSocket | null = null;
 let hb: number | null = null;
 let attempt = 0;
@@ -57,7 +58,7 @@ export function connectGateway() {
     if (f.t === "READY") {
       keepBackendAwake();
       const wasReconnect = attempt > 0 || useStore.getState().conn === "reconnecting";
-      attempt = 0;
+      attempt = 0; readyOnce = true;
       dispatch(f.t, f.d);
       if (wasReconnect) import("./actions.ts").then((a) => a.resyncOpenChannels());
       return;
@@ -72,7 +73,9 @@ export function connectGateway() {
     if (stopped || e.code === 4004) return;
     if (e.code === 4001) { import("./actions.ts").then((a) => a.signedOut()); return; }
     useStore.setState({ conn: "reconnecting" });
-    const delay = Math.min(30_000, 500 * 2 ** attempt) * (0.75 + Math.random() * 0.5);
+    // Still opening (no READY yet, e.g. the server is waking up): try again every second or so for the first
+    // half minute, so the app opens as soon as the server is back instead of sitting out a long backoff.
+    const delay = !readyOnce && attempt < 25 ? 900 + Math.random() * 300 : Math.min(30_000, 500 * 2 ** attempt) * (0.75 + Math.random() * 0.5);
     attempt++;
     reconnectTimer = window.setTimeout(connectGateway, delay);
   };

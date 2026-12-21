@@ -57,26 +57,39 @@ export const denoiseSupported = () => typeof AudioWorkletNode !== "undefined" &&
  * Returns the microphone track to send. With AI suppression on, that's a cleaned copy; stopping it also stops the
  * real microphone and frees the audio engine. Any failure falls back to the raw microphone so a call never goes silent.
  */
-export async function denoiseTrack(raw: MediaStreamTrack, s: Pick<VoiceSettings, "suppression" | "stereo">): Promise<MediaStreamTrack> {
-  if ((s.suppression !== "rnnoise" && s.suppression !== "deepfilter") || !denoiseSupported()) return raw;
+export async function denoiseTrack(raw: MediaStreamTrack, s: Pick<VoiceSettings, "suppression" | "stereo"> & { autoGainControl?: boolean }): Promise<MediaStreamTrack> {
+  const ai = (s.suppression === "rnnoise" || s.suppression === "deepfilter") && denoiseSupported();
+  const level = !!s.autoGainControl && typeof DynamicsCompressorNode !== "undefined";
+  if (!ai && !level) return raw;
   let ctx: AudioContext | null = null;
   try {
     ctx = new AudioContext({ sampleRate: 48000, latencyHint: "interactive" });
-    if (ctx.sampleRate !== 48000) throw new Error("RNNoise needs 48 kHz");
+    if (ai && ctx.sampleRate !== 48000) throw new Error("RNNoise needs 48 kHz");
     if (ctx.state !== "running") await Promise.race([ctx.resume(), new Promise((r) => setTimeout(r, 800))]).catch(() => {});
     if (ctx.state !== "running") throw new Error("audio engine suspended"); // a suspended engine would send silence
-    let node: AudioWorkletNode & { destroy?: () => void };
-    if (s.suppression === "deepfilter") {
+    let node: (AudioNode & { destroy?: () => void }) | null = null;
+    if (!ai) { /* leveler only */ }
+    else if (s.suppression === "deepfilter") {
       try { node = await deepFilterNode(ctx, s.stereo ? 2 : 1); }
       catch (e) { console.warn("DeepFilterNet unavailable, using RNNoise:", e); const a = await load(); await ctx.audioWorklet.addModule(a.worklet); node = new a.Node(ctx, { maxChannels: s.stereo ? 2 : 1, wasmBinary: a.wasm }); }
     } else { const a = await load(); await ctx.audioWorklet.addModule(a.worklet); node = new a.Node(ctx, { maxChannels: s.stereo ? 2 : 1, wasmBinary: a.wasm }); }
     const src = ctx.createMediaStreamSource(new MediaStream([raw]));
     const dest = ctx.createMediaStreamDestination(); dest.channelCount = s.stereo ? 2 : 1;
-    src.connect(node).connect(dest);
+    let tail: AudioNode = node ? src.connect(node) : src;
+    // Voice leveler (on with automatic gain control, the voice presets' default): evens out the voice and lifts it
+    // to the loudness people know from Discord. Normal speech comes out about 8 to 12 dB louder, loud voices stay
+    // about the same, and a limiter keeps peaks under clipping. Music presets turn gain control off and skip it.
+    if (level) {
+      const comp = new DynamicsCompressorNode(ctx, { threshold: -28, knee: 10, ratio: 2.5, attack: 0.005, release: 0.25 });
+      const lift = new GainNode(ctx, { gain: 1.8 });
+      const limit = new DynamicsCompressorNode(ctx, { threshold: -5, knee: 0, ratio: 20, attack: 0.001, release: 0.06 });
+      tail = tail.connect(comp).connect(lift).connect(limit);
+    }
+    tail.connect(dest);
     const out = dest.stream.getAudioTracks()[0]!;
     const c = ctx, stopOut = out.stop.bind(out);
     let done = false;
-    out.stop = () => { stopOut(); if (done) return; done = true; raw.stop(); try { node.destroy ? node.destroy() : node.disconnect(); } catch { /* */ } src.disconnect(); c.close().catch(() => {}); };
+    out.stop = () => { stopOut(); if (done) return; done = true; raw.stop(); try { node && (node.destroy ? node.destroy() : node.disconnect()); } catch { /* */ } src.disconnect(); c.close().catch(() => {}); };
     raw.addEventListener("ended", () => out.dispatchEvent(new Event("ended")));
     return out;
   } catch (e) {

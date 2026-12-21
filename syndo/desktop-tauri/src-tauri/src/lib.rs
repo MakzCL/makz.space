@@ -247,19 +247,21 @@ fn show_main<R: Runtime>(app: &AppHandle<R>) {
 }
 
 /* ------------------------------------------------------------ start-up -- */
-// A small window with the S drawing itself and a status line, like a game launcher, while the interface boots
-// hidden behind it. It hands over once the interface is connected, never sooner than SPLASH_MIN_MS so the
-// animation isn't cut off mid-draw.
+// A small window with the S spinning and a status line, like a game launcher, while the interface boots
+// hidden behind it. It hands over once the interface is connected, never sooner than SPLASH_MIN_MS so a fast
+// start doesn't just flash it.
 static STARTED: std::sync::OnceLock<std::time::Instant> = std::sync::OnceLock::new();
 static REVEALED: AtomicBool = AtomicBool::new(false);
-const SPLASH_MIN_MS: u64 = 1400;
+const SPLASH_MIN_MS: u64 = 800;
 
 fn show_splash<R: Runtime>(app: &AppHandle<R>) {
   STARTED.get_or_init(std::time::Instant::now);
   let _ = WebviewWindowBuilder::new(app, "splash", WebviewUrl::App("splash.html".into()))
     .title("SEND").inner_size(300.0, 340.0).resizable(false).maximizable(false).minimizable(false)
-    .decorations(false).shadow(true).center().focused(true)
-    .background_color(tauri::window::Color(14, 14, 13, 255))
+    // No system shadow: on Windows 11 it also draws a thin light border around the window. The window is
+    // transparent and the page draws its own rounded panel.
+    .decorations(false).shadow(false).transparent(true).center().focused(true)
+    .background_color(tauri::window::Color(0, 0, 0, 0))
     .build();
 }
 fn splash_text<R: Runtime>(app: &AppHandle<R>, text: Option<&str>) {
@@ -690,8 +692,9 @@ pub fn run() {
       let dl = handle.clone();
       app.deep_link().on_open_url(move |e| handle_links(&dl, e.urls().into_iter().map(|u| u.to_string())));
 
-      create_main(&handle)?;
+      // The start-up window first, so it is on screen while the app loads behind it.
       if !shell(&handle).cfg().start_hidden { show_splash(&handle); }
+      create_main(&handle)?;
 
       let menu = tray_menu(&handle)?;
       TrayIconBuilder::with_id("send")
