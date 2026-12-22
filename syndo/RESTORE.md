@@ -9,7 +9,9 @@
 | Desktop feed | `syndo-desktop/latest-0.9.0.yml` (`SEND-Setup-0.9.0.exe` stays in the bucket) |
 | Source | branch `backup/pre-loud-boot-20261222` |
 
-Voice leveler on the microphone (voice presets), start-up data built with parallel queries, quicker retries while the server wakes, and the desktop start-up window without the system border and with the S spinning and folding into a hexagon. This release changes backend code, so `SOURCE_COMMIT` moves and the backend restarts once. Released IDs are added below once deployed.
+Voice leveler on the microphone (voice presets), start-up data built with parallel queries, quicker retries while the server wakes, and the desktop start-up window without the system border and with the S spinning and folding into a hexagon. This release changes backend code, so `SOURCE_COMMIT` moves and the backend restarts once.
+
+Released: backend `4731c042-fb41-4eba-935f-494d3257f205` (`SOURCE_COMMIT` `ce5557e`, download link 0.9.1), web app `7c5e0dfb-3a95-4657-9474-4f5bb144696d` (`ce5557e`, the git build retried by hand; the CI backup deploy failed on a token permission), desktop 0.9.1 from CI build 51142005527 (feed switched by run 51150658382, `latest-0.9.0.yml` backed up).
 
 ### Roll back
 1. Backend: Workers, `send-beta-api`, deploy `d21ed703` at 100% (it carries `SOURCE_COMMIT` `83b6e16`, so the backend restarts on the old code).
