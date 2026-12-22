@@ -86,6 +86,19 @@ The key of the older `space.makz.dairyherd` (2.0-2.2, `releases/`) was lost.
 Android refuses to install them over the old version — and uninstalling
 deletes the app's records. Always back up before reinstalling.
 
+**Never generate a new key.** The owner keeps `mleczna-droga-release.keystore`
+and `keystore.properties` in a private Google Drive folder; ask them to attach
+both, put them in `android-app/` (gitignored) and check the certificate before
+building. Its SHA-256 must be
+`317cae4221b231aa5ad35313c38b301f7cf743b899f2a3db900a413f810e8075`.
+
+**Publishing an update.** 2.3.1 and later read
+`android-app/releases/latest.json` on the branch
+`claude/determined-lovelace-vg2ipo` (keep that branch) as well as
+`dairy-app/app/latest.json` in Supabase; the higher versionCode wins. 2.3 reads
+only the Supabase one. Commit the APK first, then `latest.json` with a link to
+that commit. Invite links download `dairy-app/app/MlecznaDroga-latest.apk`.
+
 ## Start it
 
 ```bash
