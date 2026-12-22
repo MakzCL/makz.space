@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { dayKey, diffDays, fromInputDateTime, toInputDateTime, addDays } from '../js/time.js';
-import {
+import { breedingNotices,
   searchAnimals, breedingStatus, inseminatedIn, awaitingResult, withdrawals, milkHolds, milkTotals, milkDay, todayItems, toCSV,
 } from '../js/logic.js';
 
@@ -187,4 +187,17 @@ test('after calving: typed-in last calving date works without a recorded calving
   const D = data({ animals: [cow('a', '1', { lastCalving: addDays('2026-11-14', -50) }), cow('h', '2', { type: 'heifer' })] });
   assert.equal(breedingStatus(D, D.animals[0], NOW).rebreed.days, 50);
   assert.equal(breedingStatus(D, D.animals[1], NOW).rebreed, null);
+});
+
+test('breeding notices: week before, day before, on the day, day after, week after; grouped; gone after insemination', () => {
+  const NOWK = dayKey(NOW, TZ);
+  const cow = (id, code, d) => ({ id, code, type: 'cow', sex: 'F', status: 'active', lastCalving: addDays(NOWK, -d) });
+  const D = { settings: { timeZone: TZ }, animals: [cow('a', '1', 10), cow('b', '2', 10), cow('c', '3', 90), cow('d', '4', 200)], events: [], exposures: [], tasks: [], milk: [] };
+  const n = breedingNotices(D, NOW);
+  assert.deepEqual(n.filter((x) => x.ids.includes('a')).map((x) => [x.offset, x.day]), [-7, -1, 0, 1, 7].map((o) => [o, addDays(NOWK, 80 + o)]));
+  assert.deepEqual(n.find((x) => x.offset === -7).codes, ['1', '2']);
+  assert.deepEqual(n.filter((x) => x.ids.includes('c')).map((x) => x.offset), [0, 1, 7]);
+  assert.equal(n.filter((x) => x.ids.includes('d')).length, 0);
+  D.events.push({ id: 'e', animalId: 'c', kind: 'ai', at: new Date(NOW).toISOString() });
+  assert.equal(breedingNotices(D, NOW).filter((x) => x.ids.includes('c')).length, 0);
 });

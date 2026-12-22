@@ -3,7 +3,7 @@ import { D, S, tz, periodRange } from '../store.js';
 import * as db from '../db.js';
 import { inseminatedIn, awaitingResult, pregnantList, rebreedList, animalLabel, sireLabel, prospectiveCalving } from '../logic.js';
 import { fmtDay, fmtDateTime, diffDays, todayKey, inText, dayKey, agoText } from '../time.js';
-import { periodChips, empty, calvingText, breedingHeadline, codeSize } from '../components.js';
+import { periodChips, empty, calvingText, breedingHeadline, codeSize, breedWhen, breedMini } from '../components.js';
 import { recordExposure, recordPregCheck, setCheckReminder, recordInsemination, recordHeat } from '../actions.js';
 import { t, plural } from '../i18n.js';
 import { thumb } from '../photos.js';
@@ -39,7 +39,7 @@ export function breedingView(tab = 'awaiting') {
         const sub = r.phase === 'rest' ? t('resting until {date}', { date: fmtDay(r.earliest) })
           : r.phase === 'window' ? t('inseminate by {date} ({when})', { date: fmtDay(r.target), when: inText(diffDays(today, r.target)) })
             : t('injections / heat synchronisation');
-        return rowLink(a, html`<strong data-testid="rebreed-days" class="${r.phase === 'late' ? 'overdue' : ''}">${t('day {n} after calving', { n: r.days })}</strong>${r.nextHeat ? ` · ${t('heat about {date}', { date: fmtDay(r.nextHeat) })}` : ''}`,
+        return rowLink(a, html`<strong data-testid="rebreed-days" class="${r.phase === 'late' ? 'overdue' : ''}">${breedWhen(r)}</strong>${breedMini(r)}<span class="row-extra">${t('day {n} after calving', { n: r.days })}${r.nextHeat ? ` · ${t('heat about {date}', { date: fmtDay(r.nextHeat) })}` : ''}</span>`,
           sub, r.phase === 'rest' ? '' : html`<span class="brow-acts"><button type="button" class="btn small" data-act="insem" data-id="${a.id}">${t('Inseminate')}</button>
             <button type="button" class="btn small ghost" data-act="heat" data-id="${a.id}">${t('Heat seen')}</button></span>`);
       }) : empty('No cows waiting to be bred after calving.')}`;

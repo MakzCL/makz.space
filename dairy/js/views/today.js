@@ -2,7 +2,7 @@ import { html } from '../ui.js';
 import { D, S, ui, periodRange, tz } from '../store.js';
 import { searchAnimals, inseminatedIn, awaitingResult, todayItems, milkTotals, animalLabel } from '../logic.js';
 import { fmtDay, inText, agoText, fmtLong, todayKey, partsIn } from '../time.js';
-import { animalRow, holdText, periodChips, periodLabel, L, money, breedingHeadline, treatmentsN, emptyState } from '../components.js';
+import { animalRow, holdText, periodChips, periodLabel, L, money, breedingHeadline, treatmentsN, emptyState, breedWhen } from '../components.js';
 import { editAnimal, editTask, completeTask, recordExposure } from '../actions.js';
 import { milkForm, collectionForm } from './milk.js';
 import { t, plural } from '../i18n.js';
@@ -11,6 +11,7 @@ import { icon } from '../icons.js';
 import * as db from '../db.js';
 import { syncPill } from './syncview.js';
 import { updateBanner } from './updateview.js';
+import { notifyBanner, notifyActions } from './notifyview.js';
 import { farmScene } from '../art.js';
 import * as chat from '../chat.js';
 import { milkHolds } from '../logic.js';
@@ -59,8 +60,8 @@ function itemHtml(it) {
     case 'rebreed': {
       const r = it.st.rebreed;
       const heat = r.nextHeat ? ` · ${t('heat about {date}', { date: fmtDay(r.nextHeat) })}` : '';
-      return item({ tone: 'calm', ico: 'heart', k: t('To breed'), code, href, testid: 'today-rebreed',
-        sub: `${t('day {n} after calving', { n: r.days })} · ${t('inseminate by {date} ({when})', { date: fmtDay(r.target), when: inText(it.days) })}${heat}` });
+      return item({ tone: it.days <= 7 ? 'warn' : 'calm', ico: 'heart', k: breedWhen(r), code, href, testid: 'today-rebreed',
+        sub: `${t('day {n} after calving', { n: r.days })} · ${t('Breed by {date}', { date: fmtDay(r.target) })}${heat}` });
     }
     case 'checkSoon':
       return item({ tone: 'calm', ico: 'pulse', k: t('Pregnancy check'), code, href, sub: `${fmtDay(it.st.checkDue)} (${inText(it.days)})` });
@@ -131,6 +132,7 @@ export function todayView() {
 
 
     ${updateBanner()}
+    ${notifyBanner()}
     ${hasSample ? html`<div class="sample-banner">${icon('sun')}<span>${t('You are looking at sample data (marked “Sample”).')} <a href="#/data">${t('Remove sample data')}</a></span></div>` : ''}
 
     ${holds.length ? html`<section aria-label="${t('Milk holds')}" class="list">${holds.map(itemHtml)}</section>` : ''}
@@ -182,6 +184,7 @@ export function todayView() {
     ${recordCount && (backupDays == null || backupDays > 14) ? html`<p class="backup-nag">${icon('download')}<span>${backupDays == null ? t('No backup yet.') : t('Last backup {ago}.', { ago: agoText(backupDays) })} <a href="#/data">${t('Back up now')}</a></span></p>` : ''}
     `,
     actions: {
+      ...notifyActions,
       kb() { ui.kb = ui.kb === 'numeric' ? 'text' : 'numeric'; const i = document.getElementById('find'); i.inputMode = ui.kb; document.querySelector('[data-act=kb]').textContent = ui.kb === 'numeric' ? 'ABC' : '123'; i.blur(); i.focus(); },
       addWithCode: (d) => editAnimal(null, { code: d.code }),
       taskDone: (d) => completeTask(db.get('tasks', d.id)),

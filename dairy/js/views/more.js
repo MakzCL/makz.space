@@ -15,6 +15,7 @@ import { createFirstOwner, currentUser, isAdmin, lock, users } from '../auth.js'
 import * as sync from '../sync.js';
 import { deviceLabel, syncPill } from './syncview.js';
 import { icon } from '../icons.js';
+import { notifyCard, notifyActions } from './notifyview.js';
 import { updateCard, updateActions } from './updateview.js';
 
 export const LANGS = [['en', 'English'], ['pl', 'Polski']];
@@ -210,8 +211,9 @@ export function settingsView() {
     <dt>${tr('First pregnancy check')}</dt><dd>${tr('{n} days after service', { n: s.firstCheckDays })}</dd><dt>${tr('Recheck inconclusive')}</dt><dd>${tr('after {n} days', { n: s.recheckDays })}</dd>
     <dt>${tr('After calving')}</dt><dd>${tr('rest {a} days, inseminate by day {b}', { a: s.waitDays, b: s.serviceTargetDays })}</dd>
     <dt>${tr('Default milk total')}</dt><dd>${tr(MILK_SOURCES[s.defaultMilkSource])}</dd></dl>
+    ${notifyCard()}
     ${updateCard()}`,
-    actions: { open: () => openSettingsForm(), ...updateActions },
+    actions: { open: () => openSettingsForm(), ...updateActions, ...notifyActions },
   };
 }
 

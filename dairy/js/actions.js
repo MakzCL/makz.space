@@ -480,6 +480,19 @@ export function editAnimal(existing, preset = {}) {
   });
 }
 
+/** The date a cow last calved, for cows added without their history. */
+export function setLastCalving(a) {
+  openForm({
+    title: 'Last calving', header: cowBanner(a), tz: tz(), recordId: a.id, values: { lastCalving: a.lastCalving || '' },
+    fields: [{ name: 'lastCalving', label: 'Calving date', type: 'date', required: true }],
+    async onSubmit(v) {
+      if (v.lastCalving > todayKey(tz())) throw new Error(tr('The date cannot be in the future.'));
+      await db.put('animals', { ...db.get('animals', a.id), lastCalving: v.lastCalving });
+      return tr('Animal updated');
+    },
+  });
+}
+
 export function editTask(existing, preset = {}) {
   const all = D().animals.filter(isActive).sort((a, b) => String(a.code).localeCompare(String(b.code), undefined, { numeric: true }));
   openForm({

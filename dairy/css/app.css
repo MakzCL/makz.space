@@ -856,3 +856,8 @@ body { background: var(--bg); }
   .coat-cow { --coat: #2a3a30; } .coat-heifer { --coat: #3a3128; } .coat-calf { --coat: #3a3425; } .coat-bull { --coat: #6b655c; } .coat-steer { --coat: #37302a; }
 }
 @media (max-width: 380px) { .bottom-nav .dot { left: 50%; } }
+
+/* countdown to breeding, in lists */
+.mini-bar { display: block; height: 5px; max-width: 190px; margin: 5px 0 3px; border-radius: 99px; background: var(--surface-3); overflow: hidden; }
+.mini-bar > span { display: block; height: 100%; border-radius: 99px; background: var(--brand); }
+.mini-bar.near > span { background: #e08a1e; } .mini-bar.late > span { background: var(--danger-strong); }

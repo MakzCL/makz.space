@@ -241,6 +241,26 @@ export function rebreedList(D, now = Date.now()) {
     .sort((x, y) => y.st.rebreed.days - x.st.rebreed.days);
 }
 
+/** Days around the breeding date on which the farmer is notified (0 = the day itself). */
+export const NOTICE_OFFSETS = [-7, -1, 0, 1, 7];
+
+/** Upcoming breeding notices, cows with the same day and kind together. */
+export function breedingNotices(D, now = Date.now()) {
+  const today = todayKey(settingsOf(D).timeZone, now);
+  const map = new Map();
+  for (const { animal, st } of rebreedList(D, now)) {
+    for (const offset of NOTICE_OFFSETS) {
+      const day = addDays(st.rebreed.target, offset);
+      if (day < today) continue;
+      const key = `${day}|${offset}`;
+      if (!map.has(key)) map.set(key, { day, offset, ids: [], codes: [] });
+      map.get(key).ids.push(animal.id);
+      map.get(key).codes.push(animalLabel(animal));
+    }
+  }
+  return [...map.values()].sort((a, b) => a.day.localeCompare(b.day) || a.offset - b.offset);
+}
+
 /** Calving estimate for an animal that is still awaiting a result ("if pregnant"). */
 export function prospectiveCalving(D, st) {
   const S = settingsOf(D);
@@ -462,7 +482,7 @@ export function todayItems(D, now = Date.now()) {
       const r = st.rebreed;
       const d = diffDays(today, r.target);
       if (r.phase === 'late') items.push({ type: 'rebreedLate', animal: a, st, days: d, prio: 1 });
-      else items.push({ type: 'rebreed', animal: a, st, days: d, prio: r.nextHeat && diffDays(today, r.nextHeat) <= 2 ? 2 : 5 });
+      else items.push({ type: 'rebreed', animal: a, st, days: d, prio: r.nextHeat && diffDays(today, r.nextHeat) <= 2 || d <= 7 ? 2 : 5 });
     }
     if (st.state === 'pregnant' && st.calving) {
       const d = diffDays(today, st.calving.from);

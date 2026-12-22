@@ -161,7 +161,7 @@ export function animalView(id) {
     </section>`,
     actions: {
       back: (d, e) => { if (history.length > 1) { e.preventDefault(); history.back(); } },
-      insem: () => A.recordInsemination(a), heat: () => A.recordHeat(a), preg: () => A.recordPregCheck(a),
+      lastCalving: () => A.setLastCalving(a), insem: () => A.recordInsemination(a), heat: () => A.recordHeat(a), preg: () => A.recordPregCheck(a),
       natural: () => A.recordNatural(a), reminder: () => A.setCheckReminder(a), dryoff: () => A.recordDryOff(a),
       calving: () => A.recordCalving(a), loss: () => A.recordLoss(a), treat: () => A.recordTreatment(a),
       health: () => A.recordHealth(a), vacc: () => A.recordVaccination(a), move: () => A.recordMovement(a),

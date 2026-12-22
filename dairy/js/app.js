@@ -1,3 +1,4 @@
+import { startNotify } from './notify.js';
 import * as db from './db.js';
 import { html, dropSheet, sheetIsOpen, toast, openSheet } from './ui.js';
 import { milkForm, collectionForm } from './views/milk.js';
@@ -226,6 +227,7 @@ async function boot() {
     window.Capacitor.nativePromise('App', 'getLaunchUrl', {}).then((r) => { if (r?.url && takeJoinCode(r.url)) offerJoin(); }).catch(() => {});
     window.Capacitor.addListener?.('App', 'appUrlOpen', (e) => { if (takeJoinCode(e.url)) offerJoin(); });
   }
+  startNotify();
   onUpdate(() => render());
   autoCheck();
   onStatus(() => {

@@ -30,14 +30,22 @@ export function holdBanner(a, { compact = false } = {}) {
   </div>`;
 }
 
+/** "Breeding in 38 days" / "Breeding today" / "Breeding 5 days overdue", counted from calving. */
+export const breedWhen = (r) => t('Breeding {when}', { when: inText(r.targetDays - r.days) });
+
+/** The slim countdown bar in lists. */
+export function breedMini(r) {
+  return html`<span class="mini-bar ${r.phase === 'late' ? 'late' : r.targetDays - r.days <= 7 ? 'near' : ''}" aria-hidden="true"><span style="width:${Math.max(3, Math.min(100, Math.round((r.days / r.targetDays) * 100)))}%"></span></span>`;
+}
+
 /** One-line breeding status, the headline after an insemination. */
 export function breedingHeadline(a, st = breedingStatus(D(), a)) {
   const l = st.latest;
   if (st.rebreed) {
     const r = st.rebreed;
     return {
-      main: t('Calved {ago}', { ago: agoText(r.days) }),
-      sub: `${fmtDay(r.calved)} · ${t('day {n} after calving', { n: r.days })}`,
+      main: breedWhen(r),
+      sub: `${t('Calved {ago}', { ago: agoText(r.days) })} · ${fmtDay(r.calved)}`,
     };
   }
   if (!l) return { main: isFemale(a) ? t('No breeding recorded') : '', sub: '' };
@@ -91,7 +99,7 @@ function rebreedBar(r) {
   const mark = Math.round((r.waitDays / r.targetDays) * 100);
   return html`<div class="cycle ${r.phase === 'late' ? 'late' : ''}" role="img" aria-label="${t('Day {n}', { n: r.days })} / ${r.targetDays}">
     <div class="cycle-bar"><span style="width:${pct}%"></span><i class="cycle-mark" style="left:${mark}%"></i></div>
-    <div class="cycle-legend"><span>${t('Day {n}', { n: r.days })}</span><span>${t('Breed from day {a}, by day {b}', { a: r.waitDays, b: r.targetDays })}</span></div></div>`;
+    <div class="cycle-legend"><span>${t('Day {n} of {total}', { n: r.days, total: r.targetDays })}</span><span>${t('Breed by {date}', { date: fmtDay(r.target) })}</span></div></div>`;
 }
 
 function rebreedLines(r) {
@@ -140,6 +148,11 @@ export function breedingCard(a) {
     ${l && (st.state === 'open' || st.state === 'lost') ? html`<p class="muted small">${t(st.state === 'open' ? 'Last service {date}: open (not pregnant).' : 'Last service {date}: pregnancy lost.', { date: fmtDay(l.start) })}</p>` : ''}
   </div>`;
   }
+  if (a.type === 'cow' && isActive(a) && !st.lastCalving && st.state !== 'awaiting' && st.state !== 'pregnant') {
+    return html`<div class="card breeding"><div class="breeding-top"><span class="breeding-ico">${icon('baby')}</span>
+      <div><p class="headline">${t('When did she last calve?')}</p><p class="sub">${t('Enter the date and the app counts the days to the next breeding.')}</p></div></div>
+      <button type="button" class="btn primary" data-act="lastCalving" data-testid="ask-calving">${t('Enter calving date')}</button></div>`;
+  }
   if (!st.latest) return html`<div class="card breeding empty-breeding">${icon('heart')}<p class="muted">${h.main}</p></div>`;
   const pc = st.state === 'awaiting' ? prospectiveCalving(D(), st) : null;
   const src = st.calving?.source === 'vet' ? ` (${t('vet estimate')})` : st.calving?.source === 'exposure' ? ` (${t('from bull exposure window')})` : '';
@@ -175,7 +188,7 @@ export function rowStatus(a, w = withdrawals(D(), a.id)) {
   if (st.state === 'pregnant') return html`<span class="pill green">${t('Pregnant')}</span>`;
   if (st.rebreed) {
     const p = st.rebreed.phase;
-    return html`<span class="pill ${p === 'late' ? 'red' : p === 'window' ? 'orange' : 'blue'}">${t(p === 'late' ? 'Not bred' : p === 'window' ? 'To breed' : 'Fresh')} · ${st.rebreed.days}</span>`;
+    return html`<span class="pill ${p === 'late' ? 'red' : p === 'window' ? 'orange' : 'blue'}">${t(p === 'late' ? 'Not bred' : p === 'window' ? 'To breed' : 'In milk')}</span>`;
   }
   if (st.state === 'awaiting') return html`<span class="pill orange">${t('To check')}</span>`;
   if (st.state === 'open' || st.state === 'lost') return html`<span class="pill grey">${t('Open')}</span>`;
@@ -185,6 +198,8 @@ export function rowStatus(a, w = withdrawals(D(), a.id)) {
 
 export function animalRow(a, extra = '') {
   const w = withdrawals(D(), a.id);
+  const rb = isActive(a) && isFemale(a) ? breedingStatus(D(), a).rebreed : null;
+  if (rb) extra = html`<span class="${rb.phase === 'late' ? 'overdue' : ''}">${breedWhen(rb)}</span>${breedMini(rb)}`;
   return html`<a class="row" href="#/animal/${a.id}" data-testid="animal-row">
     ${thumb(a)}
     <span class="row-main"><span class="row-id"><span class="row-code ${codeSize(animalLabel(a))}">${animalLabel(a)}</span>${a.tag && a.tag !== a.code ? html`<span class="row-tag">${a.tag}</span>` : ''}</span>
