@@ -1,0 +1,15 @@
+{
+  "_note": "All times are seconds, LOCAL to each shot. 120 BPM: a beat is 0.5 s. Synced to audio/final/cues.json (global time minus shot start).",
+  "fps": 24, "beat": 0.5, "shutter": 0.5,
+  "M1": { "start": 14.0, "dur": 5.0, "pops": [0, 0.25, 0.5, 1.0, 1.5, 2.0], "popDur": 0.55,
+    "wordIn": [1.5, 2.0], "letterStagger": 0.028, "speak": [[0,0,0.9],[1,0.75,1.4],[3,1.5,1.9],[5,2.0,2.45],[0,2.5,2.95],[4,3.0,3.45],[2,3.5,3.95],[1,3.25,3.6],[3,2.75,3.2]],
+    "titleOut": 3.9, "appIn": 3.7, "dive": [3.75, 4.55], "shareClick": 4.5, "dialog": 4.5 },
+  "M2": { "start": 19.0, "dur": 5.0, "click": 0.5, "confirm": 0.56, "expand": [0.56, 1.0], "words": [1.0, 1.5, 2.0], "wordsOut": 2.85,
+    "pullback": [3.0, 3.85], "stripPops": [3.5, 3.5625, 3.625, 3.6875, 3.75], "flip": [4.5, 5.0], "gameT0": -0.5 },
+  "M3": { "start": 24.0, "dur": 5.0, "land": 0.42, "changes": [0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5],
+    "themes": ["glass", "frost", "paper", "neon", "terminal", "soft", "panorama", "hive", "canvas", "glass"],
+    "wipeDur": 0.4, "words": [0.5, 1.0, 1.5], "dive": [4.5, 5.0] },
+  "M4": { "start": 29.0, "dur": 4.0, "type": [0.0, 0.08, 0.17, 0.33], "pops": [0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0, 2.25, 2.5, 2.625, 2.75, 2.875, 3.0, 3.125, 3.25, 3.375, 3.5, 3.625, 3.75, 3.875],
+    "words": [1.5, 2.0], "final": 3.875 },
+  "M5": { "start": 36.0, "dur": 5.0, "lock": 1.0, "open": 1.5, "land": 2.0, "words": [2.5, 3.1], "really": 4.25 }
+}
