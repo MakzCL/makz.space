@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mleczna Droga – aplikacja dla hodowców krów mlecznych</title>
+<meta name="description" content="Aplikacja na Androida dla gospodarstwa mlecznego. Liczy dni od wycielenia do krycia, przypomina o terminach, pilnuje karencji i zapisuje mleko. Działa bez internetu.">
+<meta name="theme-color" content="#a9d3ea">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mleczna-droga.pages.dev/">
+<meta property="og:title" content="Mleczna Droga – aplikacja dla hodowców krów mlecznych">
+<meta property="og:description" content="Wiesz, kiedy kryć każdą krowę. Pobierz aplikację na Androida.">
+<meta property="og:image" content="https://mleczna-droga.pages.dev/img/og.png">
+<meta property="og:locale" content="pl_PL">
+<link rel="icon" href="/img/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/img/icon-192.png">
+<link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="hero">
+  <nav class="wrap bar">
+    <a class="brand" href="#top"><img src="/img/icon.svg" alt="" width="40" height="40">Mleczna Droga</a>
+    <button type="button" id="lang" lang="en">English</button>
+  </nav>
+  <div class="wrap hero-in" id="top">
+    <div class="say">
+      <h1 data-t="h1">Wiesz, kiedy kryć każdą krowę</h1>
+      <p class="lead" data-t="lead">Mleczna Droga liczy dni od wycielenia, przypomina o kryciu i pilnuje karencji. Całe stado masz w telefonie, także bez internetu.</p>
+      <a class="btn" data-dl href="https://lqlcsfgfsosavolujnku.supabase.co/storage/v1/object/public/dairy-app/app/MlecznaDroga-latest.apk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 20h16"/></svg><span data-t="dl">Pobierz na Androida</span></a>
+      <p class="meta"><span id="ver"></span><a href="#instalacja" data-t="how">Jak zainstalować?</a></p>
+      <p class="note" id="ios" hidden data-t="ios">Masz iPhone’a? Ta aplikacja działa tylko na telefonach z Androidem.</p>
+    </div>
+    <div class="phones">
+      <img class="ph back" src="/img/herd.webp" width="780" height="1600" alt="Lista stada: przy każdej krowie dojnej pasek z liczbą dni do krycia" data-alt="aHerd">
+      <img class="ph" src="/img/today.webp" width="780" height="1600" alt="Ekran główny aplikacji: stado, rozród, zdrowie i mleko" data-alt="aToday">
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="calc">
+  <div class="wrap">
+    <h2 data-t="cH">Kiedy krowa się wycieliła?</h2>
+    <p data-t="cP">Wpisz datę i zobacz, kiedy aplikacja przypomni o kryciu. Termin to 90 dni od wycielenia.</p>
+    <label for="d" data-t="cL">Data wycielenia</label>
+    <input id="d" type="date">
+    <p class="big" id="res" aria-live="polite"></p>
+    <div class="track" aria-hidden="true"><i id="fill"></i><b></b></div>
+    <ol id="marks"></ol>
+  </div>
+</section>
+
+<section class="feat wrap">
+  <article><img class="ph" src="/img/cow.webp" width="780" height="1600" loading="lazy" alt="Karta krowy: krycie za 38 dni, dzień 52 z 90" data-alt="aCow"><div><h2 data-t="f1h">Przy krowie widać, co zrobić</h2><p data-t="f1p">Ile dni od wycielenia, do kiedy kryć i kiedy spodziewać się następnej rui. Po inseminacji aplikacja sama przechodzi do badania cielności.</p></div></article>
+  <article><img class="ph" src="/img/todo.webp" width="780" height="1600" loading="lazy" alt="Lista Do zrobienia: zaległe badania, krycia, wycielenia i zasuszenia" data-alt="aTodo"><div><h2 data-t="f2h">Jedna lista na cały dzień</h2><p data-t="f2p">Badania, krycia, zasuszenia i wycielenia w jednym miejscu. Zaległe są na górze.</p></div></article>
+  <article><img class="ph" src="/img/milk.webp" width="780" height="1600" loading="lazy" alt="Ekran Mleko z ostrzeżeniem o wstrzymaniu mleka" data-alt="aMilk"><div><h2 data-t="f3h">Mleko z karencją nie umknie</h2><p data-t="f3p">Po leczeniu na czerwono widać, której krowy mleka nie oddawać i do kiedy. Zapiszesz też udoje, sprzedaż i wpłaty.</p></div></article>
+</section>
+
+<section class="more">
+  <div class="wrap">
+    <h2 data-t="mH">Zrobiona do pracy w oborze</h2>
+    <dl>
+      <div><dt data-t="m1h">Działa bez internetu</dt><dd data-t="m1p">Dane są w Twoim telefonie. Zasięg nie jest potrzebny.</dd></div>
+      <div><dt data-t="m2h">Kilka telefonów, jedno stado</dt><dd data-t="m2p">Jeśli chcesz, włącz synchronizację i zaproś domowników lub pracowników. W aplikacji jest też czat i rozmowy.</dd></div>
+      <div><dt data-t="m3h">Zdjęcia krów</dt><dd data-t="m3p">Dodaj zdjęcie, żeby od razu poznać, o którą chodzi.</dd></div>
+      <div><dt data-t="m4h">Logowanie PIN-em</dt><dd data-t="m4p">Każdy ma swoje konto. Obcy nie zajrzy do danych.</dd></div>
+      <div><dt data-t="m5h">Kopia zapasowa</dt><dd data-t="m5p">Zapisz całe gospodarstwo do jednego pliku i przenieś na nowy telefon.</dd></div>
+      <div><dt data-t="m6h">Po polsku i po angielsku</dt><dd data-t="m6p">Duże przyciski, jasny i ciemny ekran.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="inst wrap" id="instalacja">
+  <div>
+    <h2 data-t="iH">Jak zainstalować</h2>
+    <p data-t="iP">Aplikacji nie ma w Sklepie Play, więc telefon zapyta o zgodę. To normalne przy instalacji z pliku.</p>
+    <ol>
+      <li data-t="i1">Otwórz tę stronę na telefonie i naciśnij „Pobierz na Androida”.</li>
+      <li data-t="i2">Otwórz pobrany plik. Jeśli telefon zapyta, zezwól przeglądarce na instalowanie aplikacji.</li>
+      <li data-t="i3">Naciśnij „Zainstaluj” i otwórz Mleczną Drogę.</li>
+      <li data-t="i4">Wybierz „Nowe gospodarstwo”. Jeśli masz kod zaproszenia, wybierz „Dołącz do gospodarstwa z kodem”.</li>
+    </ol>
+    <details><summary data-t="q1">Samsung blokuje instalację</summary><p data-t="a1">Wejdź w Ustawienia → Zabezpieczenia i prywatność → Automatyczna blokada i wyłącz ją na czas instalacji. Potem możesz ją włączyć z powrotem.</p></details>
+    <details><summary data-t="q2">Mam starszą wersję (2.2)</summary><p data-t="a2">Nowa wersja instaluje się obok starej. W starej wybierz Więcej → Kopia zapasowa i przywracanie → Pobierz pełną kopię, a w menu udostępniania „Mleczna Droga 2.3”. Starą usuń dopiero, gdy zobaczysz wszystkie krowy w nowej.</p></details>
+    <details><summary data-t="q3">Jak dostanę nowe wersje?</summary><p data-t="a3">Aplikacja sama sprawdza, czy jest nowsza wersja, i proponuje aktualizację. Dane zostają.</p></details>
+  </div>
+  <figure class="qr"><svg viewBox="0 0 35 35" role="img" aria-label="QR: mleczna-droga.pages.dev"><path d="M3 3h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM6 3h1v1h-1zM7 3h1v1h-1zM8 3h1v1h-1zM9 3h1v1h-1zM11 3h1v1h-1zM12 3h1v1h-1zM15 3h1v1h-1zM16 3h1v1h-1zM17 3h1v1h-1zM18 3h1v1h-1zM22 3h1v1h-1zM23 3h1v1h-1zM25 3h1v1h-1zM26 3h1v1h-1zM27 3h1v1h-1zM28 3h1v1h-1zM29 3h1v1h-1zM30 3h1v1h-1zM31 3h1v1h-1zM3 4h1v1h-1zM9 4h1v1h-1zM11 4h1v1h-1zM12 4h1v1h-1zM14 4h1v1h-1zM15 4h1v1h-1zM16 4h1v1h-1zM19 4h1v1h-1zM20 4h1v1h-1zM23 4h1v1h-1zM25 4h1v1h-1zM31 4h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM7 5h1v1h-1zM9 5h1v1h-1zM15 5h1v1h-1zM19 5h1v1h-1zM23 5h1v1h-1zM25 5h1v1h-1zM27 5h1v1h-1zM28 5h1v1h-1zM29 5h1v1h-1zM31 5h1v1h-1zM3 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM7 6h1v1h-1zM9 6h1v1h-1zM11 6h1v1h-1zM12 6h1v1h-1zM13 6h1v1h-1zM14 6h1v1h-1zM15 6h1v1h-1zM17 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM25 6h1v1h-1zM27 6h1v1h-1zM28 6h1v1h-1zM29 6h1v1h-1zM31 6h1v1h-1zM3 7h1v1h-1zM5 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1zM9 7h1v1h-1zM13 7h1v1h-1zM17 7h1v1h-1zM19 7h1v1h-1zM20 7h1v1h-1zM22 7h1v1h-1zM23 7h1v1h-1zM25 7h1v1h-1zM27 7h1v1h-1zM28 7h1v1h-1zM29 7h1v1h-1zM31 7h1v1h-1zM3 8h1v1h-1zM9 8h1v1h-1zM12 8h1v1h-1zM15 8h1v1h-1zM16 8h1v1h-1zM18 8h1v1h-1zM19 8h1v1h-1zM22 8h1v1h-1zM23 8h1v1h-1zM25 8h1v1h-1zM31 8h1v1h-1zM3 9h1v1h-1zM4 9h1v1h-1zM5 9h1v1h-1zM6 9h1v1h-1zM7 9h1v1h-1zM8 9h1v1h-1zM9 9h1v1h-1zM11 9h1v1h-1zM13 9h1v1h-1zM15 9h1v1h-1zM17 9h1v1h-1zM19 9h1v1h-1zM21 9h1v1h-1zM23 9h1v1h-1zM25 9h1v1h-1zM26 9h1v1h-1zM27 9h1v1h-1zM28 9h1v1h-1zM29 9h1v1h-1zM30 9h1v1h-1zM31 9h1v1h-1zM11 10h1v1h-1zM14 10h1v1h-1zM18 10h1v1h-1zM19 10h1v1h-1zM20 10h1v1h-1zM21 10h1v1h-1zM23 10h1v1h-1zM3 11h1v1h-1zM5 11h1v1h-1zM6 11h1v1h-1zM8 11h1v1h-1zM9 11h1v1h-1zM10 11h1v1h-1zM13 11h1v1h-1zM14 11h1v1h-1zM15 11h1v1h-1zM16 11h1v1h-1zM18 11h1v1h-1zM20 11h1v1h-1zM21 11h1v1h-1zM22 11h1v1h-1zM25 11h1v1h-1zM28 11h1v1h-1zM30 11h1v1h-1zM31 11h1v1h-1zM4 12h1v1h-1zM7 12h1v1h-1zM11 12h1v1h-1zM12 12h1v1h-1zM13 12h1v1h-1zM16 12h1v1h-1zM17 12h1v1h-1zM18 12h1v1h-1zM21 12h1v1h-1zM22 12h1v1h-1zM23 12h1v1h-1zM25 12h1v1h-1zM26 12h1v1h-1zM27 12h1v1h-1zM31 12h1v1h-1zM8 13h1v1h-1zM9 13h1v1h-1zM11 13h1v1h-1zM12 13h1v1h-1zM13 13h1v1h-1zM14 13h1v1h-1zM16 13h1v1h-1zM19 13h1v1h-1zM21 13h1v1h-1zM25 13h1v1h-1zM27 13h1v1h-1zM29 13h1v1h-1zM30 13h1v1h-1zM3 14h1v1h-1zM4 14h1v1h-1zM7 14h1v1h-1zM8 14h1v1h-1zM12 14h1v1h-1zM19 14h1v1h-1zM21 14h1v1h-1zM23 14h1v1h-1zM31 14h1v1h-1zM4 15h1v1h-1zM6 15h1v1h-1zM7 15h1v1h-1zM9 15h1v1h-1zM10 15h1v1h-1zM11 15h1v1h-1zM13 15h1v1h-1zM17 15h1v1h-1zM18 15h1v1h-1zM20 15h1v1h-1zM28 15h1v1h-1zM29 15h1v1h-1zM7 16h1v1h-1zM10 16h1v1h-1zM13 16h1v1h-1zM15 16h1v1h-1zM17 16h1v1h-1zM19 16h1v1h-1zM20 16h1v1h-1zM22 16h1v1h-1zM25 16h1v1h-1zM29 16h1v1h-1zM30 16h1v1h-1zM31 16h1v1h-1zM4 17h1v1h-1zM6 17h1v1h-1zM7 17h1v1h-1zM8 17h1v1h-1zM9 17h1v1h-1zM13 17h1v1h-1zM16 17h1v1h-1zM18 17h1v1h-1zM19 17h1v1h-1zM21 17h1v1h-1zM22 17h1v1h-1zM23 17h1v1h-1zM24 17h1v1h-1zM26 17h1v1h-1zM29 17h1v1h-1zM30 17h1v1h-1zM31 17h1v1h-1zM6 18h1v1h-1zM11 18h1v1h-1zM12 18h1v1h-1zM13 18h1v1h-1zM14 18h1v1h-1zM15 18h1v1h-1zM17 18h1v1h-1zM19 18h1v1h-1zM22 18h1v1h-1zM23 18h1v1h-1zM24 18h1v1h-1zM25 18h1v1h-1zM26 18h1v1h-1zM27 18h1v1h-1zM30 18h1v1h-1zM8 19h1v1h-1zM9 19h1v1h-1zM10 19h1v1h-1zM12 19h1v1h-1zM17 19h1v1h-1zM18 19h1v1h-1zM21 19h1v1h-1zM22 19h1v1h-1zM23 19h1v1h-1zM24 19h1v1h-1zM26 19h1v1h-1zM27 19h1v1h-1zM28 19h1v1h-1zM30 19h1v1h-1zM4 20h1v1h-1zM5 20h1v1h-1zM6 20h1v1h-1zM7 20h1v1h-1zM8 20h1v1h-1zM14 20h1v1h-1zM15 20h1v1h-1zM17 20h1v1h-1zM19 20h1v1h-1zM21 20h1v1h-1zM23 20h1v1h-1zM26 20h1v1h-1zM28 20h1v1h-1zM29 20h1v1h-1zM30 20h1v1h-1zM3 21h1v1h-1zM7 21h1v1h-1zM9 21h1v1h-1zM10 21h1v1h-1zM12 21h1v1h-1zM16 21h1v1h-1zM17 21h1v1h-1zM18 21h1v1h-1zM19 21h1v1h-1zM20 21h1v1h-1zM21 21h1v1h-1zM24 21h1v1h-1zM27 21h1v1h-1zM29 21h1v1h-1zM5 22h1v1h-1zM6 22h1v1h-1zM7 22h1v1h-1zM8 22h1v1h-1zM12 22h1v1h-1zM13 22h1v1h-1zM14 22h1v1h-1zM15 22h1v1h-1zM16 22h1v1h-1zM17 22h1v1h-1zM18 22h1v1h-1zM19 22h1v1h-1zM20 22h1v1h-1zM21 22h1v1h-1zM22 22h1v1h-1zM23 22h1v1h-1zM24 22h1v1h-1zM27 22h1v1h-1zM29 22h1v1h-1zM4 23h1v1h-1zM9 23h1v1h-1zM11 23h1v1h-1zM12 23h1v1h-1zM13 23h1v1h-1zM15 23h1v1h-1zM16 23h1v1h-1zM17 23h1v1h-1zM18 23h1v1h-1zM19 23h1v1h-1zM20 23h1v1h-1zM22 23h1v1h-1zM23 23h1v1h-1zM24 23h1v1h-1zM25 23h1v1h-1zM26 23h1v1h-1zM27 23h1v1h-1zM28 23h1v1h-1zM29 23h1v1h-1zM11 24h1v1h-1zM13 24h1v1h-1zM14 24h1v1h-1zM15 24h1v1h-1zM20 24h1v1h-1zM21 24h1v1h-1zM22 24h1v1h-1zM23 24h1v1h-1zM27 24h1v1h-1zM28 24h1v1h-1zM29 24h1v1h-1zM30 24h1v1h-1zM31 24h1v1h-1zM3 25h1v1h-1zM4 25h1v1h-1zM5 25h1v1h-1zM6 25h1v1h-1zM7 25h1v1h-1zM8 25h1v1h-1zM9 25h1v1h-1zM11 25h1v1h-1zM13 25h1v1h-1zM15 25h1v1h-1zM17 25h1v1h-1zM21 25h1v1h-1zM22 25h1v1h-1zM23 25h1v1h-1zM25 25h1v1h-1zM27 25h1v1h-1zM28 25h1v1h-1zM30 25h1v1h-1zM3 26h1v1h-1zM9 26h1v1h-1zM11 26h1v1h-1zM13 26h1v1h-1zM14 26h1v1h-1zM16 26h1v1h-1zM17 26h1v1h-1zM18 26h1v1h-1zM23 26h1v1h-1zM27 26h1v1h-1zM28 26h1v1h-1zM31 26h1v1h-1zM3 27h1v1h-1zM5 27h1v1h-1zM6 27h1v1h-1zM7 27h1v1h-1zM9 27h1v1h-1zM12 27h1v1h-1zM15 27h1v1h-1zM18 27h1v1h-1zM19 27h1v1h-1zM20 27h1v1h-1zM23 27h1v1h-1zM24 27h1v1h-1zM25 27h1v1h-1zM26 27h1v1h-1zM27 27h1v1h-1zM29 27h1v1h-1zM30 27h1v1h-1zM3 28h1v1h-1zM5 28h1v1h-1zM6 28h1v1h-1zM7 28h1v1h-1zM9 28h1v1h-1zM11 28h1v1h-1zM12 28h1v1h-1zM13 28h1v1h-1zM15 28h1v1h-1zM18 28h1v1h-1zM19 28h1v1h-1zM20 28h1v1h-1zM23 28h1v1h-1zM26 28h1v1h-1zM27 28h1v1h-1zM28 28h1v1h-1zM31 28h1v1h-1zM3 29h1v1h-1zM5 29h1v1h-1zM6 29h1v1h-1zM7 29h1v1h-1zM9 29h1v1h-1zM11 29h1v1h-1zM15 29h1v1h-1zM16 29h1v1h-1zM17 29h1v1h-1zM21 29h1v1h-1zM26 29h1v1h-1zM29 29h1v1h-1zM31 29h1v1h-1zM3 30h1v1h-1zM9 30h1v1h-1zM12 30h1v1h-1zM18 30h1v1h-1zM19 30h1v1h-1zM21 30h1v1h-1zM23 30h1v1h-1zM25 30h1v1h-1zM26 30h1v1h-1zM27 30h1v1h-1zM28 30h1v1h-1zM30 30h1v1h-1zM3 31h1v1h-1zM4 31h1v1h-1zM5 31h1v1h-1zM6 31h1v1h-1zM7 31h1v1h-1zM8 31h1v1h-1zM9 31h1v1h-1zM11 31h1v1h-1zM12 31h1v1h-1zM13 31h1v1h-1zM14 31h1v1h-1zM16 31h1v1h-1zM17 31h1v1h-1zM21 31h1v1h-1zM22 31h1v1h-1zM23 31h1v1h-1zM24 31h1v1h-1zM27 31h1v1h-1zM30 31h1v1h-1z"/></svg><figcaption data-t="qr">Jesteś przy komputerze? Zeskanuj kod telefonem.</figcaption></figure>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p class="ft" data-t="fH">Zacznij od jednej krowy</p>
+    <a class="btn lite" data-dl href="https://lqlcsfgfsosavolujnku.supabase.co/storage/v1/object/public/dairy-app/app/MlecznaDroga-latest.apk"><span data-t="dl">Pobierz na Androida</span></a>
+    <p class="small" data-t="fS">Na zdjęciach ekranu są przykładowe krowy. Aplikacja pomaga pilnować terminów, ale nie zastępuje weterynarza.</p>
+  </div>
+</footer>
+<script src="/page.js"></script>
+</body>
+</html>

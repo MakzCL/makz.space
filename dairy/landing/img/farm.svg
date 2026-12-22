@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 58 400 162" preserveAspectRatio="xMidYMax slice">
+  <defs>
+    <linearGradient id="fs-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fcbe6"/><stop offset=".6" stop-color="#d8ecf2"/><stop offset="1" stop-color="#f1f4e4"/></linearGradient>
+    <linearGradient id="fs-h1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fbf6a"/><stop offset="1" stop-color="#6fa451"/></linearGradient>
+    <linearGradient id="fs-h2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5d9a45"/><stop offset="1" stop-color="#3f7a33"/></linearGradient>
+    <linearGradient id="fs-h3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f7d34"/><stop offset="1" stop-color="#245a26"/></linearGradient>
+    
+  </defs>
+  
+  
+  
+  <path d="M0 120 C60 96 120 104 170 112 S280 92 400 108 V220 H0Z" fill="url(#fs-h1)"/>
+  <g transform="translate(250 72)">
+    <rect x="44" y="0" width="16" height="46" rx="3" fill="#e7e6df"/><path d="M44 2 Q52 -10 60 2Z" fill="#c9c8c0"/>
+    <rect x="44" y="12" width="16" height="2" fill="#cfcec6"/><rect x="44" y="26" width="16" height="2" fill="#cfcec6"/>
+    <path d="M0 22 L21 6 L42 22 V46 H0Z" fill="#b8402f"/><path d="M-3 23 L21 4 L45 23" fill="none" stroke="#f3efe6" stroke-width="3" stroke-linejoin="round"/>
+    <rect x="13" y="28" width="16" height="18" fill="#8f2f22"/><path d="M13 28 L29 46 M29 28 L13 46" stroke="#f3efe6" stroke-width="1.6"/>
+    <rect x="17" y="13" width="8" height="7" fill="#f3efe6"/>
+  </g>
+  
+  <path d="M0 150 C80 124 150 134 220 142 S330 126 400 136 V220 H0Z" fill="url(#fs-h2)"/>
+  <g stroke="#e9e2cf" stroke-width="2" stroke-linecap="round" opacity=".9">
+    <path d="M0 160 L130 150"/><path d="M0 168 L130 158"/>
+    <path d="M10 156 V174 M40 154 V172 M70 152 V170 M100 150 V168 M128 148 V166"/>
+  </g>
+  <g transform="translate(196 114) scale(0.7 0.7)">
+    <rect x="-14" y="-10" width="26" height="12" rx="5" fill="#fbfaf6"/>
+    <path d="M-8 -10 q5 6 -2 10 h-4 v-10z" fill="#1d1d1b"/><circle cx="4" cy="-5" r="3.2" fill="#1d1d1b"/>
+    <rect x="10" y="-14" width="9" height="8" rx="3" fill="#fbfaf6"/><path d="M15 -14 q4 2 4 6 h-3z" fill="#1d1d1b"/>
+    <rect x="16" y="-9" width="4" height="3" rx="1.4" fill="#f2b6a8"/>
+    <g fill="#1d1d1b"><rect x="-12" y="1" width="2.4" height="7"/><rect x="-6" y="1" width="2.4" height="7"/><rect x="3" y="1" width="2.4" height="7"/><rect x="8" y="1" width="2.4" height="7"/></g>
+    <path d="M-14 -8 q-4 3 -3 9" stroke="#1d1d1b" stroke-width="1.4" fill="none"/>
+  </g><g transform="translate(224 112) scale(-0.6 0.6)">
+    <rect x="-14" y="-10" width="26" height="12" rx="5" fill="#fbfaf6"/>
+    <path d="M-8 -10 q5 6 -2 10 h-4 v-10z" fill="#1d1d1b"/><circle cx="4" cy="-5" r="3.2" fill="#1d1d1b"/>
+    <rect x="10" y="-14" width="9" height="8" rx="3" fill="#fbfaf6"/><path d="M15 -14 q4 2 4 6 h-3z" fill="#1d1d1b"/>
+    <rect x="16" y="-9" width="4" height="3" rx="1.4" fill="#f2b6a8"/>
+    <g fill="#1d1d1b"><rect x="-12" y="1" width="2.4" height="7"/><rect x="-6" y="1" width="2.4" height="7"/><rect x="3" y="1" width="2.4" height="7"/><rect x="8" y="1" width="2.4" height="7"/></g>
+    <path d="M-14 -8 q-4 3 -3 9" stroke="#1d1d1b" stroke-width="1.4" fill="none"/>
+  </g><g transform="translate(352 114) scale(0.65 0.65)">
+    <rect x="-14" y="-10" width="26" height="12" rx="5" fill="#fbfaf6"/>
+    <path d="M-8 -10 q5 6 -2 10 h-4 v-10z" fill="#1d1d1b"/><circle cx="4" cy="-5" r="3.2" fill="#1d1d1b"/>
+    <rect x="10" y="-14" width="9" height="8" rx="3" fill="#fbfaf6"/><path d="M15 -14 q4 2 4 6 h-3z" fill="#1d1d1b"/>
+    <rect x="16" y="-9" width="4" height="3" rx="1.4" fill="#f2b6a8"/>
+    <g fill="#1d1d1b"><rect x="-12" y="1" width="2.4" height="7"/><rect x="-6" y="1" width="2.4" height="7"/><rect x="3" y="1" width="2.4" height="7"/><rect x="8" y="1" width="2.4" height="7"/></g>
+    <path d="M-14 -8 q-4 3 -3 9" stroke="#1d1d1b" stroke-width="1.4" fill="none"/>
+  </g>
+  <path d="M0 184 C90 160 190 176 260 182 S350 170 400 176 V220 H0Z" fill="url(#fs-h3)"/>
+</svg>

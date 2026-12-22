@@ -99,6 +99,10 @@ building. Its SHA-256 must be
 only the Supabase one. Commit the APK first, then `latest.json` with a link to
 that commit. Invite links download `dairy-app/app/MlecznaDroga-latest.apk`.
 
+**Landing page.** `landing/` is https://mleczna-droga.pages.dev (Cloudflare
+Pages project `mleczna-droga`, no build, deploys on every push to this branch).
+Its download button follows the same two `latest.json` files as the app.
+
 ## Start it
 
 ```bash
