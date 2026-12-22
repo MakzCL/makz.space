@@ -73,11 +73,14 @@ The APK is in `android/app/build/outputs/apk/release/`. Release signing reads
 `android-app/keystore.properties` (not in git):
 
 ```
-storeFile=dairy-herd-release.keystore
+storeFile=mleczna-droga-release.keystore
 storePassword=…
-keyAlias=dairyherd
+keyAlias=mlecznadroga
 keyPassword=…
 ```
+
+Since 2.3 the app is `space.makz.mlecznadroga` with its own key and update folder (`dairy-app/app/`).
+The key of the older `space.makz.dairyherd` (2.0-2.2, `releases/`) was lost.
 
 **Keep the keystore safe.** Updates must be signed with the same key, or
 Android refuses to install them over the old version — and uninstalling

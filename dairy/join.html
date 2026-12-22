@@ -65,7 +65,7 @@
     async function load() {
       [info, latest] = await Promise.all([
         code ? rpc('dairy_invite_info', { p_code: code }).catch(() => ({ valid: false })) : { valid: false },
-        fetch(`${SYNC_URL}/storage/v1/object/public/dairy-app/releases/latest.json?t=${Date.now()}`).then((r) => r.json()).catch(() => null),
+        fetch(`${SYNC_URL}/storage/v1/object/public/dairy-app/app/latest.json?t=${Date.now()}`).then((r) => r.json()).catch(() => null),
       ]);
       draw();
     }

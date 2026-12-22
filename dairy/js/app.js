@@ -9,7 +9,7 @@ import { animalView } from './views/animal.js';
 import { herdView } from './views/herd.js';
 import { breedingView } from './views/breeding.js';
 import { milkView } from './views/milk.js';
-import { moreView, healthView, bullsView, tasksView, reportsView, settingsView, dataView, helpView, openSettingsForm } from './views/more.js';
+import { moreView, healthView, bullsView, tasksView, reportsView, settingsView, dataView, helpView, openSettingsForm, restoreBackup } from './views/more.js';
 import { milkHolds } from './logic.js';
 import { D } from './store.js';
 import { t, setLang, detectLang } from './i18n.js';
@@ -86,11 +86,23 @@ async function gate() {
     view.innerHTML = String(html`<section class="login"><img src="icons/icon.svg" alt="" class="login-logo" width="72" height="72"><h1>Mleczna Droga</h1>
       <p>${t('Set up a login before using the app.')}</p>
       <button type="button" class="btn primary big" data-setup data-testid="gate-new">${t('Start a new farm')}</button>
-      <button type="button" class="btn big" data-join data-testid="gate-join">${t('Join a farm with a code')}</button></section>`);
+      <button type="button" class="btn big" data-join data-testid="gate-join">${t('Join a farm with a code')}</button>
+      <label class="btn big file-btn">${t('I have a backup file')}<input type="file" data-gate-restore hidden></label></section>`);
     const open = () => (S().setupDone ? createOwnerForm({ onDone: unlock }) : openSettingsForm(true, {}, unlock));
     view.querySelector('[data-setup]').onclick = open;
     const join = () => joinForm({ fromGate: true, code: pendingJoin(), onDone: () => { gateOpen = false; gate(); } });
     view.querySelector('[data-join]').onclick = join;
+    view.querySelector('[data-gate-restore]').onchange = async (e) => {
+      const file = e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+      try {
+        if (!await restoreBackup(file)) return;
+        toast(t('Backup restored'));
+        gateOpen = false;
+        gate();
+      } catch (err) { toast(err.message, { kind: 'err' }); }
+    };
     if (pendingJoin()) join();
     return;
   }

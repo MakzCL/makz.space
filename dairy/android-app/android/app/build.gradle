@@ -9,7 +9,7 @@ android {
     namespace = "space.makz.dairyherd"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "space.makz.dairyherd"
+        applicationId "space.makz.mlecznadroga" // new app since 2.3: the key of space.makz.dairyherd (2.0-2.2) was lost
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 10

@@ -5,7 +5,7 @@
 // The web version updates itself through the service worker.
 import { SYNC_URL } from './config.js';
 
-export const LATEST_URL = `${SYNC_URL}/storage/v1/object/public/dairy-app/releases/latest.json`;
+export const LATEST_URL = `${SYNC_URL}/storage/v1/object/public/dairy-app/app/latest.json`;
 const CHECK_KEY = 'dairy-update-check';
 const listeners = new Set();
 export const updateState = { latest: null, current: null, available: false, checkedAt: null, error: null };

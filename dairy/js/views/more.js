@@ -295,6 +295,21 @@ const STORE_LABEL = {
   buyers: 'Buyers', collections: 'Collections', statements: 'Statements', quality: 'Quality readings', photos: 'Photos', users: 'People', messages: 'Messages',
 };
 
+/** Replaces everything on this phone with a backup file. False when the person backs out. */
+export async function restoreBackup(file) {
+  let parsed;
+  try { parsed = JSON.parse(await file.text()); } catch { throw new Error(tr('This is not a Mleczna Droga backup file.')); }
+  if (parsed?.app !== 'dairy-herd' || !parsed.data) throw new Error(tr('This is not a Mleczna Droga backup file.'));
+  if (sync.isConnected()) throw new Error(tr('This phone syncs, so the records are already kept online. To restore an old backup, stop syncing first (More → Sync & phones).'));
+  for (const s of db.STORES) if (parsed.data[s] && !Array.isArray(parsed.data[s])) throw new Error(tr('Backup is damaged ({s}).', { s }));
+  const n = Object.values(parsed.data).reduce((s, a) => s + (Array.isArray(a) ? a.length : 0), 0);
+  if (!confirm(tr('Restore backup from {d} with {n} records? Everything currently on this device will be replaced.', { d: fmtDateTime(parsed.exportedAt, tz()), n }))) return false;
+  await db.replaceAll(parsed.data);
+  const l = db.get('settings', 'farm')?.language;
+  if (l) setLang(l);
+  return true;
+}
+
 export function dataView() {
   const last = db.get('meta', 'lastBackup')?.at;
   const sampleCount = D().animals.filter((a) => a.sample).length;
@@ -307,7 +322,7 @@ export function dataView() {
       <button type="button" class="btn primary big" data-act="backup">${tr('Download full backup')}</button></section>
     <section class="card"><h2 class="h2">${tr('Restore')}</h2>
       <p>${tr('Replaces everything on this device with a backup file.')}</p>
-      <label class="btn file-btn">${tr('Choose backup file…')}<input type="file" accept=".json,application/json" data-restore hidden></label></section>
+      <label class="btn file-btn">${tr('Choose backup file…')}<input type="file" data-restore hidden></label></section>
     <section class="card"><h2 class="h2">${tr('Sample data')}</h2>
       ${sampleCount ? html`<p>${tr('{n} sample animals and their records are loaded. They are marked “Sample”.', { n: sampleCount })}</p>
         <button type="button" class="btn danger" data-act="removeSample">${tr('Remove sample data')}</button>`
@@ -333,15 +348,7 @@ export function dataView() {
         const file = e.target.files[0];
         if (!file) return;
         try {
-          const parsed = JSON.parse(await file.text());
-          if (parsed.app !== 'dairy-herd' || !parsed.data) throw new Error(tr('This is not a Mleczna Droga backup file.'));
-          if (sync.isConnected()) throw new Error(tr('This phone syncs, so the records are already kept online. To restore an old backup, stop syncing first (More → Sync & phones).'));
-          const n = Object.values(parsed.data).reduce((s, a) => s + (Array.isArray(a) ? a.length : 0), 0);
-          if (!confirm(tr('Restore backup from {d} with {n} records? Everything currently on this device will be replaced.', { d: fmtDateTime(parsed.exportedAt, tz()), n }))) return;
-          for (const s of db.STORES) if (parsed.data[s] && !Array.isArray(parsed.data[s])) throw new Error(tr('Backup is damaged ({s}).', { s }));
-          await db.replaceAll(parsed.data);
-          const l = db.get('settings', 'farm')?.language;
-          if (l) setLang(l);
+          if (!await restoreBackup(file)) return;
           toast(tr('Backup restored'));
           if (!users().some((u) => u.id === currentUser()?.id)) lock();
         } catch (err) { toast(err.message || tr('Could not read the file'), { kind: 'err' }); }

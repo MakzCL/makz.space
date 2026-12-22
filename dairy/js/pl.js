@@ -406,4 +406,5 @@ export const PL = {
   'A week before, the day before, on the day, the day after and a week after the breeding date. Around 8:00, also without signal.': 'Tydzień przed, dzień przed, w dniu, dzień po i tydzień po terminie krycia. Około 8:00, także bez zasięgu.',
   'Turn on notifications': 'Włącz powiadomienia', 'Turn off on this phone': 'Wyłącz na tym telefonie', 'Not now': 'Nie teraz', 'Notifications are on': 'Powiadomienia włączone',
   'Android is blocking them. Allow notifications for Mleczna Droga in the phone settings.': 'Android je blokuje. Zezwól na powiadomienia dla Mlecznej Drogi w ustawieniach telefonu.',
+  'I have a backup file': 'Mam plik kopii zapasowej',
 };
