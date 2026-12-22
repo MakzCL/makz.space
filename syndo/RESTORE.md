@@ -1,5 +1,21 @@
 # SEND restore points
 
+## 2026-12-22: louder voices, faster start-up, new start-up animation, desktop 0.9.1
+
+| Layer | Restore point (before this release) |
+|---|---|
+| Backend (Worker `send-beta-api`) | version `d21ed703-5704-4b4f-a52c-154709201a09` (`SOURCE_COMMIT` `83b6e16`, download link 0.9.0) |
+| Web app (Pages `syndo-app`) | deployment `4c204773-bb48-4c58-aa79-90ae58bc2bbf` (`9d8348b`) |
+| Desktop feed | `syndo-desktop/latest-0.9.0.yml` (`SEND-Setup-0.9.0.exe` stays in the bucket) |
+| Source | branch `backup/pre-loud-boot-20261222` |
+
+Voice leveler on the microphone (voice presets), start-up data built with parallel queries, quicker retries while the server wakes, and the desktop start-up window without the system border and with the S spinning and folding into a hexagon. This release changes backend code, so `SOURCE_COMMIT` moves and the backend restarts once. Released IDs are added below once deployed.
+
+### Roll back
+1. Backend: Workers, `send-beta-api`, deploy `d21ed703` at 100% (it carries `SOURCE_COMMIT` `83b6e16`, so the backend restarts on the old code).
+2. Web app: Pages, `syndo-app`, rollback to `4c204773`.
+3. Desktop: point the feed back at `latest-0.9.0.yml`.
+
 ## 2026-12-16: no more call kicks every 10 minutes, desktop 0.9.0
 
 | Layer | Restore point (before this release) |
