@@ -6,6 +6,9 @@
 import { SYNC_URL } from './config.js';
 
 export const LATEST_URL = `${SYNC_URL}/storage/v1/object/public/dairy-app/app/latest.json`;
+// Second place to look: the project's public GitHub. The newest answer wins.
+export const LATEST_URLS = [LATEST_URL,
+  'https://raw.githubusercontent.com/MakzCL/makz.space/claude/determined-lovelace-vg2ipo/dairy/android-app/releases/latest.json'];
 const CHECK_KEY = 'dairy-update-check';
 const listeners = new Set();
 export const updateState = { latest: null, current: null, available: false, checkedAt: null, error: null };
@@ -24,9 +27,16 @@ export async function appInfo() {
 export async function checkForUpdate() {
   const current = await appInfo();
   try {
-    const res = await fetch(`${LATEST_URL}?t=${Date.now()}`, { cache: 'no-store' });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const latest = await res.json();
+    const answers = await Promise.allSettled(LATEST_URLS.map(async (url) => {
+      const res = await fetch(`${url}?t=${Date.now()}`, { cache: 'no-store', signal: AbortSignal.timeout(20000) });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const j = await res.json();
+      if (!(j?.versionCode > 0)) throw new Error('No update found');
+      return j;
+    }));
+    const found = answers.filter((a) => a.status === 'fulfilled').map((a) => a.value);
+    if (!found.length) throw answers[0].reason;
+    const latest = found.reduce((a, b) => (b.versionCode > a.versionCode ? b : a));
     const available = !!(current && latest.versionCode > current.versionCode);
     try { localStorage.setItem(CHECK_KEY, String(Date.now())); } catch { /* ignore */ }
     set({ latest, current, available, checkedAt: new Date().toISOString(), error: null });

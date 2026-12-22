@@ -3,7 +3,7 @@
 //   SUPABASE_KEY=<service_role key> node scripts/publish-update.mjs "What changed" ["Co się zmieniło"]
 //
 // Reads the version from android/app/build.gradle, uploads
-// releases/DairyHerd-<version>.apk and releases/latest.json to the public
+// app/MlecznaDroga-<version>.apk and app/latest.json to the public
 // `dairy-app` bucket. The service_role key is in the Supabase dashboard
 // (Project settings → API keys); never put it in the app or in git.
 import { readFile } from 'node:fs/promises';
@@ -22,7 +22,7 @@ const versionName = gradle.match(/versionName "([^"]+)"/)[1];
 const apkPath = process.env.APK || join(here, 'android', 'app', 'build', 'outputs', 'apk', 'release', 'app-release.apk');
 const apk = await readFile(apkPath);
 const sha256 = createHash('sha256').update(apk).digest('hex');
-const name = `releases/DairyHerd-${versionName}.apk`;
+const name = `app/MlecznaDroga-${versionName}.apk`;
 const base = `${SYNC_URL}/storage/v1/object`;
 
 async function upload(path, body, type, cache) {
@@ -36,12 +36,12 @@ async function upload(path, body, type, cache) {
 
 await upload(name, apk, 'application/vnd.android.package-archive', 31536000);
 // Stable address for invites: always the newest version.
-await upload('releases/DairyHerd-latest.apk', apk, 'application/vnd.android.package-archive', 300);
+await upload('app/MlecznaDroga-latest.apk', apk, 'application/vnd.android.package-archive', 300);
 const latest = {
   versionCode, versionName, sha256, size: apk.length,
   url: `${base}/public/dairy-app/${name}`,
   notes: { en: process.argv[2] || '', pl: process.argv[3] || process.argv[2] || '' },
   publishedAt: new Date().toISOString(),
 };
-await upload('releases/latest.json', JSON.stringify(latest, null, 2), 'application/json', 60);
+await upload('app/latest.json', JSON.stringify(latest, null, 2), 'application/json', 60);
 console.log(`Published ${versionName} (${versionCode}) — ${latest.url}`);
