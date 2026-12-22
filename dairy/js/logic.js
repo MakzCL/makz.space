@@ -12,6 +12,9 @@ export const DEFAULT_SETTINGS = {
   gestationDays: 283,
   dryOffDays: 60,          // dry off this many days before expected calving
   firstCheckDays: 30,      // vet: first pregnancy check this many days after service
+  waitDays: 45,            // after calving: rest period before the first insemination
+  serviceTargetDays: 90,   // after calving: first insemination should happen by this day
+  heatCycleDays: 21,       // days between heats
   recheckDays: 14,         // vet: recheck an inconclusive result after this many days
   calvingSoonDays: 30,     // show calvings due within this window
   dryOffSoonDays: 14,      // show dry-offs due within this window
@@ -118,9 +121,10 @@ export function breedingStatus(D, animal, now = Date.now()) {
   const res = {
     state: 'none', latest, attempts, today, lastCheck: null, inconclusive: false,
     checkDue: null, checkOverdue: false, reminder: null, calving: null, dryOff: null,
-    daysSince: null, daysRange: null,
+    daysSince: null, daysRange: null, lastCalving: null, rebreed: null,
   };
-  if (!latest) return res;
+  res.lastCalving = lastCalvingKey(D, animal, tz);
+  if (!latest) { addRebreed(D, animal, res, S, today, tz); return res; }
 
   if (latest.exact) res.daysSince = diffDays(latest.start, today);
   else res.daysRange = [diffDays(latest.end || today, today), diffDays(latest.start, today)];
@@ -181,7 +185,60 @@ export function breedingStatus(D, animal, now = Date.now()) {
     const dried = D.events.some((e) => e.animalId === animal.id && e.kind === 'dryoff' && dayKey(e.at, tz) >= latest.start);
     res.dryOff = { due: addDays(res.calving.from, -S.dryOffDays), done: dried };
   }
+  addRebreed(D, animal, res, S, today, tz);
   return res;
+}
+
+/** Latest calving: a recorded calving, or the "last calving" date typed on the cow. */
+export function lastCalvingKey(D, animal, tz) {
+  let k = animal.lastCalving || null;
+  for (const e of D.events) {
+    if (e.animalId === animal.id && e.kind === 'calving') {
+      const d = dayKey(e.at, tz);
+      if (!k || d > k) k = d;
+    }
+  }
+  return k;
+}
+
+/**
+ * After calving a cow should be served again: rest until day `waitDays`, then
+ * heat and insemination by day `serviceTargetDays`; later than that she needs
+ * help (hormone injections / heat synchronisation). Applies while she is not
+ * pregnant and not waiting for a check: just calved, no breeding yet, open, or lost.
+ */
+function addRebreed(D, animal, res, S, today, tz) {
+  const calved = res.lastCalving;
+  if (!calved || animal.type !== 'cow' && animal.type !== 'heifer') return;
+  if (!['none', 'calved', 'open', 'lost'].includes(res.state)) return;
+  // A service after this calving that is still awaiting a result is handled by the pregnancy check.
+  const days = diffDays(calved, today);
+  if (days < 0) return;
+  const heats = D.events.filter((e) => e.animalId === animal.id && e.kind === 'heat' && dayKey(e.at, tz) >= calved)
+    .map((e) => dayKey(e.at, tz)).sort();
+  const lastHeat = heats[heats.length - 1] || null;
+  let nextHeat = null;
+  if (lastHeat) {
+    nextHeat = addDays(lastHeat, S.heatCycleDays);
+    while (nextHeat < today) nextHeat = addDays(nextHeat, S.heatCycleDays);
+  }
+  const served = res.attempts.filter((x) => x.start >= calved).length;
+  res.rebreed = {
+    calved, days, served,
+    earliest: addDays(calved, S.waitDays), target: addDays(calved, S.serviceTargetDays),
+    waitDays: S.waitDays, targetDays: S.serviceTargetDays,
+    phase: days < S.waitDays ? 'rest' : days <= S.serviceTargetDays ? 'window' : 'late',
+    lastHeat, nextHeat,
+  };
+}
+
+/** Cows to serve after calving, latest first. */
+export function rebreedList(D, now = Date.now()) {
+  return D.animals
+    .filter((a) => isActive(a) && isFemale(a))
+    .map((a) => ({ animal: a, st: breedingStatus(D, a, now) }))
+    .filter((x) => x.st.rebreed)
+    .sort((x, y) => y.st.rebreed.days - x.st.rebreed.days);
 }
 
 /** Calving estimate for an animal that is still awaiting a result ("if pregnant"). */
@@ -400,6 +457,12 @@ export function todayItems(D, now = Date.now()) {
       const d = diffDays(today, st.checkDue);
       if (d < 0) items.push({ type: 'checkOverdue', animal: a, st, days: d, prio: 1 });
       else if (d <= S.upcomingDays) items.push({ type: 'checkSoon', animal: a, st, days: d, prio: 5 });
+    }
+    if (st.rebreed && st.rebreed.phase !== 'rest') {
+      const r = st.rebreed;
+      const d = diffDays(today, r.target);
+      if (r.phase === 'late') items.push({ type: 'rebreedLate', animal: a, st, days: d, prio: 1 });
+      else items.push({ type: 'rebreed', animal: a, st, days: d, prio: r.nextHeat && diffDays(today, r.nextHeat) <= 2 ? 2 : 5 });
     }
     if (st.state === 'pregnant' && st.calving) {
       const d = diffDays(today, st.calving.from);

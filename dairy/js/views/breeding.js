@@ -1,14 +1,14 @@
 import { html } from '../ui.js';
-import { D, tz, periodRange } from '../store.js';
+import { D, S, tz, periodRange } from '../store.js';
 import * as db from '../db.js';
-import { inseminatedIn, awaitingResult, pregnantList, animalLabel, sireLabel, prospectiveCalving } from '../logic.js';
+import { inseminatedIn, awaitingResult, pregnantList, rebreedList, animalLabel, sireLabel, prospectiveCalving } from '../logic.js';
 import { fmtDay, fmtDateTime, diffDays, todayKey, inText, dayKey, agoText } from '../time.js';
 import { periodChips, empty, calvingText, breedingHeadline } from '../components.js';
-import { recordExposure, recordPregCheck, setCheckReminder } from '../actions.js';
+import { recordExposure, recordPregCheck, setCheckReminder, recordInsemination, recordHeat } from '../actions.js';
 import { t, plural } from '../i18n.js';
 import { thumb } from '../photos.js';
 
-const TABS = [['awaiting', 'Awaiting result'], ['pregnant', 'Pregnant'], ['inseminated', 'Inseminated'], ['exposures', 'Bull exposures'], ['heats', 'Heats']];
+const TABS = [['awaiting', 'Awaiting result'], ['rebreed', 'To breed'], ['pregnant', 'Pregnant'], ['inseminated', 'Inseminated'], ['exposures', 'Bull exposures'], ['heats', 'Heats']];
 
 function rowLink(a, main, sub, extra = '') {
   return html`<div class="brow"><a class="brow-main" href="#/animal/${a.id}">${thumb(a)}<span class="row-code">${animalLabel(a)}</span>
@@ -31,6 +31,18 @@ export function breedingView(tab = 'awaiting') {
           html`<span class="brow-acts"><button type="button" class="btn small" data-act="check" data-id="${a.id}">${t('Check result')}</button>
             <button type="button" class="btn small ghost" data-act="remind" data-id="${a.id}">${t('Reminder')}</button></span>`);
       }) : empty('No animals waiting for a pregnancy result.')}`;
+  } else if (tab === 'rebreed') {
+    const list = rebreedList(D());
+    body = html`<p class="muted small">${t('Cows after calving that are not pregnant yet. Rest until day {a}, then heat and insemination by day {b}.', { a: S().waitDays, b: S().serviceTargetDays })}</p>
+      ${list.length ? list.map(({ animal: a, st }) => {
+        const r = st.rebreed;
+        const sub = r.phase === 'rest' ? t('resting until {date}', { date: fmtDay(r.earliest) })
+          : r.phase === 'window' ? t('inseminate by {date} ({when})', { date: fmtDay(r.target), when: inText(diffDays(today, r.target)) })
+            : t('injections / heat synchronisation');
+        return rowLink(a, html`<strong data-testid="rebreed-days" class="${r.phase === 'late' ? 'overdue' : ''}">${t('day {n} after calving', { n: r.days })}</strong>${r.nextHeat ? ` · ${t('heat about {date}', { date: fmtDay(r.nextHeat) })}` : ''}`,
+          sub, r.phase === 'rest' ? '' : html`<span class="brow-acts"><button type="button" class="btn small" data-act="insem" data-id="${a.id}">${t('Inseminate')}</button>
+            <button type="button" class="btn small ghost" data-act="heat" data-id="${a.id}">${t('Heat seen')}</button></span>`);
+      }) : empty('No cows waiting to be bred after calving.')}`;
   } else if (tab === 'pregnant') {
     const list = pregnantList(D());
     body = list.length ? list.map(({ animal: a, st }) => rowLink(a,
@@ -66,6 +78,8 @@ export function breedingView(tab = 'awaiting') {
       <div class="list">${body}</div>`,
     actions: {
       check: (d) => recordPregCheck(db.get('animals', d.id)),
+      insem: (d) => recordInsemination(db.get('animals', d.id)),
+      heat: (d) => recordHeat(db.get('animals', d.id)),
       remind: (d) => setCheckReminder(db.get('animals', d.id)),
       newExposure: () => recordExposure(),
       editExposure: (d) => recordExposure(db.get('exposures', d.id)),

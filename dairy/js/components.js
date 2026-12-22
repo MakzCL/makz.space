@@ -33,6 +33,13 @@ export function holdBanner(a, { compact = false } = {}) {
 /** One-line breeding status, the headline after an insemination. */
 export function breedingHeadline(a, st = breedingStatus(D(), a)) {
   const l = st.latest;
+  if (st.rebreed) {
+    const r = st.rebreed;
+    return {
+      main: t('Calved {ago}', { ago: agoText(r.days) }),
+      sub: `${fmtDay(r.calved)} · ${t('day {n} after calving', { n: r.days })}`,
+    };
+  }
   if (!l) return { main: isFemale(a) ? t('No breeding recorded') : '', sub: '' };
   const zone = tz();
   let main; let sub;
@@ -50,7 +57,13 @@ export function breedingHeadline(a, st = breedingStatus(D(), a)) {
   return { main, sub };
 }
 
+const REBREED = { rest: ['info', 'Resting after calving'], window: ['warn', 'Time to breed'], late: ['bad', 'Not bred by day {n}'] };
+
 export function stateBadge(st) {
+  if (st.rebreed) {
+    const [cls, text] = REBREED[st.rebreed.phase];
+    return html`<span class="badge ${cls}" data-testid="rebreed-badge">${t(text, { n: st.rebreed.targetDays })}</span>`;
+  }
   const map = {
     awaiting: st.inconclusive ? ['warn', 'Inconclusive — recheck'] : ['info', 'Awaiting pregnancy result'],
     pregnant: ['good', 'Pregnant'], open: ['muted', 'Open'], calved: ['muted', 'Calved'], lost: ['warn', 'Pregnancy lost'], none: ['muted', ''],
@@ -72,10 +85,34 @@ export function checkLine(st) {
   return html`<p class="${d < 0 ? 'overdue' : ''}">${t(d < 0 ? 'Pregnancy check overdue {date} ({when})' : 'Pregnancy check due {date} ({when})', { date: fmtDay(st.checkDue), when: inText(d) })}${st.reminder ? ` · ${t('reminder set')}` : ''}</p>`;
 }
 
+/** After calving: rest → breed by day 90, with the end of the rest period marked. */
+function rebreedBar(r) {
+  const pct = Math.max(2, Math.min(100, Math.round((r.days / r.targetDays) * 100)));
+  const mark = Math.round((r.waitDays / r.targetDays) * 100);
+  return html`<div class="cycle ${r.phase === 'late' ? 'late' : ''}" role="img" aria-label="${t('Day {n}', { n: r.days })} / ${r.targetDays}">
+    <div class="cycle-bar"><span style="width:${pct}%"></span><i class="cycle-mark" style="left:${mark}%"></i></div>
+    <div class="cycle-legend"><span>${t('Day {n}', { n: r.days })}</span><span>${t('Breed from day {a}, by day {b}', { a: r.waitDays, b: r.targetDays })}</span></div></div>`;
+}
+
+function rebreedLines(r) {
+  const today = todayKey(tz());
+  const when = (k) => inText(diffDays(today, k));
+  const main = r.phase === 'rest'
+    ? t('Rest after calving until {date} ({when}). First insemination by {target}.', { date: fmtDay(r.earliest), when: when(r.earliest), target: fmtDay(r.target) })
+    : r.phase === 'window'
+      ? t('Watch for heat and inseminate by {date} ({when}).', { date: fmtDay(r.target), when: when(r.target) })
+      : t('{n} days since calving without a pregnancy. Time for injections (heat synchronisation) — talk to your vet.', { n: r.days });
+  const heat = r.lastHeat
+    ? t('Last heat {date}; next expected about {next} ({when}).', { date: fmtDay(r.lastHeat), next: fmtDay(r.nextHeat), when: when(r.nextHeat) })
+    : r.phase !== 'rest' ? t('No heat recorded since calving.') : '';
+  return html`<p class="${r.phase === 'late' ? 'overdue' : ''}" data-testid="rebreed-line">${main}</p>${heat ? html`<p class="muted">${heat}</p>` : ''}`;
+}
+
 /** Progress through the cycle: service → check, or service → calving. */
 function cycleBar(st) {
   const today = todayKey(tz());
   let from; let to; let label; let tone = '';
+  if (st.rebreed) return rebreedBar(st.rebreed);
   if (st.state === 'awaiting' && st.latest.exact && st.checkDue) {
     from = st.latest.start; to = st.checkDue; label = t('Pregnancy check'); tone = st.checkOverdue ? 'late' : '';
   } else if (st.state === 'pregnant' && st.calving && st.latest.exact) {
@@ -92,6 +129,17 @@ function cycleBar(st) {
 export function breedingCard(a) {
   const st = breedingStatus(D(), a);
   const h = breedingHeadline(a, st);
+  if (st.rebreed) {
+    const l = st.latest;
+    return html`<div class="card breeding" data-testid="breeding-card">
+    <div class="breeding-top"><span class="breeding-ico">${icon('baby')}</span>
+      <div><p class="headline" data-testid="breeding-headline">${h.main}</p><p class="sub">${h.sub}</p></div></div>
+    <p>${stateBadge(st)}</p>
+    ${rebreedBar(st.rebreed)}
+    ${rebreedLines(st.rebreed)}
+    ${l && (st.state === 'open' || st.state === 'lost') ? html`<p class="muted small">${t(st.state === 'open' ? 'Last service {date}: open (not pregnant).' : 'Last service {date}: pregnancy lost.', { date: fmtDay(l.start) })}</p>` : ''}
+  </div>`;
+  }
   if (!st.latest) return html`<div class="card breeding empty-breeding">${icon('heart')}<p class="muted">${h.main}</p></div>`;
   const pc = st.state === 'awaiting' ? prospectiveCalving(D(), st) : null;
   const src = st.calving?.source === 'vet' ? ` (${t('vet estimate')})` : st.calving?.source === 'exposure' ? ` (${t('from bull exposure window')})` : '';
@@ -125,6 +173,10 @@ export function rowStatus(a, w = withdrawals(D(), a.id)) {
   if (!isFemale(a) || a.type === 'calf') return '';
   const st = breedingStatus(D(), a);
   if (st.state === 'pregnant') return html`<span class="pill green">${t('Pregnant')}</span>`;
+  if (st.rebreed) {
+    const p = st.rebreed.phase;
+    return html`<span class="pill ${p === 'late' ? 'red' : p === 'window' ? 'orange' : 'blue'}">${t(p === 'late' ? 'Not bred' : p === 'window' ? 'To breed' : 'Fresh')} · ${st.rebreed.days}</span>`;
+  }
   if (st.state === 'awaiting') return html`<span class="pill orange">${t('To check')}</span>`;
   if (st.state === 'open' || st.state === 'lost') return html`<span class="pill grey">${t('Open')}</span>`;
   if (a.type === 'cow') return html`<span class="pill blue">${t('In milk')}</span>`;

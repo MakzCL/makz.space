@@ -763,3 +763,8 @@ body { background: var(--bg); }
 .bottom-nav a.on .nav-ico .ico { stroke-width: 2.4; }
 .nav-fab { width: 56px; height: 56px; margin-top: -22px; box-shadow: 0 6px 16px rgba(31, 107, 58, .35), 0 0 0 5px var(--surface); }
 .quick-ico { background: var(--brand-soft); }
+
+/* after-calving clock: marker at the end of the rest period, red badge */
+.cycle-bar { position: relative; }
+.cycle-mark { position: absolute; top: -3px; bottom: -3px; width: 3px; margin-left: -1px; border-radius: 2px; background: var(--ink-2); opacity: .55; }
+.badge.bad { background: var(--p-red); color: var(--p-red-ink); }

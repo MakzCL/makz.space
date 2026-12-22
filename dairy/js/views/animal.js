@@ -5,7 +5,7 @@ import {
   animalLabel, breedingAttempts, eventsOf, isActive, isFemale, isBull, TYPES, STATUS,
   withdrawals, treatmentMilkEnd, treatmentMeatEnd, overlappingTreatments, sireLabel,
 } from '../logic.js';
-import { fmtDay, fmtDateTime, dayKey } from '../time.js';
+import { fmtDay, fmtDateTime, dayKey, diffDays, todayKey } from '../time.js';
 import { breedingCard, holdText, animalRow, empty, treatmentsN, codeSize, ageText, stateBadge, calvingText, rowStatus } from '../components.js';
 import { cowArt } from '../art.js';
 import { breedingStatus } from '../logic.js';
@@ -82,6 +82,7 @@ export function animalView(id) {
     ${bst?.latest ? drow('syringe', 'Last service', fmtDay(dayKey(bst.latest.at || bst.latest.start, tz()))) : ''}
     ${bst ? drow('heart', 'Pregnancy status', stateBadge(bst) || t('No breeding recorded')) : ''}
     ${bst?.state === 'pregnant' ? drow('calendar', 'Expected calving', bst.calving ? calvingText(bst.calving) : t('unknown')) : ''}
+    ${bst?.lastCalving ? drow('baby', 'Last calving', `${fmtDay(bst.lastCalving)} · ${t('day {n}', { n: diffDays(bst.lastCalving, todayKey(tz())) })}`) : ''}
     ${drow('calendar', 'Age', ageText(a) || (a.birthDate ? fmtDay(a.birthDate) : t('unknown')))}
     ${drow('tag', 'Category', [t(TYPES[a.type] || ''), a.group].filter(Boolean).join(' · '))}
   </section>`;

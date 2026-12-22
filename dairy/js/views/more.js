@@ -207,6 +207,7 @@ export function settingsView() {
     <dl class="kv"><dt>${tr('Language')}</dt><dd>${LANGS.find(([k]) => k === lang())[1]}</dd><dt>${tr('Farm')}</dt><dd>${s.farmName || '—'}</dd><dt>${tr('Time zone')}</dt><dd>${s.timeZone}</dd><dt>${tr('Currency')}</dt><dd>${s.currency}</dd>
     <dt>${tr('Gestation')}</dt><dd>${tr('{n} days', { n: s.gestationDays })}</dd><dt>${tr('Dry off')}</dt><dd>${tr('{n} days before calving', { n: s.dryOffDays })}</dd>
     <dt>${tr('First pregnancy check')}</dt><dd>${tr('{n} days after service', { n: s.firstCheckDays })}</dd><dt>${tr('Recheck inconclusive')}</dt><dd>${tr('after {n} days', { n: s.recheckDays })}</dd>
+    <dt>${tr('After calving')}</dt><dd>${tr('rest {a} days, inseminate by day {b}', { a: s.waitDays, b: s.serviceTargetDays })}</dd>
     <dt>${tr('Default milk total')}</dt><dd>${tr(MILK_SOURCES[s.defaultMilkSource])}</dd></dl>
     ${updateCard()}`,
     actions: { open: () => openSettingsForm(), ...updateActions },
@@ -244,6 +245,8 @@ export function openSettingsForm(first = false, keep = {}, onDone = null) {
       { name: 'recheckDays', label: 'Recheck an inconclusive result after (days)', type: 'number', min: 1, detail: true },
       { name: 'gestationDays', label: 'Gestation length (days)', type: 'number', min: 200, detail: true },
       { name: 'dryOffDays', label: 'Dry off before calving (days)', type: 'number', min: 0, detail: true },
+      { name: 'waitDays', label: 'Rest after calving before the first insemination (days)', type: 'number', min: 0, detail: true },
+      { name: 'serviceTargetDays', label: 'First insemination by day (after calving)', type: 'number', min: 20, detail: true },
       { name: 'calvingSoonDays', label: 'Show calvings due within (days)', type: 'number', min: 1, detail: true },
       { name: 'dryOffSoonDays', label: 'Show dry-offs due within (days)', type: 'number', min: 1, detail: true },
       { name: 'upcomingDays', label: 'Show checks and vet visits due within (days)', type: 'number', min: 1, detail: true },
@@ -268,7 +271,7 @@ export function openSettingsForm(first = false, keep = {}, onDone = null) {
       if (first) await createFirstOwner(v.ownerName, v.pin, v.pin2);
       const clean = { ...v };
       for (const k of ['sample', 'ownerName', 'pin', 'pin2', 'online']) delete clean[k];
-      for (const k of ['firstCheckDays', 'recheckDays', 'gestationDays', 'dryOffDays', 'calvingSoonDays', 'dryOffSoonDays', 'upcomingDays']) {
+      for (const k of ['firstCheckDays', 'recheckDays', 'gestationDays', 'dryOffDays', 'calvingSoonDays', 'dryOffSoonDays', 'upcomingDays', 'waitDays', 'serviceTargetDays']) {
         if (clean[k] == null || Number.isNaN(clean[k])) delete clean[k]; else clean[k] = Math.round(clean[k]);
       }
       if (clean.language) setLang(clean.language);

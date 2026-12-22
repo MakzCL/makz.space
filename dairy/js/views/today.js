@@ -53,6 +53,15 @@ function itemHtml(it) {
         sub: `${it.st.calving.from === it.st.calving.to ? fmtDay(it.st.calving.from) : t('from {date}', { date: fmtDay(it.st.calving.from) })} (${inText(it.days)})` });
     case 'dryoff':
       return item({ tone: 'calm', ico: 'pause', k: t('Dry off'), code, href, sub: t('by {date} ({when})', { date: fmtDay(it.st.dryOff.due), when: inText(it.days) }) });
+    case 'rebreedLate':
+      return item({ tone: 'warn', ico: 'syringe', k: t('Not bred by day {n}', { n: it.st.rebreed.targetDays }), code, href, testid: 'today-rebreed',
+        sub: `${t('day {n} after calving', { n: it.st.rebreed.days })} · ${t('injections / heat synchronisation')}` });
+    case 'rebreed': {
+      const r = it.st.rebreed;
+      const heat = r.nextHeat ? ` · ${t('heat about {date}', { date: fmtDay(r.nextHeat) })}` : '';
+      return item({ tone: 'calm', ico: 'heart', k: t('To breed'), code, href, testid: 'today-rebreed',
+        sub: `${t('day {n} after calving', { n: r.days })} · ${t('inseminate by {date} ({when})', { date: fmtDay(r.target), when: inText(it.days) })}${heat}` });
+    }
     case 'checkSoon':
       return item({ tone: 'calm', ico: 'pulse', k: t('Pregnancy check'), code, href, sub: `${fmtDay(it.st.checkDue)} (${inText(it.days)})` });
     case 'bse':

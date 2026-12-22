@@ -457,6 +457,7 @@ export function editAnimal(existing, preset = {}) {
       { name: 'name', label: 'Name', detail: true },
       { name: 'breed', label: 'Breed', detail: true, list: distinct(D().animals.map((a) => a.breed)) },
       { name: 'birthDate', label: 'Date of birth', type: 'date', detail: true },
+      { name: 'lastCalving', label: 'Last calving (if not recorded here)', type: 'date', detail: true, showIf: { name: 'type', is: ['cow', 'heifer'] }, help: 'Starts the count of days to the first insemination for cows added without their history.' },
       { name: 'damId', label: 'Dam', type: 'select', detail: true, options: [['', '—'], ...fem.map((a) => [a.id, animalLabel(a)])] },
       { name: 'sireText', label: 'Sire', detail: true },
       { name: 'notes', label: 'Notes', type: 'textarea', detail: true },

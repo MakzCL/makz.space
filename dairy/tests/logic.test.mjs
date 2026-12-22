@@ -148,3 +148,43 @@ test('CSV quotes codes and neutralises formulas', () => {
   const csv = toCSV([{ c: '0042', n: '=SUM(A1)' }], [{ label: 'Code', get: 'c' }, { label: 'N', get: 'n' }]);
   assert.equal(csv, 'Code,N\r\n"0042",\'=SUM(A1)\r\n');
 });
+
+test('after calving: rest → to breed → not bred by day 90; insemination stops the clock, open restarts it', () => {
+  const D = data({ animals: [cow('a', '68819')] });
+  const NOWK = '2026-11-14'; // farm day of NOW
+  const calvedOn = (k) => { D.events = D.events.filter((e) => e.kind !== 'calving'); D.events.push({ id: 'c', animalId: 'a', kind: 'calving', at: atLocal(`${k}T06:00`) }); };
+  calvedOn(addDays(NOWK, -20));
+  let st = breedingStatus(D, D.animals[0], NOW);
+  assert.equal(st.rebreed.phase, 'rest');
+  assert.equal(st.rebreed.days, 20);
+  assert.equal(st.rebreed.target, addDays(NOWK, 70));
+  assert.equal(todayItems(D, NOW).filter((i) => i.type.startsWith('rebreed')).length, 0, 'resting cows are not on the to-do list');
+
+  calvedOn(addDays(NOWK, -60));
+  D.events.push({ id: 'h', animalId: 'a', kind: 'heat', at: atLocal(`${addDays(NOWK, -5)}T07:00`) });
+  st = breedingStatus(D, D.animals[0], NOW);
+  assert.equal(st.rebreed.phase, 'window');
+  assert.equal(st.rebreed.nextHeat, addDays(NOWK, 16));
+  assert.deepEqual(todayItems(D, NOW).filter((i) => i.type.startsWith('rebreed')).map((i) => i.type), ['rebreed']);
+
+  calvedOn(addDays(NOWK, -95));
+  st = breedingStatus(D, D.animals[0], NOW);
+  assert.equal(st.rebreed.phase, 'late');
+  assert.equal(todayItems(D, NOW)[0].type, 'rebreedLate');
+
+  D.events.push({ id: 's', animalId: 'a', kind: 'ai', at: atLocal(`${addDays(NOWK, -2)}T08:00`) });
+  st = breedingStatus(D, D.animals[0], NOW);
+  assert.equal(st.state, 'awaiting');
+  assert.equal(st.rebreed, null, 'an insemination hands over to the pregnancy check');
+
+  D.events.push({ id: 'p', animalId: 'a', kind: 'pregcheck', at: atLocal(`${NOWK}T08:00`), result: 'open', serviceId: 's' });
+  st = breedingStatus(D, D.animals[0], NOW);
+  assert.equal(st.state, 'open');
+  assert.equal(st.rebreed.phase, 'late', 'open after calving: back on the clock');
+});
+
+test('after calving: typed-in last calving date works without a recorded calving; heifers without calving are ignored', () => {
+  const D = data({ animals: [cow('a', '1', { lastCalving: addDays('2026-11-14', -50) }), cow('h', '2', { type: 'heifer' })] });
+  assert.equal(breedingStatus(D, D.animals[0], NOW).rebreed.days, 50);
+  assert.equal(breedingStatus(D, D.animals[1], NOW).rebreed, null);
+});
