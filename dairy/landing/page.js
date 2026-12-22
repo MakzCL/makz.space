@@ -2,7 +2,7 @@
 (() => {
   const EN = {
     h1: 'Know when to breed every cow', lead: 'Mleczna Droga counts the days since calving, reminds you about breeding and keeps track of milk withdrawal. Your whole herd is on your phone, even without internet.',
-    dl: 'Download for Android', how: 'How do I install it?', ios: 'On an iPhone? This app only works on Android phones.',
+    dl: 'Download for Android', how: 'How do I install it?', ios: 'On an iPhone? Open Mleczna Droga in your browser',
     cH: 'When did the cow calve?', cP: 'Enter the date and see when the app will remind you about breeding. The target is 90 days after calving.', cL: 'Calving date',
     f1h: 'Each cow shows what to do', f1p: 'Days since calving, the date to breed by and when to expect the next heat. After insemination the app moves on to the pregnancy check by itself.',
     f2h: 'One list for the whole day', f2p: 'Checks, breeding, drying off and calvings in one place. Overdue ones are at the top.',
