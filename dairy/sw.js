@@ -1,6 +1,6 @@
 // Offline app shell: everything the app needs is cached on first load.
 // Records never pass through here — they live in IndexedDB on the device.
-const VERSION = 'dairy-herd-v10';
+const VERSION = 'dairy-herd-v11';
 const SHELL = [
   './', './index.html', './manifest.webmanifest', './css/app.css',
   './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png',

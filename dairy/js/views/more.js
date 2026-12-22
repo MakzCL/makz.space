@@ -1,4 +1,4 @@
-import { html, download, toast, openForm } from '../ui.js';
+import { html, download, saveFile, toast, openForm } from '../ui.js';
 import { D, S, tz, saveSettings, periodRange } from '../store.js';
 import * as db from '../db.js';
 import {
@@ -310,7 +310,11 @@ export async function restoreBackup(file) {
   return true;
 }
 
+const backupFile = (at) => [`dairy-herd-backup-${todayKey(tz())}.json`,
+  JSON.stringify({ app: 'dairy-herd', version: 1, exportedAt: at, data: db.dump() }, null, 1), 'application/json'];
+
 export function dataView() {
+  const native = !!window.Capacitor?.isNativePlatform?.();
   const last = db.get('meta', 'lastBackup')?.at;
   const sampleCount = D().animals.filter((a) => a.sample).length;
   const counts = db.STORES.filter((s) => !['settings', 'meta'].includes(s)).map((s) => [s, db.count(s)]);
@@ -319,7 +323,8 @@ export function dataView() {
     <section class="card"><h2 class="h2">${tr('Backup')}</h2>
       <p>${tr('Saves every record and setting to one file. Keep it somewhere safe off this phone (email it to yourself, cloud drive, computer).')}</p>
       <p class="muted">${tr('Last backup: {d}', { d: last ? fmtDateTime(last, tz()) : tr('never') })}</p>
-      <button type="button" class="btn primary big" data-act="backup">${tr('Download full backup')}</button></section>
+      <button type="button" class="btn primary big" data-act="backup">${tr(native ? 'Save backup to this phone' : 'Download full backup')}</button>
+      ${native ? html`<button type="button" class="btn big" style="margin-top:10px" data-act="shareBackup">${tr('Send backup…')}</button>` : ''}</section>
     <section class="card"><h2 class="h2">${tr('Restore')}</h2>
       <p>${tr('Replaces everything on this device with a backup file.')}</p>
       <label class="btn file-btn">${tr('Choose backup file…')}<input type="file" data-restore hidden></label></section>
@@ -331,11 +336,12 @@ export function dataView() {
       <p class="muted small" data-persist></p></section>`,
     actions: {
       async backup() {
-        const data = { app: 'dairy-herd', version: 1, exportedAt: new Date().toISOString(), data: db.dump() };
-        await download(`dairy-herd-backup-${todayKey(tz())}.json`, JSON.stringify(data, null, 1), 'application/json');
-        await db.put('meta', { id: 'lastBackup', at: new Date().toISOString() });
+        const at = new Date().toISOString();
+        if (!await saveFile(...backupFile(at))) { toast(tr('Backup not saved'), { kind: 'err' }); return; }
+        await db.put('meta', { id: 'lastBackup', at });
         toast(tr('Backup downloaded'));
       },
+      shareBackup: () => download(...backupFile(new Date().toISOString())),
       async removeSample() {
         if (!confirm(tr('Remove all sample animals and everything recorded on them, plus sample milk and sales records?'))) return;
         const n = await removeSampleData();

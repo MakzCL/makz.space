@@ -407,4 +407,6 @@ export const PL = {
   'Turn on notifications': 'Włącz powiadomienia', 'Turn off on this phone': 'Wyłącz na tym telefonie', 'Not now': 'Nie teraz', 'Notifications are on': 'Powiadomienia włączone',
   'Android is blocking them. Allow notifications for Mleczna Droga in the phone settings.': 'Android je blokuje. Zezwól na powiadomienia dla Mlecznej Drogi w ustawieniach telefonu.',
   'I have a backup file': 'Mam plik kopii zapasowej',
+  'Save backup to this phone': 'Zapisz kopię w telefonie', 'Send backup…': 'Wyślij kopię…', 'Backup not saved': 'Kopia nie została zapisana',
+  'Log in and the backup will open.': 'Zaloguj się, a kopia się otworzy.', 'Only an admin can restore a backup.': 'Tylko administrator może przywrócić kopię.',
 };

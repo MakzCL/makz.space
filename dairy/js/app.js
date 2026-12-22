@@ -13,7 +13,7 @@ import { moreView, healthView, bullsView, tasksView, reportsView, settingsView, 
 import { milkHolds } from './logic.js';
 import { D } from './store.js';
 import { t, setLang, detectLang } from './i18n.js';
-import { currentUser, hasUsers, isAdmin, resumeSession, showLogin, startIdleWatch, createOwnerForm, migrateUsers } from './auth.js';
+import { currentUser, hasUsers, isAdmin, resumeSession, showLogin, startIdleWatch, users, lock, createOwnerForm, migrateUsers } from './auth.js';
 import { usersView } from './views/users.js';
 import { syncView, joinForm, statusText } from './views/syncview.js';
 import { startSync, onStatus, isConnected } from './sync.js';
@@ -76,6 +76,31 @@ function offerJoin() {
   if (currentUser()) joinForm({ code, onDone: () => window.dispatchEvent(new Event('locked')) });
 }
 
+/** A backup shared from another app (the old Mleczna Droga can only share, not save). */
+let sharedBackup = '';
+async function takeShared() {
+  try {
+    const r = await window.Capacitor.nativePromise('BackupFiles', 'takeShared', {});
+    if (r?.path) sharedBackup = window.Capacitor.convertFileSrc(r.path);
+  } catch { toast(t('Could not read the file'), { kind: 'err' }); return; }
+  openShared();
+}
+async function openShared() {
+  if (!sharedBackup) return;
+  if (hasUsers() && !currentUser()) { toast(t('Log in and the backup will open.')); return; }
+  const url = sharedBackup;
+  sharedBackup = '';
+  try {
+    if (hasUsers() && !isAdmin()) throw new Error(t('Only an admin can restore a backup.'));
+    const fresh = !hasUsers();
+    if (!await restoreBackup(await fetch(url))) return;
+    toast(t('Backup restored'));
+    if (fresh || !users().some((u) => u.id === currentUser()?.id)) lock();
+  } catch (err) { toast(err.message, { kind: 'err' }); } finally {
+    window.Capacitor.nativePromise('BackupFiles', 'clearShared', {}).catch(() => {});
+  }
+}
+
 async function gate() {
   if (gateOpen) return;
   if (currentUser()) { unlock(); return; }
@@ -113,6 +138,7 @@ function unlock() {
   gateOpen = false;
   nav.hidden = false;
   render({ scroll: true });
+  openShared();
 }
 window.addEventListener('locked', () => { document.getElementById('toast')?.classList.remove('show'); gateOpen = false; gate(); });
 
@@ -237,6 +263,9 @@ async function boot() {
   if (takeJoinCode(location.href)) history.replaceState(null, '', location.pathname + location.hash.replace(/[?&]?(join|c)=[^&]*/, ''));
   if (window.Capacitor?.isNativePlatform?.()) {
     window.Capacitor.nativePromise('App', 'getLaunchUrl', {}).then((r) => { if (r?.url && takeJoinCode(r.url)) offerJoin(); }).catch(() => {});
+    takeShared();
+    window.Capacitor.addListener?.('BackupFiles', 'shared', takeShared);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) takeShared(); });
     window.Capacitor.addListener?.('App', 'appUrlOpen', (e) => { if (takeJoinCode(e.url)) offerJoin(); });
   }
   startNotify();

@@ -278,6 +278,13 @@ async function nativeSave(name, text) {
   }
 }
 
+/** Saves to a place the user picks. False when they close the window without saving. */
+export async function saveFile(name, text, type) {
+  if (!window.Capacitor?.isNativePlatform?.()) { download(name, text, type); return true; }
+  await window.Capacitor.nativePromise('Filesystem', 'writeFile', { path: name, data: text, directory: 'CACHE', encoding: 'utf8', recursive: true });
+  return !!(await window.Capacitor.nativePromise('BackupFiles', 'saveAs', { name, type }))?.saved;
+}
+
 export function download(name, text, type = 'text/csv') {
   if (window.Capacitor?.isNativePlatform?.()) return nativeSave(name, text);
   const blob = new Blob([text], { type: `${type};charset=utf-8` });
