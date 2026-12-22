@@ -6,9 +6,9 @@ import { activeBackground, snapshot } from "../appearance/engine.ts";
 import { useAppearance } from "../appearance/store.ts";
 
 /**
- * Start-up screen. It wears the look from the last session (colours, glass and wallpaper are restored before
- * preferences load) or the default theme on a first visit. The mark pops in on a glass tile, its outline draws,
- * it fills, then it idles with a soft bounce and a light running round the outline while the app connects.
+ * Start-up screen. It wears the look from the last session (colours and wallpaper are restored before preferences
+ * load) or the default theme on a first visit. Same as the desktop start-up window: the S spins one full turn while
+ * it folds into a solid hexagon and opens back into the S, rests, and goes again while the app connects.
  */
 export function Splash({ label }: { label?: string }) {
   const [i, setI] = useState(() => Math.floor(Math.random() * BRAND.loadingLines.length));
@@ -20,11 +20,7 @@ export function Splash({ label }: { label?: string }) {
   return <div className="splash send-startup" role="status" aria-live="polite" aria-busy="true">
     {bg && <Backdrop bg={bg} />}
     <div className="startup-tile" aria-hidden="true">
-      <svg className="startup-mark" viewBox={`0 0 ${art.width} ${art.height}`}>
-        <path className="s-fill" d={art.path} />
-        <path className="s-line" pathLength={1} d={art.path} />
-        <path className="s-run" pathLength={1} d={art.path} />
-      </svg>
+      <svg className="startup-mark" viewBox={`0 0 ${art.width} ${art.height}`}><path className="s" d={art.path} /></svg>
     </div>
     <div className="splash-line">{label ?? BRAND.loadingLines[i]}</div>
   </div>;

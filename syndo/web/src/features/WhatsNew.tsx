@@ -30,6 +30,27 @@ function Banner({ r, big }: { r: Release; big: boolean }) {
 
 export const CHANGELOG: Release[] = [
   {
+    id: "2026-12-clean-loud",
+    title: "Cleaner, louder and quicker",
+    date: "2026-12-22",
+    intro: "A calmer default look, voices as loud as you're used to, and SEND opens faster.",
+    banner: { icon: "sparkles", from: "#141413", to: "#F7BA00", tagline: "Update" },
+    sections: [
+      { title: "Look", items: [
+        "The default look is now solid ink-black panels with SEND yellow: no outlines, wallpaper or glow.",
+        "Prefer the glass panels and honeycomb? Pick SEND Glass in Appearance.",
+        "On the desktop app, a new start-up animation: the S spins and folds into a hexagon.",
+      ] },
+      { title: "Calls", items: [
+        "Voices come through louder and more even, like you're used to from other apps.",
+        "Calls no longer kick you out every few minutes.",
+      ] },
+      { title: "Speed", items: [
+        "SEND opens faster, and gets going sooner when the server has been asleep.",
+      ] },
+    ],
+  },
+  {
     id: "2026-12-new-look",
     title: "A new look for SEND",
     date: "2026-12-04",

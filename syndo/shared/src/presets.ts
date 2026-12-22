@@ -16,14 +16,29 @@ const CLASSIC: DeepPartial<ThemeDoc> = {
   conversation: { bubbles: { mine: "#3D6BFF", theirs: "#232C45" } },
 };
 const base = { meta: { author: "SEND", license: "Included with SEND" } };
-const BRANDED = new Set(["send-glass", "send-midnight"]);
+const BRANDED = new Set(["send-glass", "send-hive", "send-midnight"]);
 const p = (d: DeepPartial<ThemeDoc>): ThemeDoc => (BRANDED.has(d.meta?.id ?? "") ? mergeDeep(DEFAULT_THEME, base, d) : mergeDeep(DEFAULT_THEME, base, CLASSIC, d)) as ThemeDoc;
 
+const solidPanel = (bg: string) => ({ bg, opacity: 100, blur: 0, borderOpacity: 0, borderWidth: 0, shadow: 0 });
 const glassPanel = (opacity: number, blur: number) => ({ bg: "#0E0E0D", opacity, blur, border: "#FFFFFF", borderOpacity: 12, borderWidth: 1, shadow: 20 });
 
 export const PRESETS: ThemeDoc[] = [
+  // The default look, in the style of the desktop start-up window: solid ink-black panels with rounded corners on a
+  // slightly darker page, SEND yellow as the only colour, and nothing drawn on top: no outlines, wallpaper, glow or
+  // texture. (Kept under the id "send-glass" so everyone on the default, saved or not, gets it; the glass look
+  // moved to "send-hive".)
   p({
-    meta: { id: "send-glass", name: "SEND Glass", description: "The default SEND look. Ink-black glass panels, SEND yellow and a soft honeycomb.", tags: ["default", "glass", "wallpaper", "transparent", "dark"], scheme: "dark" },
+    meta: { id: "send-glass", name: "SEND", description: "The default SEND look. Solid ink-black panels and SEND yellow, nothing in the way.", tags: ["default", "solid", "clean", "dark"], scheme: "dark" },
+    colors: { bg0: "#0B0B0A", bg1: "#141413", bg2: "#121211", bg3: "#24241F", line: "#24241F", accent: "#F7BA00" },
+    panels: {
+      ...Object.fromEntries(["rail", "sidebar", "dmSidebar", "chat", "header", "members", "panels", "userPanel", "call", "profileCard", "settings", "overlay"]
+        .map((r) => [r, solidPanel(r === "chat" || r === "header" || r === "call" ? "#121211" : "#141413")])),
+      composer: { ...solidPanel("#1C1C1A"), radius: 10 },
+    },
+    layout: { panelStyle: "floating", gap: 8, margin: 8, radius: 12 },
+  }),
+  p({
+    meta: { id: "send-hive", name: "SEND Glass", description: "Ink-black glass panels, SEND yellow and a soft honeycomb wallpaper.", tags: ["glass", "wallpaper", "transparent", "dark"], scheme: "dark" },
     colors: { bg0: "#0E0E0D", bg1: "#141413", bg2: "#181816", bg3: "#2A2A26", line: "#3A3A34", accent: "#F7BA00" },
     panels: {
       rail: glassPanel(35, 18), sidebar: glassPanel(40, 18), dmSidebar: glassPanel(40, 18), chat: glassPanel(25, 10), header: glassPanel(35, 16),
