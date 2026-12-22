@@ -102,7 +102,7 @@ that commit. Invite links download `dairy-app/app/MlecznaDroga-latest.apk`.
 **Web app and invites.** https://dairy-herd.pages.dev (Cloudflare Pages project
 `dairy-herd`) serves the browser version and `/join`, from this branch.
 
-**Landing page.** `landing/` is https://mleczna-droga.pages.dev (Cloudflare
+**Landing page.** `landing/` is https://mleczna.makz.space (Cloudflare
 Pages project `mleczna-droga`, no build, deploys on every push to this branch).
 Its download button follows the same two `latest.json` files as the app.
 
