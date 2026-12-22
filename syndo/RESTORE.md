@@ -9,7 +9,9 @@
 | Desktop feed | `syndo-desktop/latest-0.9.1.yml` (`SEND-Setup-0.9.1.exe` stays in the bucket) |
 | Source | branch `backup/pre-flat-theme-20261222` |
 
-New default theme (solid panels, no outlines, wallpaper, glow or texture; the glass look moved to `send-hive` as SEND Glass), flat web loading screen with the spinning S, no stripe or sheen textures, What's new entry. Interface only: the Worker changes only its download link and `SOURCE_COMMIT` stays at `ce5557e`, so the backend does not restart. Released IDs are added below once deployed.
+New default theme (solid panels, no outlines, wallpaper, glow or texture; the glass look moved to `send-hive` as SEND Glass), flat web loading screen with the spinning S, no stripe or sheen textures, What's new entry. Interface only: the Worker changes only its download link and `SOURCE_COMMIT` stays at `ce5557e`, so the backend does not restart.
+
+Released: backend `3344e3d4-7f78-4d66-8b7a-90e9923a521c` (download link 0.9.2, `SOURCE_COMMIT` `ce5557e`), web app `723156d1-cc77-42a9-ab84-bffadca501ad` (`abde817`, the git build retried by hand), desktop 0.9.2 from CI build 51166988355 (feed switched by run 51180803635, `latest-0.9.1.yml` backed up).
 
 ### Roll back
 1. Backend: Workers, `send-beta-api`, deploy `4731c042` at 100%.
