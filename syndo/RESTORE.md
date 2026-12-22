@@ -1,5 +1,21 @@
 # SEND restore points
 
+## 2026-12-22: flat default look, desktop 0.9.2
+
+| Layer | Restore point (before this release) |
+|---|---|
+| Backend (Worker `send-beta-api`) | version `4731c042-fb41-4eba-935f-494d3257f205` (`SOURCE_COMMIT` `ce5557e`, download link 0.9.1) |
+| Web app (Pages `syndo-app`) | deployment `7c5e0dfb-3a95-4657-9474-4f5bb144696d` (`ce5557e`) |
+| Desktop feed | `syndo-desktop/latest-0.9.1.yml` (`SEND-Setup-0.9.1.exe` stays in the bucket) |
+| Source | branch `backup/pre-flat-theme-20261222` |
+
+New default theme (solid panels, no outlines, wallpaper, glow or texture; the glass look moved to `send-hive` as SEND Glass), flat web loading screen with the spinning S, no stripe or sheen textures, What's new entry. Interface only: the Worker changes only its download link and `SOURCE_COMMIT` stays at `ce5557e`, so the backend does not restart. Released IDs are added below once deployed.
+
+### Roll back
+1. Backend: Workers, `send-beta-api`, deploy `4731c042` at 100%.
+2. Web app: Pages, `syndo-app`, rollback to `7c5e0dfb`.
+3. Desktop: point the feed back at `latest-0.9.1.yml`.
+
 ## 2026-12-22: louder voices, faster start-up, new start-up animation, desktop 0.9.1
 
 | Layer | Restore point (before this release) |
