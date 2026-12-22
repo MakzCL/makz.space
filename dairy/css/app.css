@@ -768,3 +768,91 @@ body { background: var(--bg); }
 .cycle-bar { position: relative; }
 .cycle-mark { position: absolute; top: -3px; bottom: -3px; width: 3px; margin-left: -1px; border-radius: 2px; background: var(--ink-2); opacity: .55; }
 .badge.bad { background: var(--p-red); color: var(--p-red-ink); }
+
+
+/* =====================================================================================================
+   Polish pass (2026-12): readable contrast in both themes, long ear-tag numbers on one line, touch
+   sizes for gloved hands, and nothing wider than a 340 px phone.
+   ===================================================================================================== */
+:root { --ink-2: #5a625c; --ink-3: #747b76; --p-orange-ink: #8f4a08; }
+@media (prefers-color-scheme: dark) { :root { --ink-2: #aeb8b1; --ink-3: #8b978f; --p-orange-ink: #ffc06e; } }
+
+/* text on the brand colour: white on dark green, near-black on the light green of dark mode */
+.tab.on, .chip.on, .seg-btn.on, .count-badge, .nav-fab, .find-card .btn.kb, .brow-acts .btn.small:first-child { color: var(--brand-ink); }
+.req, .tl-by, .spark-range { color: var(--ink-2); }
+.item.danger .item-k, .item.danger .item-sub, .item.danger .item-chev { color: #fff; }
+.item.danger { background: linear-gradient(160deg, #c22e26, #a11c16); }
+
+/* touch targets */
+.tab { min-height: 44px; display: inline-flex; align-items: center; }
+.chip, .type-chips .chip { min-height: 40px; }
+.hold-line { min-height: 44px; display: flex; align-items: center; flex-wrap: wrap; gap: 0 6px; }
+.link { min-height: 44px; align-items: center; padding: 6px 0 0; }
+.sync-pill { min-height: 40px; }
+.chips, .type-chips { -webkit-mask-image: linear-gradient(90deg, #000 92%, transparent); mask-image: linear-gradient(90deg, #000 92%, transparent); padding-right: 22px; }
+
+/* long numbers: shrink instead of breaking in the middle */
+.row-code.code-md { font-size: 1.02rem; }
+.row-code.code-sm { font-size: .95rem; letter-spacing: -.01em; }
+.animal-title-row { flex-wrap: wrap; }
+.animal-title-row .code-xl.code-md { font-size: 1.85rem; }
+.animal-title-row .code-xl.code-sm { font-size: 1.5rem; }
+
+/* home */
+.farm-hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 34%, rgba(8, 34, 18, .62) 58%, rgba(8, 34, 18, .8)); }
+.farm-top, .farm-greet { z-index: 1; }
+.farm-greet .hero-date, .farm-greet .hero-farm { opacity: 1; }
+.farm-brand, .farm-hero .sync-pill { background: rgba(12, 44, 25, .72); }
+.farm-top .sync-pill { max-width: none; }
+.sync-pill > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+/* animals without a photo: the drawing sits in the header instead of a cropped box */
+.coat-cow { --coat: #e6efe2; } .coat-heifer { --coat: #f1e7da; } .coat-calf { --coat: #f5eedd; } .coat-bull { --coat: #e4e1db; } .coat-steer { --coat: #ece5dc; }
+.cow-bg { fill: var(--coat); }
+.hero-art { background: var(--coat); align-items: flex-start; }
+.hero-art .cow-art { height: 178px; margin-top: var(--sat); border-radius: 0; }
+
+/* breeding lists: one card per cow, actions inside it */
+.brow { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--sh-1); margin: 0 0 10px; gap: 0; overflow: hidden; }
+.brow-main { border: 0; box-shadow: none; }
+.brow-main .row-code { margin-bottom: 2px; }
+.brow-main .row-extra { margin-top: 2px; }
+.brow-acts { padding: 0 12px 12px 76px; flex-wrap: wrap; }
+
+/* headers, grids, tables */
+.top { flex-wrap: wrap; }
+.top h1 { min-width: 0; }
+.top .btn { flex: none; }
+.grid-actions, .dash, .counts, .quick { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.card > p + .btn, .card > .muted + .btn { margin-top: 10px; }
+.kv.card { padding: 6px 16px; gap: 0; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.kv.card dt, .kv.card dd { padding: 11px 0; border-bottom: 1px solid var(--line); }
+.kv.card dt { padding-right: 12px; font-weight: 550; }
+.kv.card dd { text-align: right; }
+.kv.card dt:last-of-type, .kv.card dd:last-of-type { border-bottom: 0; }
+.table-wrap { overflow-x: auto; border-radius: var(--r); border: 1px solid var(--line); }
+.table-wrap .table { box-shadow: none; border-radius: 0; font-size: .86rem; }
+.table-wrap .table td { white-space: nowrap; }
+.table-wrap .table th { font-size: .75rem; text-transform: none; letter-spacing: 0; }
+.table-wrap .table tr:last-child td { border-bottom: 0; }
+.tab, .chip, .sync-pill, .link, .hold-line { box-sizing: border-box; }
+.item.calm .item-ico { background: var(--violet-soft); color: var(--violet); }
+.table-wrap .table th, .table-wrap .table td { padding: 10px 7px; }
+.table-wrap .table th:first-child, .table-wrap .table td:first-child { padding-left: 12px; }
+
+/* herd rows: with a long number, or on a narrow phone, the status goes under the number */
+.row-code { overflow-wrap: normal; white-space: nowrap; }
+.row:has(> .row-side) { display: grid; grid-template: "thumb main side chev" auto / auto minmax(0, 1fr) auto auto; }
+.row > .thumb { grid-area: thumb; } .row > .row-main { grid-area: main; } .row > .row-side { grid-area: side; } .row > .row-chev { grid-area: chev; }
+.row:has(> .row-side:not(:empty)):has(.code-sm, .code-md) { grid-template: "thumb main chev" auto "thumb side chev" auto / auto minmax(0, 1fr) auto; row-gap: 5px; }
+.row:has(.code-sm, .code-md) > .row-side { margin-left: 0; justify-self: start; }
+@media (max-width: 380px) {
+  .row:has(> .row-side:not(:empty)) { grid-template: "thumb main chev" auto "thumb side chev" auto / auto minmax(0, 1fr) auto; row-gap: 5px; }
+  .row > .row-side { margin-left: 0; justify-self: start; }
+  .farm-brand { font-size: .92rem; }
+  .farm-greet .hero-title { font-size: 1.55rem; }
+}
+@media (prefers-color-scheme: dark) {
+  .coat-cow { --coat: #2a3a30; } .coat-heifer { --coat: #3a3128; } .coat-calf { --coat: #3a3425; } .coat-bull { --coat: #6b655c; } .coat-steer { --coat: #37302a; }
+}
+@media (max-width: 380px) { .bottom-nav .dot { left: 50%; } }

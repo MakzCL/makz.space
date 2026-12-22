@@ -393,4 +393,6 @@ export const PL = {
   'rest {a} days, inseminate by day {b}': 'odpoczynek {a} dni, inseminacja do {b}. dnia',
   'Rest after calving before the first insemination (days)': 'Odpoczynek po wycieleniu przed pierwszą inseminacją (dni)',
   'First insemination by day (after calving)': 'Pierwsza inseminacja najpóźniej w dniu (po wycieleniu)',
+  'thousand/ml': 'tys./ml', 'thousand cfu/ml': 'tys. jtk/ml',
+  'Messages': 'Wiadomości',
 };

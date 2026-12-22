@@ -230,7 +230,7 @@ async function boot() {
   autoCheck();
   onStatus(() => {
     const s = statusText();
-    for (const el of document.querySelectorAll('[data-testid=sync-pill]')) { el.className = `sync-pill ${s.cls}`; el.textContent = s.text; }
+    for (const el of document.querySelectorAll('[data-testid=sync-pill]')) { el.className = `sync-pill ${s.cls}`; el.firstElementChild.textContent = s.text; }
   });
   render();
   navigator.storage?.persist?.().catch(() => {});

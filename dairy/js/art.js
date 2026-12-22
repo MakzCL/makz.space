@@ -16,7 +16,7 @@ export function farmScene() {
   <circle cx="318" cy="46" r="20" fill="#fff6cf" opacity=".9"/>
   <g fill="#fff" opacity=".85"><ellipse cx="78" cy="40" rx="26" ry="8"/><ellipse cx="98" cy="35" rx="16" ry="8"/><ellipse cx="236" cy="28" rx="20" ry="6"/></g>
   <path d="M0 120 C60 96 120 104 170 112 S280 92 400 108 V220 H0Z" fill="url(#fs-h1)"/>
-  <g transform="translate(250 82)">
+  <g transform="translate(250 72)">
     <rect x="44" y="0" width="16" height="46" rx="3" fill="#e7e6df"/><path d="M44 2 Q52 -10 60 2Z" fill="#c9c8c0"/>
     <rect x="44" y="12" width="16" height="2" fill="#cfcec6"/><rect x="44" y="26" width="16" height="2" fill="#cfcec6"/>
     <path d="M0 22 L21 6 L42 22 V46 H0Z" fill="#b8402f"/><path d="M-3 23 L21 4 L45 23" fill="none" stroke="#f3efe6" stroke-width="3" stroke-linejoin="round"/>
@@ -29,7 +29,7 @@ export function farmScene() {
     <path d="M0 160 L130 150"/><path d="M0 168 L130 158"/>
     <path d="M10 156 V174 M40 154 V172 M70 152 V170 M100 150 V168 M128 148 V166"/>
   </g>
-  ${cowSil(170, 150, 1)}${cowSil(214, 146, -1, .9)}${cowSil(300, 140, 1, .75)}
+  ${cowSil(196, 114, 1, .7)}${cowSil(224, 112, -1, .6)}${cowSil(352, 114, 1, .65)}
   <path d="M0 184 C90 160 190 176 260 182 S350 170 400 176 V220 H0Z" fill="url(#fs-h3)"/>
   <rect width="400" height="220" fill="url(#fs-shade)"/>
 </svg>`);
@@ -48,18 +48,18 @@ function cowSil(x, y, dir = 1, s = 1) {
 }
 
 const COAT = {
-  cow: { bg: '#e6efe2', body: '#fbfaf6', patch: '#1f1f1d', muzzle: '#f2b9ab', horn: false },
-  heifer: { bg: '#f1e7da', body: '#fbf6ee', patch: '#8a4f2a', muzzle: '#f0b4a3', horn: false },
-  calf: { bg: '#f5eedd', body: '#e9cfa6', patch: '#fbf6ee', muzzle: '#f1c1b0', horn: false },
-  bull: { bg: '#e4e1db', body: '#4a3326', patch: '#2a1c14', muzzle: '#9a7b6c', horn: true },
-  steer: { bg: '#ece5dc', body: '#a8724a', patch: '#fbf6ee', muzzle: '#e8b4a1', horn: false },
+  cow: { body: '#fbfaf6', patch: '#1f1f1d', muzzle: '#f2b9ab', horn: false },
+  heifer: { body: '#fbf6ee', patch: '#8a4f2a', muzzle: '#f0b4a3', horn: false },
+  calf: { body: '#e9cfa6', patch: '#fbf6ee', muzzle: '#f1c1b0', horn: false },
+  bull: { body: '#4a3326', patch: '#2a1c14', muzzle: '#9a7b6c', horn: true },
+  steer: { body: '#a8724a', patch: '#fbf6ee', muzzle: '#e8b4a1', horn: false },
 };
 
 /** A friendly cow face for animals without a photo, coloured by type. */
 export function cowArt(type = 'cow') {
   const c = COAT[type] || COAT.cow;
-  return raw(`<svg class="cow-art" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
-  <rect width="64" height="64" fill="${c.bg}"/>
+  return raw(`<svg class="cow-art coat-${COAT[type] ? type : 'cow'}" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+  <rect class="cow-bg" width="64" height="64"/>
   ${c.horn ? `<path d="M18 18 q-8 -6 -6 -12 q4 6 10 7z M46 18 q8 -6 6 -12 q-4 6 -10 7z" fill="#e8dcc0"/>` : ''}
   <ellipse cx="14" cy="24" rx="8" ry="4.5" transform="rotate(-20 14 24)" fill="${c.body}" stroke="rgba(0,0,0,.12)"/>
   <ellipse cx="50" cy="24" rx="8" ry="4.5" transform="rotate(20 50 24)" fill="${c.body}" stroke="rgba(0,0,0,.12)"/>

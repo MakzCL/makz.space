@@ -34,7 +34,7 @@ export function describe(e) {
     case 'pregcheck': return [t(RESULT[e.result]), t(e.method), e.examiner, e.vetDueDate && t('vet due date {d}', { d: fmtDay(e.vetDueDate) })].filter(Boolean).join(' · ');
     case 'calving': return [plural(e.calfCount, ['calf', 'calves'], ['cielę', 'cielęta', 'cieląt']), e.assistance && e.assistance !== 'none' && t('assisted: {a}', { a: t(ASSIST[e.assistance]) }),
       ...(e.calves || []).map((c, i) => `#${i + 1} ${c.sex === 'F' ? t('heifer') : c.sex === 'M' ? t('bull') : ''} ${t(OUTCOME[c.outcome] || c.outcome)}${c.tag ? ` ${t('tag {tag}', { tag: c.tag })}` : ''}${c.weight ? ` ${c.weight} kg` : ''}${c.colostrumAt ? ` ${t('colostrum {d}', { d: fmtDateTime(c.colostrumAt, z) })}` : ''}`)].filter(Boolean).join(' · ');
-    case 'health': return [e.condition === 'other' ? e.description : t(CONDITION[e.condition]), (e.quarters || []).join(' '), e.leg, t(e.severity)].filter(Boolean).join(' · ');
+    case 'health': return [e.condition === 'other' ? e.description : t(CONDITION[e.condition]), (e.quarters || []).map((q) => t(q)).join(' '), e.leg && t(e.leg), t(e.severity)].filter(Boolean).join(' · ');
     case 'vaccination': return [e.product, e.dose, e.batch && t('batch {b}', { b: e.batch }), e.by].filter(Boolean).join(' · ');
     case 'treatment': {
       const me = treatmentMilkEnd(e); const te = treatmentMeatEnd(e);
@@ -91,7 +91,7 @@ export function animalView(id) {
     html: html`
     <header class="animal-hero">
       <button type="button" class="hero-photo" data-act="photo" data-testid="photo-btn" aria-label="${t(photoOf(a.id) ? 'Change photo' : 'Add photo')}">
-        ${photoOf(a.id) ? thumb(a, 'hero-img') : html`<span class="hero-art">${cowArt(a.type)}</span><span class="hero-add">${icon('camera', { size: 18 })}${t('Add photo')}</span>`}</button>
+        ${photoOf(a.id) ? thumb(a, 'hero-img') : html`<span class="hero-art coat-${a.type || 'cow'}">${cowArt(a.type)}</span><span class="hero-add">${icon('camera', { size: 18 })}${t('Add photo')}</span>`}</button>
       <div class="hero-bar"><a href="#/" class="hero-btn" data-act="back" aria-label="${t('Back')}">${icon('back')}</a>
         ${active ? html`<button type="button" class="hero-btn" data-act="edit" aria-label="${t('Edit details')}">${icon('edit')}</button>` : ''}</div>
     </header>

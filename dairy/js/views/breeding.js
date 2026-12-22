@@ -3,7 +3,7 @@ import { D, S, tz, periodRange } from '../store.js';
 import * as db from '../db.js';
 import { inseminatedIn, awaitingResult, pregnantList, rebreedList, animalLabel, sireLabel, prospectiveCalving } from '../logic.js';
 import { fmtDay, fmtDateTime, diffDays, todayKey, inText, dayKey, agoText } from '../time.js';
-import { periodChips, empty, calvingText, breedingHeadline } from '../components.js';
+import { periodChips, empty, calvingText, breedingHeadline, codeSize } from '../components.js';
 import { recordExposure, recordPregCheck, setCheckReminder, recordInsemination, recordHeat } from '../actions.js';
 import { t, plural } from '../i18n.js';
 import { thumb } from '../photos.js';
@@ -11,8 +11,8 @@ import { thumb } from '../photos.js';
 const TABS = [['awaiting', 'Awaiting result'], ['rebreed', 'To breed'], ['pregnant', 'Pregnant'], ['inseminated', 'Inseminated'], ['exposures', 'Bull exposures'], ['heats', 'Heats']];
 
 function rowLink(a, main, sub, extra = '') {
-  return html`<div class="brow"><a class="brow-main" href="#/animal/${a.id}">${thumb(a)}<span class="row-code">${animalLabel(a)}</span>
-    <span class="row-main"><span>${main}</span>${sub ? html`<span class="row-extra">${sub}</span>` : ''}</span></a>${extra}</div>`;
+  return html`<div class="brow"><a class="brow-main" href="#/animal/${a.id}">${thumb(a)}
+    <span class="row-main"><span class="row-code ${codeSize(animalLabel(a))}">${animalLabel(a)}</span><span>${main}</span>${sub ? html`<span class="row-extra">${sub}</span>` : ''}</span></a>${extra}</div>`;
 }
 
 export function breedingView(tab = 'awaiting') {
@@ -26,7 +26,7 @@ export function breedingView(tab = 'awaiting') {
         const days = st.latest.exact ? t('{n} days since service', { n: st.daysSince }) : t('{range} days since possible service', { range: `${st.daysRange[0]}–${st.daysRange[1]}` });
         const due = st.checkDue ? html`<span class="${st.checkOverdue ? 'overdue' : ''}">${t(st.checkOverdue ? 'Check overdue {date} ({when})' : 'Check due {date} ({when})', { date: fmtDay(st.checkDue), when: inText(diffDays(today, st.checkDue)) })}</span>` : t('Bull still in — no check due yet');
         const pc = prospectiveCalving(D(), st);
-        return rowLink(a, html`<strong data-testid="awaiting-days">${days}</strong> · ${h.main}`,
+        return rowLink(a, html`<strong data-testid="awaiting-days">${days}</strong>${st.latest.kind === 'ai' ? '' : html`<br>${h.main}`}`,
           html`${due}${st.inconclusive ? ` · ${t('last check inconclusive')}` : ''}${pc && !st.latest.exact ? ` · ${t('if pregnant, calving {a} – {b}', { a: fmtDay(pc.from), b: pc.ongoing ? '…' : fmtDay(pc.to) })}` : ''}`,
           html`<span class="brow-acts"><button type="button" class="btn small" data-act="check" data-id="${a.id}">${t('Check result')}</button>
             <button type="button" class="btn small ghost" data-act="remind" data-id="${a.id}">${t('Reminder')}</button></span>`);

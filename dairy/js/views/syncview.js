@@ -34,7 +34,7 @@ export function statusText() {
 
 export function syncPill() {
   const s = statusText();
-  return html`<a href="#/sync" class="sync-pill ${s.cls}" data-testid="sync-pill">${s.text}</a>`;
+  return html`<a href="#/sync" class="sync-pill ${s.cls}" data-testid="sync-pill"><span>${s.text}</span></a>`;
 }
 
 function qrSvg(text) {

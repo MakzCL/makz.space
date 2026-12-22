@@ -62,8 +62,9 @@ export function healthView() {
   return {
     html: html`<header class="top"><h1>${tr('Health')}</h1></header>
     <section class="card"><h2 class="h2">${tr('Milk holds')} (${holds.length})</h2>
-      ${holds.length ? holds.map(({ animal: a, hold }) => html`<a class="item danger" href="#/animal/${a.id}"><span class="item-k">${tr('WITHHOLD MILK')}</span><span class="item-code">${animalLabel(a)}</span>
-        <span>${holdText(hold)} · ${hold.treatments.map((x) => x.product).join(' + ')}</span></a>`) : empty('No milk holds.')}</section>
+      ${holds.length ? holds.map(({ animal: a, hold }) => html`<a class="item danger" href="#/animal/${a.id}"><span class="item-ico">${icon('dropOff')}</span>
+        <span class="item-body"><span class="item-k">${tr('WITHHOLD MILK')}</span><span class="item-code">${animalLabel(a)}</span>
+        <span class="item-sub">${holdText(hold)} · ${hold.treatments.map((x) => x.product).join(' + ')}</span></span>${icon('chevron', { cls: 'item-chev' })}</a>`) : empty('No milk holds.')}</section>
     <p class="muted">${tr('To record a problem or treatment, find the animal and use the buttons on her page.')}</p>
     <a href="#/" class="btn">${tr('Find animal')}</a>
     <h2 class="h2">${tr('Recent health records')}</h2>
@@ -190,9 +191,9 @@ export function reportsView() {
     <h2 class="h2">${tr('Download CSV')}</h2><p class="muted small">${tr('Opens in Excel, Numbers or Google Sheets. All dates are farm dates ({tz}).', { tz: tz() })}</p>
     <div class="grid-actions">${Object.keys(sets).map((k) => html`<button type="button" class="btn" data-act="csv" data-k="${k}">${tr(labels[k])}</button>`)}</div>
     <h2 class="h2">${tr('Milk by day')}</h2>${periodChips()}
-    ${days.length ? html`<table class="table"><thead><tr><th>${tr('Date')}</th><th>${tr('Produced')}</th><th>${tr('Source')}</th><th>${tr('Kept out')}</th></tr></thead><tbody>
+    ${days.length ? html`<div class="table-wrap"><table class="table"><thead><tr><th>${tr('Date')}</th><th>${tr('Produced')}</th><th>${tr('Source')}</th><th>${tr('Kept out')}</th></tr></thead><tbody>
       ${days.map((d) => { const md = milkDay(D(), d); return html`<tr><td>${fmtDay(d)}</td><td>${L(md.official)}</td><td>${tr(MILK_SOURCES[md.source])}</td><td>${L(md.kept.withheld + md.kept.discarded + md.kept.onfarm)}</td></tr>`; })}
-    </tbody></table>` : empty('No milk in this period.')}`,
+    </tbody></table></div>` : empty('No milk in this period.')}`,
     actions: {
       csv: async (d) => { await download(`dairy-herd-${d.k}-${todayKey(tz())}.csv`, '\uFEFF' + sets[d.k]()); toast(tr('CSV downloaded')); },
     },
@@ -203,8 +204,8 @@ export function reportsView() {
 export function settingsView() {
   const s = S();
   return {
-    html: html`<header class="top"><h1>${tr('Settings')}</h1></header><button type="button" class="btn" data-act="open">${tr('Edit settings')}</button>
-    <dl class="kv"><dt>${tr('Language')}</dt><dd>${LANGS.find(([k]) => k === lang())[1]}</dd><dt>${tr('Farm')}</dt><dd>${s.farmName || '—'}</dd><dt>${tr('Time zone')}</dt><dd>${s.timeZone}</dd><dt>${tr('Currency')}</dt><dd>${s.currency}</dd>
+    html: html`<header class="top"><h1>${tr('Settings')}</h1><button type="button" class="btn" data-act="open">${icon('edit')}${tr('Edit settings')}</button></header>
+    <dl class="kv card"><dt>${tr('Language')}</dt><dd>${LANGS.find(([k]) => k === lang())[1]}</dd><dt>${tr('Farm')}</dt><dd>${s.farmName || '—'}</dd><dt>${tr('Time zone')}</dt><dd>${s.timeZone}</dd><dt>${tr('Currency')}</dt><dd>${s.currency}</dd>
     <dt>${tr('Gestation')}</dt><dd>${tr('{n} days', { n: s.gestationDays })}</dd><dt>${tr('Dry off')}</dt><dd>${tr('{n} days before calving', { n: s.dryOffDays })}</dd>
     <dt>${tr('First pregnancy check')}</dt><dd>${tr('{n} days after service', { n: s.firstCheckDays })}</dd><dt>${tr('Recheck inconclusive')}</dt><dd>${tr('after {n} days', { n: s.recheckDays })}</dd>
     <dt>${tr('After calving')}</dt><dd>${tr('rest {a} days, inseminate by day {b}', { a: s.waitDays, b: s.serviceTargetDays })}</dd>
