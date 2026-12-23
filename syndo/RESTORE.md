@@ -7,16 +7,18 @@
 | Backend (Worker `send-beta-api`) | version `4731c042-fb41-4eba-935f-494d3257f205` (`SOURCE_COMMIT` `ce5557e`, download link 0.9.1) |
 | Web app (Pages `syndo-app`) | deployment `7c5e0dfb-3a95-4657-9474-4f5bb144696d` (`ce5557e`) |
 | Desktop feed | `syndo-desktop/latest-0.9.1.yml` (`SEND-Setup-0.9.1.exe` stays in the bucket) |
+| Android | `SEND-1217.apk` (0.9.217) |
 | Source | branch `backup/pre-flat-theme-20261222` |
 
 New default theme (solid panels, no outlines, wallpaper, glow or texture; the glass look moved to `send-hive` as SEND Glass), flat web loading screen with the spinning S, no stripe or sheen textures, What's new entry. Interface only: the Worker changes only its download link and `SOURCE_COMMIT` stays at `ce5557e`, so the backend does not restart.
 
-Released: backend `3344e3d4-7f78-4d66-8b7a-90e9923a521c` (download link 0.9.2, `SOURCE_COMMIT` `ce5557e`), web app `723156d1-cc77-42a9-ab84-bffadca501ad` (`abde817`, the git build retried by hand), desktop 0.9.2 from CI build 51166988355 (feed switched by run 51180803635, `latest-0.9.1.yml` backed up).
+Released: backend `3344e3d4-7f78-4d66-8b7a-90e9923a521c` (download link 0.9.2, `SOURCE_COMMIT` `ce5557e`), web app `723156d1-cc77-42a9-ab84-bffadca501ad` (`abde817`, the git build retried by hand), desktop 0.9.2 from CI build 51166988355 (feed switched by run 51180803635, `latest-0.9.1.yml` backed up). Android 0.9.218 (versionCode 1218, CI run 51166988543) followed on 2026-12-23: its first attempt failed on HTTP 429 from the Maven repository, the rerun passed.
 
 ### Roll back
 1. Backend: Workers, `send-beta-api`, deploy `4731c042` at 100%.
 2. Web app: Pages, `syndo-app`, rollback to `7c5e0dfb`.
 3. Desktop: point the feed back at `latest-0.9.1.yml`.
+4. Android: point `android/version.json` back at `SEND-1217.apk` (phones that already updated keep 0.9.218).
 
 ## 2026-12-22: louder voices, faster start-up, new start-up animation, desktop 0.9.1
 
